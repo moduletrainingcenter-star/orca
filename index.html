@@ -7,8 +7,8 @@
   <meta name="description" content="Your Life. Your Identity. Your Space. Bespoke architecture, interiors, exterior sanctuaries, and complete lifestyle design for private clients by ORCA DESIGN & BUILD." />
 
   <meta name="theme-color" content="#0A0A0B" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo-2.svg" />
-  <link rel="apple-touch-icon" href="assets/orca-logo-gold.png" />
+  <link rel="icon" type="image/png" href="assets/orca-mark.png" />
+  <link rel="apple-touch-icon" href="assets/orca-logo.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ORCA DESIGN &amp; BUILD — Private Client Experience" />
   <meta property="og:description" content="Bespoke architecture, interiors, exterior sanctuaries and complete lifestyle design for private clients." />
@@ -2942,9 +2942,9 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
     }
 
     // Faithful contour trace of the exact original ORCA logo supplied by the client.
-    const ORCA_LOGO_FULL = "assets/logo-1.svg";
-    const ORCA_LOGO_MARK = "assets/logo-2.svg";
-    const ORCA_LOGO_PNG = "assets/orca-logo-gold.png";
+    const ORCA_LOGO_FULL = "assets/orca-logo.png";
+    const ORCA_LOGO_MARK = "assets/orca-mark.png";
+    const ORCA_LOGO_PNG = "assets/orca-logo.png";
     function createExactLogoFrameMarkup(ariaLabel = 'ORCA DESIGN & BUILD — اوركا للتصميم والتنفيذ', markOnly = false) {
       const src = markOnly ? ORCA_LOGO_MARK : ORCA_LOGO_FULL;
       return `<img loading="lazy" decoding="async" src="${src}" alt="${ariaLabel}" class="orca-logo-art w-full h-auto object-contain select-none" draggable="false" />`;
@@ -2956,7 +2956,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
     }
     function renderAllLogos() { applyLogoMarkupToAllMounts(); }
     function downloadExtractedLogoPNG() { const a=document.createElement('a'); a.href=ORCA_LOGO_PNG; a.download='ORCA-Original-Logo-Metallic-Gold.png'; document.body.appendChild(a); a.click(); a.remove(); }
-    function downloadGoldLogoSVG() { const a=document.createElement('a'); a.href=ORCA_LOGO_FULL; a.download='ORCA-Original-Logo-Metallic-Gold.svg'; document.body.appendChild(a); a.click(); a.remove(); }
+    function downloadGoldLogoSVG() { const a=document.createElement('a'); a.href=ORCA_LOGO_FULL; a.download='ORCA-Logo-Gold.png'; document.body.appendChild(a); a.click(); a.remove(); }
     /**
      * ============================================================================
      * 2. DOMAIN DATA (PHILOSOPHY, JOURNEY, EXPERTISE, SELECTED SPACES, TRANSLATIONS)

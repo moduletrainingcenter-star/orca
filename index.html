@@ -2347,6 +2347,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
   }
 }
 </style>
+  <link rel="stylesheet" href="assets/dx.css" />
 </head>
 <body class="bg-obsidian text-ivory selection:bg-antiqueGold/30 selection:text-ivory antialiased">
 
@@ -2433,7 +2434,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
           AR / EN
         </button>
 
-        <a href="#consultation" onclick="exit404Mode()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#9E7B3B] via-[#C8A664] to-[#9E7B3B] text-obsidian text-[11px] font-semibold uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-lg shadow-black/50">
+        <a href="#consultation" data-dx-open onclick="exit404Mode()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#9E7B3B] via-[#C8A664] to-[#9E7B3B] text-obsidian text-[11px] font-semibold uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-lg shadow-black/50">
           <span id="header-cta-text">Private Inquiry</span>
         </a>
 
@@ -2516,7 +2517,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
           </p>
 
           <div class="flex flex-wrap items-center gap-4 pt-2">
-            <a href="#consultation" class="px-7 py-4 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition-all shadow-xl shadow-black/60">
+            <a href="#consultation" data-dx-open class="px-7 py-4 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition-all shadow-xl shadow-black/60">
               <span id="hero-cta-primary">BEGIN YOUR PRIVATE JOURNEY</span>
             </a>
             <a href="#philosophy" class="px-7 py-4 rounded-full border border-champagne/35 bg-espresso/50 backdrop-blur-md text-ivory text-xs uppercase tracking-[0.2em] hover:border-champagne hover:text-champagne transition-all">
@@ -4227,5 +4228,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
       document.querySelectorAll('[data-contact-disabled="whatsapp"]').forEach(function(a){if(C.whatsapp){a.href='https://wa.me/'+String(C.whatsapp).replace(/\D/g,'');a.textContent='+'+String(C.whatsapp).replace(/\D/g,'');}});
     });})();
 </script>
+<script src="assets/dx-data.js"></script>
+<script src="assets/dx.js"></script>
 </body>
 </html>

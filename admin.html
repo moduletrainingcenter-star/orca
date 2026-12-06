@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>ORCA — Client Desk</title>
+<link rel="icon" type="image/png" href="assets/orca-mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0B;--panel:#141211;--line:rgba(223,196,141,.18);--gold:#DFC48D;--gold2:#A58140;--txt:#F3EEE4;--mut:rgba(243,238,228,.6)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"Plus Jakarta Sans",system-ui,sans-serif;min-height:100vh}
+html[dir=rtl] body{font-family:"Tajawal",system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px}.btn:hover{border-color:var(--gold)}
+.btn.pri{background:linear-gradient(100deg,var(--gold2),var(--gold));color:#0A0A0B;border:0;font-weight:600}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+#login{max-width:380px;margin:12vh auto;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}
+#login img{height:54px;display:block;margin:0 auto 18px}#login input{margin-top:10px}
+.err{color:#f0a89a;font-size:13px;min-height:18px;margin-top:8px}
+#app{display:none;height:100vh;grid-template-columns:340px 1fr}
+#app.on{display:grid}
+aside{border-inline-end:1px solid var(--line);overflow-y:auto;background:var(--panel)}
+aside header{padding:16px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+aside header img{height:30px}
+.item{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.item:hover,.item.sel{background:rgba(223,196,141,.08)}
+.item b{display:block;font-size:14px}.item small{color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);margin-inline-end:6px;color:var(--gold)}
+main{overflow-y:auto;padding:26px clamp(16px,3vw,40px)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}.tabs .btn[aria-pressed=true]{background:rgba(223,196,141,.16);border-color:var(--gold)}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;background:var(--panel)}
+.card h3{font-size:22px;margin-bottom:10px}
+.qa{padding:10px 0;border-top:1px solid var(--line)}.qa:first-child{border-top:0}.qa small{display:block;color:var(--mut);font-size:12px;margin-bottom:3px}.qa div{white-space:pre-wrap}
+ul.ls{margin:0;padding-inline-start:20px;line-height:1.8}
+.spec{margin:10px 0}.spec .row{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:5px}.spec .tr{height:2px;background:rgba(255,255,255,.15);position:relative}.spec .tr i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%)}
+html[dir=rtl] .spec .tr i{transform:translate(50%,-50%)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.meta div{font-size:13px}.meta small{display:block;color:var(--mut);font-size:11px}
+/* mood board */
+.board{background:#F4EFE6;color:#1a1713;border-radius:6px;padding:28px;max-width:980px}
+.board h2{font-size:34px;color:#1a1713}.board .sub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7a6a4a;margin:4px 0 18px}
+html[dir=rtl] .board .sub{letter-spacing:0}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.pal .p .st{display:flex;height:120px;border-radius:4px;overflow:hidden}.pal .p .st i{flex:1}.pal .p b{display:block;margin-top:6px;font-size:13px}
+.kw{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1.5;margin:20px 0;color:#3a3226}html[dir=rtl] .kw{font-family:"Amiri",serif}
+.chips span{display:inline-block;border:1px solid #1a1713;border-radius:99px;padding:5px 13px;margin:0 6px 6px 0;font-size:13px}
+.quote{border-inline-start:3px solid #A58140;padding:4px 14px;margin:10px 0;font-style:italic;color:#3a3226;white-space:pre-wrap}
+.avoid{display:flex;align-items:center;gap:12px;margin-top:16px;padding:10px;border:1px dashed #a33}.avoid .st{display:flex;width:120px;height:26px;opacity:.55}.avoid .st i{flex:1}
+.slot{border:1px dashed #b9a98a;height:120px;border-radius:4px;display:grid;place-items:center;color:#9a8a6a;font-size:12px;text-align:center;padding:8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+@media(max-width:860px){#app{grid-template-columns:1fr;height:auto}aside{max-height:40vh}}
+@media print{body{background:#fff}aside,.noprint,#login{display:none!important}#app{display:block;height:auto}main{padding:0;overflow:visible}.board{max-width:none;padding:0}}
+</style></head>
+<body>
+<div id="login"><img src="assets/orca-mark.png" alt="ORCA"><h2 style="text-align:center">Client Desk</h2>
+<input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<button class="btn pri" id="go" style="width:100%;margin-top:14px;padding:12px">Sign in</button><div class="err" id="lerr"></div></div>
+<div id="app"><aside><header><img src="assets/orca-mark.png" alt=""><span><button class="btn" id="lg">AR/EN</button> <button class="btn" id="out">Sign out</button></span></header><div id="list"></div></aside><main id="main"></main></div>
+<script src="assets/dx-data.js"></script>
+<script>
+var DB={url:'https://kcrcjiytnjwilrcubkuh.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjcmNqaXl0bmp3aWxyY3Via3VoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjgwOTcsImV4cCI6MjExMTYwNDA5N30.FIkxGj67ei3S4jdwi_M02TxuD5OudFOJi5aVU7IPr7s'};
+var D=window.DX,tok=null,rows=[],cur=null,tab='profile',L='en',$=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function T(en,ar){return L==='ar'?ar:en}
+function api(path,opt){opt=opt||{};opt.headers=Object.assign({apikey:DB.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},opt.headers||{});return fetch(DB.url+path,opt).then(function(r){if(r.status===401){logout();throw new Error('auth')}if(!r.ok)throw new Error(r.status);return r.status===204?null:r.text().then(function(t){return t?JSON.parse(t):null})})}
+function login(){$('lerr').textContent='';fetch(DB.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})}).then(function(r){return r.json()}).then(function(j){if(!j.access_token){$('lerr').textContent='Invalid email or password';return}tok=j.access_token;try{sessionStorage.setItem('orca_tok',tok)}catch(e){}start()}).catch(function(){$('lerr').textContent='Network error'})}
+function logout(){tok=null;try{sessionStorage.removeItem('orca_tok')}catch(e){}$('app').classList.remove('on');$('login').style.display=''}
+function start(){$('login').style.display='none';$('app').classList.add('on');load()}
+function load(){api('/rest/v1/orca_discovery?select=*&order=created_at.desc').then(function(r){rows=r||[];renderList();if(rows.length&&!cur)select(rows[0].id);else if(!rows.length)$('main').innerHTML='<h2>No submissions yet</h2><p style="color:var(--mut)">Responses from the Private Discovery will appear here.</p>';}).catch(function(e){if(e.message!=='auth')$('main').innerHTML='<p class="err">Could not load submissions ('+esc(e.message)+'). Make sure you are signed in with an authorised admin account.</p>'})}
+var ST={new:'New',contacted:'Contacted',meeting_set:'Meeting set',agreement:'Agreement',closed:'Closed'};
+function renderList(){$('list').innerHTML=rows.map(function(r){var p=(r.profile&&r.profile.archetype)?D.ARCH[r.profile.archetype]:null;return '<div class="item'+(cur&&cur.id===r.id?' sel':'')+'" data-id="'+r.id+'"><b>'+esc(r.name)+'</b><small>'+esc(new Date(r.created_at).toLocaleString())+'</small><div style="margin-top:6px"><span class="tag">'+esc(ST[r.status]||r.status)+'</span>'+(p?'<small>'+esc(p.en)+'</small>':'')+'</div></div>'}).join('')}
+$('list').onclick=function(e){var it=e.target.closest('.item');if(it)select(it.dataset.id)};
+function select(id){cur=rows.filter(function(r){return r.id===id})[0];L=cur.lang||'en';document.documentElement.dir=L==='ar'?'rtl':'ltr';renderList();renderMain()}
+function qa(){var out='';D.SCREENS.forEach(function(s){s.qs.forEach(function(id){var v=D.label(id,cur.answers[id],L);if(v)out+='<div class="qa"><small>'+esc(D.pick(L,D.Q[id]))+'</small><div>'+esc(v)+'</div></div>'})});return out||'<p style="color:var(--mut)">—</p>'}
+function renderMain(){
+ var r=cur,p=(r.profile&&r.profile.dims)?r.profile:D.compute(r.answers),b=D.brief({answers:r.answers,profile:p,nda_first:r.nda_first},L),A=D.ARCH[p.archetype];
+ var h='<h1 style="font-size:40px">'+esc(r.name)+'</h1><div class="meta" style="margin-top:12px"><div><small>Phone</small>'+esc(r.phone||'—')+'</div><div><small>Email</small>'+esc(r.email||'—')+'</div><div><small>Channel</small>'+esc(r.channel||'—')+'</div><div><small>Meeting</small>'+esc(r.meeting_format||'—')+'</div><div><small>Preferred time</small>'+esc(r.meeting_window||'—')+'</div><div><small>NDA first</small>'+(r.nda_first?'Yes':'No')+'</div></div>';
+ h+='<div class="tabs noprint">'+[['profile','Profile & answers'],['brief','Meeting brief'],['agree','Agreements'],['board','Mood board']].map(function(t){return '<button class="btn" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>'}).join('')+'<span style="flex:1"></span><button class="btn" id="langb">'+(L==='ar'?'EN':'AR')+' view</button></div>';
+ if(tab==='profile'){
+  h+='<div class="card"><h3>'+esc(D.pick(L,A))+'</h3><p style="color:var(--mut);line-height:1.7">'+esc(L==='ar'?A.d_ar:A.d_en)+'</p>'+D.SPECTRA.map(function(s){return '<div class="spec"><div class="row"><span>'+esc(D.pick(L,s.l))+'</span><span>'+esc(D.pick(L,s.r))+'</span></div><div class="tr"><i style="inset-inline-start:'+p.dims[s.k]+'%"></i></div></div>'}).join('')+'</div>';
+  h+='<div class="card"><h3>Answers</h3>'+qa()+'</div>';
+  h+='<div class="card noprint"><h3>Status & notes</h3><select id="st">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(r.status===k?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select><textarea id="nt" rows="4" style="margin-top:10px" placeholder="Private notes">'+esc(r.admin_notes||'')+'</textarea><div style="margin-top:10px"><button class="btn pri" id="sv">Save</button> <span id="svm" style="font-size:12px;color:var(--mut)"></span></div></div>';
+ }
+ if(tab==='brief'){h+='<div class="card"><h3>'+T('First-meeting agenda','أجندة اللقاء الأول')+'</h3><ul class="ls">'+b.agenda.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+(b.risks.length?'<div class="card"><h3>'+T('Watch-outs','نقاط الانتباه')+'</h3><ul class="ls">'+b.risks.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')+'<button class="btn noprint" id="cp">Copy brief</button>'}
+ if(tab==='agree'){h+='<div class="card"><h3>'+T('Agreements to settle','الاتفاقات المطلوب حسمها')+'</h3><ul class="ls">'+b.agreements.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}
+ if(tab==='board'){
+  h+='<div class="board"><h2>'+esc(r.name)+' — '+T('Mood board','لوحة الإلهام')+'</h2><div class="sub">'+esc(D.pick(L,A))+' · ORCA DESIGN &amp; BUILD</div>'
+   +(b.atmos.length?'<div class="pal">'+b.atmos.map(function(a){return '<div class="p"><div class="st">'+a.pal.map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</div><b>'+esc(D.pick(L,a))+'</b></div>'}).join('')+'</div>':'<p>—</p>')
+   +'<div class="kw">'+esc(b.keywords.join(' · '))+'</div>'
+   +'<div class="chips">'+b.materials.concat([b.light,b.era,b.richness].filter(Boolean)).map(function(m){return '<span>'+esc(m)+'</span>'}).join('')+'</div>'
+   +(b.refs.length?'<div style="margin-top:14px"><div class="sub">'+T('In the client’s words','بكلمات العميل')+'</div>'+b.refs.map(function(q){return '<div class="quote">'+esc(q)+'</div>'}).join('')+'</div>':'')
+   +(b.avoid?'<div class="avoid"><div class="st">'+b.avoid.pal.map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</div><span>'+T('Avoid: ','تجنّب: ')+esc(D.pick(L,b.avoid))+(b.never?' — '+esc(b.never):'')+'</span></div>':(b.never?'<div class="avoid"><span>'+T('Avoid: ','تجنّب: ')+esc(b.never)+'</span></div>':''))
+   +'<div class="slots">'+[1,2,3,4].map(function(i){return '<div class="slot">'+T('Reference image '+i+' — add from the studio library','صورة مرجعية '+i+' — تُضاف من مكتبة الاستوديو')+'</div>'}).join('')+'</div></div><div class="noprint" style="margin-top:14px"><button class="btn pri" onclick="window.print()">Print / Save PDF</button></div>';
+ }
+ $('main').innerHTML=h;
+}
+$('main').onclick=function(e){var t=e.target.closest('[data-tab],#langb,#sv,#cp');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;renderMain()}
+ else if(t.id==='langb'){L=L==='ar'?'en':'ar';document.documentElement.dir=L==='ar'?'rtl':'ltr';renderMain()}
+ else if(t.id==='cp'){var b=D.brief({answers:cur.answers,profile:cur.profile,nda_first:cur.nda_first},L);navigator.clipboard&&navigator.clipboard.writeText(b.agenda.concat(['','—'],b.agreements).join('\n'));t.textContent='Copied'}
+ else if(t.id==='sv'){var body={status:$('st').value,admin_notes:$('nt').value||null};api('/rest/v1/orca_discovery?id=eq.'+cur.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)}).then(function(){cur.status=body.status;cur.admin_notes=body.admin_notes;renderList();$('svm').textContent='Saved'}).catch(function(){$('svm').textContent='Could not save'})}};
+$('go').onclick=login;$('pw').onkeydown=function(e){if(e.key==='Enter')login()};$('out').onclick=logout;$('lg').onclick=function(){L=L==='ar'?'en':'ar';document.documentElement.dir=L==='ar'?'rtl':'ltr';cur&&renderMain()};
+try{tok=sessionStorage.getItem('orca_tok')}catch(e){}if(tok)start();
+</script></body></html>

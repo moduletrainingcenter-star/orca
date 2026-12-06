@@ -1,0 +1,209 @@
+/* ORCA Private Discovery — shared question bank, scoring & brief generator (site + admin) */
+(function (root) {
+  var o = function (v, en, ar, sub) { return { v: v, en: en, ar: ar, sub: sub }; };
+
+  var ATMOS = [
+    { v: 'limestone', en: 'Limestone & Linen', ar: 'الحجر الجيري والكتان', mood: ['quiet', 'tactile', 'sunlit'], moodAr: ['هدوء', 'ملمس', 'مشمس'], pal: ['#E9E1D3', '#CBB99A', '#8C7B63', '#3B352E'] },
+    { v: 'walnut', en: 'Walnut & Bronze', ar: 'الجوز والبرونز', mood: ['warm', 'enveloping', 'evening'], moodAr: ['دفء', 'احتواء', 'مسائي'], pal: ['#2B1D14', '#6B4A32', '#B08D57', '#E5D3B3'] },
+    { v: 'charcoal', en: 'Charcoal & Concrete', ar: 'الفحم والخرسانة', mood: ['strict', 'architectural', 'bold'], moodAr: ['صرامة', 'معماري', 'جرأة'], pal: ['#15171A', '#3A3F45', '#7C838A', '#D8DADC'] },
+    { v: 'terracotta', en: 'Desert Terracotta', ar: 'التراكوتا الصحراوية', mood: ['earthy', 'sun-baked', 'grounded'], moodAr: ['ترابي', 'دافئ بالشمس', 'ثابت'], pal: ['#C57B57', '#E2B48C', '#F1E2CC', '#6E3F2A'] },
+    { v: 'forest', en: 'Forest & Oak', ar: 'الغابة والبلوط', mood: ['restorative', 'calm', 'natural'], moodAr: ['استشفاء', 'سكينة', 'طبيعي'], pal: ['#1F3A2E', '#4F6B52', '#B9A27A', '#EFE8DA'] },
+    { v: 'marble', en: 'Marble & Brass', ar: 'الرخام والنحاس', mood: ['classic', 'ceremonial', 'refined'], moodAr: ['كلاسيكي', 'احتفالي', 'راقٍ'], pal: ['#F4F1EC', '#CFC8BC', '#A58140', '#1A1A1C'] },
+    { v: 'midnight', en: 'Midnight & Ink', ar: 'منتصف الليل والحبر', mood: ['nocturnal', 'composed', 'intimate'], moodAr: ['ليلي', 'متزن', 'حميمي'], pal: ['#0E1B2C', '#26405E', '#8FA3B8', '#E8E2D4'] },
+    { v: 'gallery', en: 'Gallery White', ar: 'بياض المعرض', mood: ['pure', 'curated', 'minimal'], moodAr: ['نقاء', 'منتقى', 'بساطة'], pal: ['#FAFAF8', '#E6E4DF', '#A9A59B', '#2A2927'] }
+  ];
+
+  var Q = {
+    recharge: { type: 'single', en: 'After an exceptionally demanding week, where do you truly recharge?', ar: 'بعد أسبوع شديد الضغط، أين تستعيد طاقتك فعلًا؟', opts: [
+      o('silence', 'In silence and solitude', 'في الصمت والخلوة'), o('circle', 'At home, among my closest people', 'في البيت بين أقرب الناس لي'),
+      o('nature', 'Outdoors — water, garden, open horizon', 'في الهواء الطلق: ماء أو حديقة أو أفق مفتوح'), o('social', 'In good company and hospitality', 'في صحبة طيبة وضيافة')] },
+    words: { type: 'multi', max: 3, en: 'Which three words would those closest to you use to describe you?', ar: 'ما الكلمات الثلاث التي سيصفك بها أقرب الناس إليك؟', opts: [
+      o('composed', 'Composed', 'هادئ الحضور'), o('bold', 'Bold', 'جريء'), o('warm', 'Warm', 'دافئ'), o('private', 'Private', 'متحفظ'),
+      o('exacting', 'Exacting', 'دقيق'), o('curious', 'Curious', 'فضولي'), o('traditional', 'Rooted', 'أصيل'), o('visionary', 'Visionary', 'صاحب رؤية'),
+      o('generous', 'Generous', 'كريم'), o('decisive', 'Decisive', 'حاسم'), o('reflective', 'Reflective', 'متأمل'), o('playful', 'Playful', 'مرح')] },
+    entry: { type: 'single', en: 'When you enter a space for the first time, what do you notice first?', ar: 'حين تدخل مكانًا لأول مرة، ما أول ما تلاحظه؟', opts: [
+      o('light', 'The light', 'الضوء'), o('material', 'Materials and texture', 'الخامات وملمسها'), o('proportion', 'Proportion and scale', 'النِّسَب والمقياس'),
+      o('sound', 'Sound — or its absence', 'الصوت أو غيابه'), o('scent', 'Scent', 'الرائحة'), o('view', 'The view', 'الإطلالة')] },
+    decide: { type: 'single', en: 'When a decision truly matters, you tend to…', ar: 'حين يكون القرار مهمًّا حقًّا، فأنت عادةً…', opts: [
+      o('fast', 'Decide quickly and trust instinct', 'تحسم سريعًا وتثق بحدسك'), o('research', 'Research deeply, then commit', 'تبحث بعمق ثم تلتزم'),
+      o('advisors', 'Consult people you trust', 'تستشير من تثق بهم'), o('slow', 'Take time — and revisit', 'تأخذ وقتك وتعيد النظر')] },
+    mood: { type: 'scale', en: 'The atmosphere you want to come home to', ar: 'الأجواء التي تريد أن تعود إليها كل يوم', left: { en: 'Serene and hushed', ar: 'هادئة ومتخففة' }, right: { en: 'Dramatic and charged', ar: 'درامية ومشحونة' } },
+    rhythm: { type: 'scale', en: 'Your natural daily rhythm', ar: 'إيقاع يومك الطبيعي', left: { en: 'Early riser', ar: 'مبكّر' }, right: { en: 'Night owl', ar: 'سهران' } },
+    household: { type: 'multi', en: 'Who shares your home?', ar: 'من يشاركك البيت؟', opts: [
+      o('alone', 'I live alone', 'أعيش بمفردي'), o('partner', 'Partner / spouse', 'شريك/ة الحياة'), o('children', 'Young children', 'أطفال صغار'), o('teens', 'Teenagers', 'مراهقون'),
+      o('elders', 'Parents or elders', 'والدان أو كبار سن'), o('staff', 'Household staff', 'طاقم مساعدة منزلية'), o('pets', 'Pets', 'حيوانات أليفة')] },
+    work: { type: 'single', en: 'How much will you work from home?', ar: 'ما مقدار عملك من المنزل؟', opts: [
+      o('none', 'Rarely', 'نادرًا'), o('some', 'Occasionally', 'أحيانًا'), o('daily', 'Daily — with calls; I need a dedicated space', 'يوميًّا مع مكالمات — أحتاج مساحة مخصصة'),
+      o('clients', 'I receive guests or clients for work at home', 'أستقبل ضيوفًا أو عملاء للعمل في المنزل')] },
+    hosting: { type: 'single', en: 'How do you host?', ar: 'كيف تستضيف؟', opts: [
+      o('rare', 'Rarely — home is for us alone', 'نادرًا — البيت لنا وحدنا'), o('family', 'Close family and a few friends', 'العائلة المقربة وقلة من الأصدقاء'),
+      o('monthly', 'Regular gatherings', 'تجمعات منتظمة'), o('grand', 'Frequent, large-scale hospitality', 'ضيافة واسعة ومتكررة')] },
+    privacy: { type: 'scale', en: 'How private should your home be from the street, neighbours and guests?', ar: 'ما درجة خصوصية بيتك عن الشارع والجيران والضيوف؟', left: { en: 'Open and connected', ar: 'منفتح ومتصل' }, right: { en: 'Fully secluded', ar: 'منعزل تمامًا' } },
+    zones: { type: 'text', optional: true, en: 'Which areas must remain strictly private — even from invited guests?', ar: 'ما المساحات التي يجب أن تبقى خاصة تمامًا — حتى عن الضيوف المدعوين؟' },
+    rituals: { type: 'multi', max: 5, en: 'Which rituals shape your days?', ar: 'ما الطقوس التي تصوغ أيامك؟', opts: [
+      o('coffee', 'Morning coffee outdoors', 'قهوة الصباح في الهواء الطلق'), o('reading', 'Reading', 'القراءة'), o('wellness', 'Fitness and wellness', 'الرياضة والعناية'),
+      o('cooking', 'Cooking', 'الطبخ'), o('art', 'Collecting art', 'اقتناء الفن'), o('music', 'Music', 'الموسيقى'), o('reflection', 'Reflection or prayer', 'التأمل أو الصلاة'),
+      o('swim', 'Swimming', 'السباحة'), o('garden', 'Gardening', 'البستنة'), o('cinema', 'Cinema at home', 'السينما المنزلية')] },
+    tuesday: { type: 'text', optional: true, en: 'Describe an ideal, ordinary Tuesday evening at home.', ar: 'صِف لنا مساء ثلاثاء عاديًّا مثاليًّا في بيتك.' },
+    atmos: { type: 'swatch', max: 3, en: 'Choose up to three atmospheres you are drawn to', ar: 'اختر حتى ثلاثة أجواء تنجذب إليها' },
+    atmos_never: { type: 'swatch', max: 1, optional: true, en: 'And one you could never live in', ar: 'وواحدًا لا يمكن أن تعيش فيه' },
+    materials: { type: 'multi', max: 4, en: 'Which materials do you want to touch every day?', ar: 'أي الخامات تحب أن تلمسها كل يوم؟', opts: [
+      o('stone', 'Stone', 'الحجر'), o('timber', 'Timber', 'الخشب'), o('metal', 'Brushed metal', 'المعدن المصقول'), o('glass', 'Glass', 'الزجاج'), o('plaster', 'Plaster', 'الجص'),
+      o('textile', 'Linen & wool', 'الكتان والصوف'), o('leather', 'Leather', 'الجلد'), o('marble', 'Marble', 'الرخام'), o('concrete', 'Concrete', 'الخرسانة'), o('water', 'Water', 'الماء')] },
+    light: { type: 'single', en: 'How should light feel?', ar: 'كيف تريد أن يكون الضوء؟', opts: [
+      o('diffused', 'Soft and diffused', 'ناعمًا ومنتشرًا'), o('golden', 'Golden-hour glow', 'بتوهج الغروب الذهبي'), o('contrast', 'Dramatic contrast', 'بتباين درامي'), o('lowlit', 'Intimate and low-lit', 'حميميًّا وخافتًا')] },
+    era: { type: 'scale', en: 'Your design language', ar: 'لغتك التصميمية', left: { en: 'Rooted in heritage', ar: 'متجذّرة في التراث' }, right: { en: 'Purely contemporary', ar: 'معاصرة خالصة' } },
+    ornament: { type: 'scale', en: 'Your sense of richness', ar: 'حسّك بالثراء', left: { en: 'Layered, rich, collected', ar: 'طبقات غنية ومقتنيات' }, right: { en: 'Pure and restrained', ar: 'نقيّة ومتحفظة' } },
+    place: { type: 'text', optional: true, en: 'Name a place — a hotel, a home, a building — where you felt most completely yourself. What was it?', ar: 'اذكر مكانًا — فندقًا أو بيتًا أو مبنى — شعرت فيه بأنك أنت تمامًا. ما هو؟' },
+    childhood: { type: 'text', optional: true, en: 'Is there a space from your past that still stays with you? What remains of it?', ar: 'هل هناك مكان من ماضيك ما زال عالقًا فيك؟ ماذا بقي منه؟' },
+    never: { type: 'text', optional: true, en: 'What could you never live with?', ar: 'ما الذي لا يمكن أن تعيش معه أبدًا؟' },
+    ptype: { type: 'single', en: 'What are we creating?', ar: 'ماذا سنصنع معًا؟', opts: [
+      o('villa', 'Private residence / villa', 'مسكن خاص / فيلا'), o('penthouse', 'Penthouse / apartment', 'بنتهاوس / شقة'), o('renovation', 'Renovation of a cherished home', 'تجديد بيت عزيز'),
+      o('hospitality', 'Boutique / private hospitality', 'ضيافة خاصة / بوتيك'), o('other', 'Something else', 'شيء آخر')] },
+    location: { type: 'line', optional: true, en: 'Where is it (city / area)?', ar: 'أين يقع (المدينة / المنطقة)؟' },
+    area: { type: 'line', optional: true, en: 'Approximate area (m²)', ar: 'المساحة التقريبية (م²)' },
+    stage: { type: 'single', en: 'Where does the project stand today?', ar: 'أين يقف المشروع اليوم؟', opts: [
+      o('land', 'Land only', 'أرض فقط'), o('shell', 'Shell / structure built', 'هيكل منفّذ'), o('existing', 'Existing finished property', 'عقار قائم'), o('undecided', 'Not yet decided', 'لم يُحسم بعد')] },
+    disciplines: { type: 'multi', en: 'Which disciplines do you need?', ar: 'ما التخصصات التي تحتاجها؟', opts: [
+      o('architecture', 'Architecture', 'العمارة'), o('interiors', 'Interior design', 'التصميم الداخلي'), o('landscape', 'Landscape & exterior', 'التنسيق الخارجي'),
+      o('furniture', 'Bespoke furniture', 'أثاث مخصص'), o('lighting', 'Lighting & art', 'الإضاءة والفن'), o('turnkey', 'Complete turnkey delivery', 'تسليم متكامل بمفتاح')] },
+    timeline: { type: 'single', en: 'What is your timeline?', ar: 'ما إطارك الزمني؟', opts: [
+      o('asap', 'As soon as possible (≈ 3 months)', 'في أسرع وقت (نحو 3 أشهر)'), o('year', 'Within the year', 'خلال العام'), o('flexible', 'Flexible — quality sets the pace', 'مرن — الجودة تحدد الإيقاع'), o('exploring', 'Still exploring', 'ما زلت أستكشف')] },
+    budget: { type: 'single', en: 'How do you approach investment?', ar: 'كيف تنظر إلى الاستثمار في المشروع؟', opts: [
+      o('fixed', 'Defined and firm', 'محدد وثابت'), o('guided', 'A guided range, some flexibility', 'نطاق استرشادي مع مرونة'), o('quality', 'Quality-led and flexible', 'تقوده الجودة ومرن'), o('discuss', 'I prefer to discuss this in person', 'أفضّل مناقشته وجهًا لوجه')] },
+    deciders: { type: 'multi', en: 'Who takes part in the decision?', ar: 'من يشارك في القرار؟', opts: [
+      o('me', 'Only me', 'أنا فقط'), o('partner', 'My partner', 'شريك/ة حياتي'), o('family', 'Family members', 'أفراد العائلة'), o('advisor', 'A trusted advisor', 'مستشار موثوق'), o('investors', 'Business partners / investors', 'شركاء أعمال / مستثمرون')] },
+    involve: { type: 'scale', en: 'How involved do you wish to be?', ar: 'ما مقدار مشاركتك المرغوبة؟', left: { en: 'Delegate with trust', ar: 'أفوّض بثقة' }, right: { en: 'Co-create every detail', ar: 'أشارك في كل تفصيل' } },
+    comm: { type: 'single', en: 'How would you like us to communicate?', ar: 'كيف تفضّل أن نتواصل؟', opts: [
+      o('principal', 'One senior principal, direct line', 'مسؤول أول واحد بخط مباشر'), o('weekly', 'A concise weekly summary', 'ملخص أسبوعي موجز'), o('decisions', 'Only when a decision is needed', 'فقط عند الحاجة لقرار'), o('team', 'Meetings with the wider team', 'اجتماعات مع الفريق الأوسع')] },
+    fears: { type: 'multi', max: 3, en: 'What concerns you most? (up to three)', ar: 'ما أكثر ما يقلقك؟ (حتى ثلاثة)', opts: [
+      o('budget', 'Budget overruns', 'تجاوز الميزانية'), o('delay', 'Delays', 'التأخير'), o('quality', 'Compromised quality', 'التنازل عن الجودة'), o('privacy', 'Loss of privacy', 'فقدان الخصوصية'),
+      o('communication', 'Miscommunication', 'سوء التواصل'), o('notme', 'A result that is not “me”', 'نتيجة لا تشبهني'), o('contractor', 'Contractor reliability', 'الاعتماد على المقاولين')] },
+    success: { type: 'text', optional: true, en: 'What would make this project extraordinary for you?', ar: 'ما الذي يجعل هذا المشروع استثنائيًّا بالنسبة لك؟' },
+    failure: { type: 'text', optional: true, en: 'And what would make it a disappointment?', ar: 'وما الذي يجعله مخيّبًا للآمال؟' }
+  };
+
+  var SCREENS = [
+    { ch: 1, title: { en: 'How you are wired', ar: 'كيف تُشكَّل' }, qs: ['recharge', 'words'] },
+    { ch: 1, title: { en: 'How you perceive', ar: 'كيف ترى العالم' }, qs: ['entry', 'decide'] },
+    { ch: 1, title: { en: 'Your inner atmosphere', ar: 'أجواؤك الداخلية' }, qs: ['mood', 'rhythm'] },
+    { ch: 2, title: { en: 'Who lives here', ar: 'من يسكن هنا' }, qs: ['household', 'work'] },
+    { ch: 2, title: { en: 'Hospitality and privacy', ar: 'الضيافة والخصوصية' }, qs: ['hosting', 'privacy', 'zones'] },
+    { ch: 2, title: { en: 'Rituals', ar: 'الطقوس' }, qs: ['rituals', 'tuesday'] },
+    { ch: 3, title: { en: 'Atmospheres', ar: 'الأجواء' }, qs: ['atmos', 'atmos_never'] },
+    { ch: 3, title: { en: 'Material and light', ar: 'الخامة والضوء' }, qs: ['materials', 'light'] },
+    { ch: 3, title: { en: 'Design language', ar: 'اللغة التصميمية' }, qs: ['era', 'ornament'] },
+    { ch: 3, title: { en: 'Memory and instinct', ar: 'الذاكرة والحدس' }, qs: ['place', 'childhood', 'never'] },
+    { ch: 4, title: { en: 'The project', ar: 'المشروع' }, qs: ['ptype', 'location', 'area', 'stage'] },
+    { ch: 4, title: { en: 'Scope and timing', ar: 'النطاق والتوقيت' }, qs: ['disciplines', 'timeline', 'budget'] },
+    { ch: 4, title: { en: 'How we work together', ar: 'كيف نعمل معًا' }, qs: ['deciders', 'involve', 'comm'] },
+    { ch: 4, title: { en: 'Expectations', ar: 'التوقعات' }, qs: ['fears', 'success', 'failure'] },
+    { ch: 5, title: { en: 'Our first meeting', ar: 'لقاؤنا الأول' }, contact: true, qs: [] }
+  ];
+  var CHAPTERS = { 1: { en: 'Character', ar: 'الشخصية' }, 2: { en: 'Life', ar: 'نمط الحياة' }, 3: { en: 'Taste', ar: 'الذوق' }, 4: { en: 'Project', ar: 'المشروع' }, 5: { en: 'Meeting', ar: 'اللقاء' } };
+
+  function pick(l, o2) { return o2 ? (o2[l] || o2.en) : ''; }
+  function scale01(v) { v = +v; return v ? Math.round((v - 1) / 6 * 100) : null; }
+  function avg(a) { a = a.filter(function (x) { return x !== null && x !== undefined; }); return a.length ? Math.round(a.reduce(function (s, x) { return s + x; }, 0) / a.length) : 50; }
+  function arr(x) { return Array.isArray(x) ? x : (x ? [x] : []); }
+
+  function compute(a) {
+    a = a || {};
+    var rechargeSerene = { silence: 90, circle: 70, nature: 78, social: 25 }[a.recharge];
+    var hostingPriv = { rare: 92, family: 72, monthly: 42, grand: 18 }[a.hosting];
+    var d = {
+      serene: avg([a.mood ? 100 - scale01(a.mood) : null, rechargeSerene === undefined ? null : rechargeSerene]),
+      priv: avg([scale01(a.privacy), hostingPriv === undefined ? null : hostingPriv]),
+      cont: avg([scale01(a.era)]),
+      pure: avg([scale01(a.ornament)]),
+      co: avg([scale01(a.involve)])
+    };
+    var sc = {
+      sanctuary: (d.priv + d.serene) / 2, host: 100 - d.priv, curator: (d.pure + d.serene) / 2,
+      modernist: (d.cont + (100 - d.serene)) / 2, heritage: ((100 - d.cont) + (100 - d.pure)) / 2
+    };
+    var best = 'visionary', bv = 60;
+    Object.keys(sc).forEach(function (k) { if (sc[k] > bv) { bv = sc[k]; best = k; } });
+    return { dims: d, archetype: best, atmos: arr(a.atmos), avoid: arr(a.atmos_never)[0] || null, materials: arr(a.materials), light: a.light || null };
+  }
+
+  var ARCH = {
+    sanctuary: { en: 'The Sanctuary Seeker', ar: 'باحث السكينة', d_en: 'You measure a home by how completely it lets the world fall away. Privacy, stillness and deliberate calm come before spectacle.', d_ar: 'تقيس البيت بقدر ما ينسيك العالم. الخصوصية والسكون والهدوء المقصود أهم عندك من الاستعراض.' },
+    host: { en: 'The Gracious Host', ar: 'المضيف الكريم', d_en: 'Your home is a stage for the people you love. Flow, generosity of space and effortless hospitality define your brief.', d_ar: 'بيتك مسرح لمن تحب. سلاسة الحركة وسخاء المساحات وضيافة بلا تكلّف هي جوهر رؤيتك.' },
+    curator: { en: 'The Quiet Curator', ar: 'المُنتقي الهادئ', d_en: 'You value restraint, edit ruthlessly, and let a few exceptional things speak. Calm, pure, deeply considered.', d_ar: 'تقدّر التحفظ وتنتقي بصرامة وتترك القليل الاستثنائي يتكلم. هدوء ونقاء وعناية عميقة.' },
+    modernist: { en: 'The Bold Modernist', ar: 'الحداثي الجريء', d_en: 'You want architecture with presence — confident geometry, contrast and a home that makes a statement.', d_ar: 'تريد عمارة ذات حضور: هندسة واثقة وتباينًا وبيتًا يترك أثرًا.' },
+    heritage: { en: 'The Heritage Keeper', ar: 'حارس الأصالة', d_en: 'You are drawn to depth, craft and memory. Richness, layers and a sense of belonging guide your taste.', d_ar: 'تنجذب إلى العمق والحرفة والذاكرة. الثراء والطبقات والإحساس بالانتماء توجّه ذوقك.' },
+    visionary: { en: 'The Considered Visionary', ar: 'صاحب الرؤية المتأنية', d_en: 'Your taste resists a single label. You combine contrasts with intent — which is exactly why a personal conversation matters.', d_ar: 'ذوقك يأبى تصنيفًا واحدًا. تجمع المتناقضات بقصد، ولهذا يهم الحوار الشخصي معك.' }
+  };
+
+  var SPECTRA = [
+    { k: 'serene', l: { en: 'Dramatic', ar: 'درامي' }, r: { en: 'Serene', ar: 'هادئ' } },
+    { k: 'priv', l: { en: 'Open', ar: 'منفتح' }, r: { en: 'Private', ar: 'خاص' } },
+    { k: 'cont', l: { en: 'Heritage', ar: 'تراثي' }, r: { en: 'Contemporary', ar: 'معاصر' } },
+    { k: 'pure', l: { en: 'Layered', ar: 'غني الطبقات' }, r: { en: 'Pure', ar: 'نقي' } },
+    { k: 'co', l: { en: 'Delegating', ar: 'مفوِّض' }, r: { en: 'Co-creating', ar: 'مشارك' } }
+  ];
+
+  function label(qid, val, lang) {
+    var q = Q[qid]; if (!q || val === undefined || val === null || val === '') return '';
+    var one = function (v) {
+      if (q.type === 'swatch') { var at = ATMOS.filter(function (x) { return x.v === v; })[0]; return at ? pick(lang, at) : v; }
+      if (q.type === 'scale') return v + '/7';
+      var op = (q.opts || []).filter(function (x) { return x.v === v; })[0]; return op ? pick(lang, op) : v;
+    };
+    return Array.isArray(val) ? val.map(one).join(' · ') : (q.type === 'text' || q.type === 'line' ? String(val) : one(val));
+  }
+
+  var FEAR_TALK = {
+    budget: { en: 'Show the cost-control method: staged budgets, variation approval before any change.', ar: 'اعرض أسلوب ضبط التكلفة: ميزانيات مرحلية واعتماد أي تغيير قبل تنفيذه.' },
+    delay: { en: 'Present a milestone schedule with the dependencies that could move it.', ar: 'اعرض جدولًا بالمراحل مع العوامل التي قد تؤخره.' },
+    quality: { en: 'Explain site supervision and the quality-approval gates before handover.', ar: 'اشرح الإشراف الموقعي ونقاط اعتماد الجودة قبل التسليم.' },
+    privacy: { en: 'Lead with confidentiality: single contact, restricted site photography, NDA.', ar: 'ابدأ بالسرية: جهة اتصال واحدة وتقييد التصوير ومعاهدة عدم إفصاح.' },
+    communication: { en: 'Agree one communication channel and a fixed weekly summary rhythm.', ar: 'اتفقوا على قناة تواصل واحدة وإيقاع ملخص أسبوعي ثابت.' },
+    notme: { en: 'Validate the mood board with the client before any drawing is developed.', ar: 'اعتمد لوحة الإلهام مع العميل قبل تطوير أي رسم.' },
+    contractor: { en: 'Clarify who selects and manages contractors and how performance is guaranteed.', ar: 'وضّح من يختار المقاولين ويديرهم وكيف يُضمن أداؤهم.' }
+  };
+
+  function brief(rec, lang) {
+    var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), d = p.dims, L = lang || 'en';
+    var T = function (en, ar) { return L === 'ar' ? ar : en; };
+    var ag = [], agr = [], risk = [];
+    var dec = arr(a.deciders), fears = arr(a.fears), disc = arr(a.disciplines), house = arr(a.household);
+    ag.push(T('Open with listening: let the client describe the project in their own words before presenting anything.', 'ابدأ بالإصغاء: دع العميل يصف المشروع بكلماته قبل عرض أي شيء.'));
+    if (rec.nda_first || d.priv >= 70) ag.push(T('Confirm confidentiality first: NDA, restricted site photography, single point of contact.', 'ابدأ بتأكيد السرية: معاهدة عدم إفصاح وتقييد التصوير وجهة اتصال واحدة.'));
+    if (dec.some(function (x) { return x !== 'me'; })) ag.push(T('Ask that the other decision-makers (' + dec.filter(function (x) { return x !== 'me'; }).join(', ') + ') attend the first presentation.', 'اطلب حضور باقي أصحاب القرار (' + dec.filter(function (x) { return x !== 'me'; }).map(function (x) { return label('deciders', x, 'ar'); }).join('، ') + ') في العرض الأول.'));
+    if (d.co >= 65) ag.push(T('Propose a collaborative workshop cadence — the client wants to shape details.', 'اقترح ورش عمل تشاركية — العميل يريد المشاركة في التفاصيل.'));
+    else if (d.co <= 35) ag.push(T('Present two decisive, curated directions — the client prefers to delegate with trust.', 'اعرض اتجاهين منتقيين وحاسمين — العميل يفضّل التفويض بثقة.'));
+    if (a.timeline === 'asap') ag.push(T('Test feasibility of the timeline before making any design promises.', 'اختبر جدوى الإطار الزمني قبل أي وعود تصميمية.'));
+    if (a.hosting === 'monthly' || a.hosting === 'grand') ag.push(T('Explore guest flow, service routes and large-gathering zones.', 'استكشف حركة الضيوف ومسارات الخدمة ومناطق التجمعات الكبيرة.'));
+    if (house.indexOf('children') > -1 || house.indexOf('elders') > -1) ag.push(T('Discuss safety, accessibility and separation of family zones.', 'ناقش السلامة وسهولة الوصول وفصل مناطق العائلة.'));
+    if (a.work === 'daily' || a.work === 'clients') ag.push(T('Plan a dedicated work wing with acoustic separation.', 'خطّط لجناح عمل مخصص بعزل صوتي.'));
+    if (a.budget === 'fixed') ag.push(T('Anchor scope to the firm budget early and show phased options.', 'اربط النطاق بالميزانية الثابتة مبكرًا واعرض خيارات مرحلية.'));
+    if (a.budget === 'discuss') ag.push(T('Hold the investment conversation privately, one-to-one, in a second meeting.', 'اجعل نقاش الاستثمار خاصًّا وجهًا لوجه في اجتماع ثانٍ.'));
+    fears.forEach(function (f) { if (FEAR_TALK[f]) ag.push((L === 'ar' ? 'هاجس: ' : 'Concern: ') + FEAR_TALK[f][L]); });
+    agr.push(T('Scope of services' + (disc.length ? ': ' + disc.map(function (x) { return label('disciplines', x, 'en'); }).join(', ') : ''), 'نطاق الخدمات' + (disc.length ? ': ' + disc.map(function (x) { return label('disciplines', x, 'ar'); }).join('، ') : '')));
+    agr.push(T('Fee structure and payment milestones', 'هيكل الأتعاب ومراحل الدفع'));
+    agr.push(T('Timeline with approval milestones' + (a.timeline ? ' (' + label('timeline', a.timeline, 'en') + ')' : ''), 'جدول زمني بمراحل اعتماد' + (a.timeline ? ' (' + label('timeline', a.timeline, 'ar') + ')' : '')));
+    agr.push(T('Decision protocol: who signs off, and how many revision rounds', 'بروتوكول القرار: من يعتمد، وكم جولة تعديل'));
+    agr.push(T('Communication cadence' + (a.comm ? ': ' + label('comm', a.comm, 'en') : ''), 'إيقاع التواصل' + (a.comm ? ': ' + label('comm', a.comm, 'ar') : '')));
+    if (rec.nda_first || d.priv >= 70) agr.push(T('Confidentiality (NDA) and publication / photography rights', 'السرية (NDA) وحقوق النشر والتصوير'));
+    if (disc.indexOf('turnkey') > -1 || disc.indexOf('furniture') > -1) agr.push(T('Procurement and furniture handling (who orders, who warrants)', 'المشتريات والأثاث (من يطلب ومن يضمن)'));
+    agr.push(T('Site access, handover and warranty', 'الدخول للموقع والتسليم والضمان'));
+    if (a.budget === 'fixed' && fears.indexOf('budget') > -1) risk.push(T('Firm budget + budget anxiety: any variation must be pre-approved in writing.', 'ميزانية ثابتة مع قلق منها: أي تغيير يلزمه اعتماد كتابي مسبق.'));
+    if (a.timeline === 'asap' && a.stage === 'land') risk.push(T('Urgent timeline with land only: permits may set the real pace.', 'إطار زمني عاجل مع أرض فقط: التراخيص قد تحدد الإيقاع الحقيقي.'));
+    if (dec.length > 2) risk.push(T('Many decision-makers: risk of conflicting feedback — assign one final signatory.', 'أصحاب قرار كثر: خطر ملاحظات متضاربة — حدّد موقِّعًا نهائيًّا واحدًا.'));
+    if (d.co >= 65 && a.comm === 'decisions') risk.push(T('Wants to co-create yet prefers minimal contact — clarify the workshop rhythm.', 'يريد المشاركة لكنه يفضل اتصالًا محدودًا — وضّح إيقاع الورش.'));
+    var atm = arr(p.atmos).map(function (v) { return ATMOS.filter(function (x) { return x.v === v; })[0]; }).filter(Boolean);
+    var avoid = ATMOS.filter(function (x) { return x.v === p.avoid; })[0] || null;
+    var kw = [];
+    arr(a.words).forEach(function (w) { kw.push(label('words', w, L)); });
+    atm.forEach(function (x) { (L === 'ar' ? x.moodAr : x.mood).forEach(function (m) { if (kw.indexOf(m) < 0) kw.push(m); }); });
+    var ent = a.entry ? label('entry', a.entry, L) : '';
+    return { agenda: ag, agreements: agr, risks: risk, atmos: atm, avoid: avoid, keywords: kw, materials: arr(p.materials).map(function (m) { return label('materials', m, L); }), light: a.light ? label('light', a.light, L) : '', first: ent,
+      era: T(d.cont >= 60 ? 'Contemporary' : d.cont <= 40 ? 'Rooted in heritage' : 'Bridging heritage and contemporary', d.cont >= 60 ? 'معاصر' : d.cont <= 40 ? 'متجذّر في التراث' : 'يجمع التراث والمعاصرة'),
+      richness: T(d.pure >= 60 ? 'Pure and restrained' : d.pure <= 40 ? 'Layered and collected' : 'Balanced richness', d.pure >= 60 ? 'نقي ومتحفظ' : d.pure <= 40 ? 'غني الطبقات ومقتنيات' : 'ثراء متوازن'),
+      refs: [a.place, a.childhood, a.tuesday].filter(Boolean), never: a.never || '' };
+  }
+
+  root.DX = { Q: Q, SCREENS: SCREENS, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
+})(window);

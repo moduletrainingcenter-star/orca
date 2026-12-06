@@ -1,0 +1,4231 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORCA DESIGN &amp; BUILD — Private Client Experience</title>
+  <meta name="description" content="Your Life. Your Identity. Your Space. Bespoke architecture, interiors, exterior sanctuaries, and complete lifestyle design for private clients by ORCA DESIGN & BUILD." />
+
+  <meta name="theme-color" content="#0A0A0B" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo-2.svg" />
+  <link rel="apple-touch-icon" href="assets/orca-logo-gold.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ORCA DESIGN &amp; BUILD — Private Client Experience" />
+  <meta property="og:description" content="Bespoke architecture, interiors, exterior sanctuaries and complete lifestyle design for private clients." />
+  <meta property="og:image" content="assets/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script>
+/* ===== SITE CONFIG — fill these in to enable direct contact buttons ===== */
+window.ORCA_CONTACT = {
+  email: "",            // e.g. "studio@yourdomain.com"
+  whatsapp: "",         // digits with country code, e.g. "201001234567"
+  formEndpoint: ""      // optional: Formspree/Web3Forms URL; inquiry is POSTed as JSON
+};
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ArchitecturalService","name":"ORCA DESIGN & BUILD","description":"Bespoke architecture, interiors and lifestyle design for private clients."}</script>
+
+<!-- Tailwind CSS -->
+<style>
+    /* Base Palette & Typography */
+    :root {
+      --bg-obsidian: #0A0A0B;
+      --bg-espresso: #16120F;
+      --gold-antique: #B69352;
+      --gold-champagne: #DFC48D;
+      --text-ivory: #F4EFE6;
+      --text-muted: #C8C0B2;
+      --hairline: rgba(223, 196, 141, 0.16);
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-ivory);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      overflow-x: clip;
+    }
+
+    html[dir="rtl"] body {
+      font-family: "Tajawal", system-ui, sans-serif;
+    }
+
+    .font-display {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    html[dir="rtl"] .font-display {
+      font-family: "Amiri", Georgia, serif;
+    }
+
+    /* Subtle Architectural Grain & Gold Sheen */
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(223, 196, 141, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(223, 196, 141, 0.04) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    .gold-foil-text {
+      background: linear-gradient(125deg, #8F6E34 0%, #DFC48D 35%, #F7E7C4 52%, #B69352 78%, #7C5D28 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .gold-rule {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(223, 196, 141, 0.45), transparent);
+    }
+
+    .orca-card {
+      background: linear-gradient(160deg, rgba(22, 18, 15, 0.86) 0%, rgba(10, 10, 11, 0.94) 100%);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(12px);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease, box-shadow 0.55s ease;
+    }
+
+    .orca-card:hover {
+      border-color: rgba(223, 196, 141, 0.42);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(223, 196, 141, 0.12);
+    }
+
+    /* Reveal & Motion System */
+    .reveal-el {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-el.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes slowDrift {
+      0%, 100% { transform: scale(1.04) translate3d(0, 0, 0); }
+      50% { transform: scale(1.09) translate3d(-1.2%, -1%, 0); }
+    }
+
+    .hero-ken-burns {
+      animation: slowDrift 22s ease-in-out infinite;
+    }
+
+    @keyframes loaderPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.985); }
+      50% { opacity: 1; transform: scale(1.015); }
+    }
+
+    .loader-mark {
+      animation: loaderPulse 2.4s ease-in-out infinite;
+    }
+
+    /* Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-el,
+      .hero-ken-burns,
+      .loader-mark,
+      .orca-card {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(182, 147, 82, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(223, 196, 141, 0.6);
+    }
+  </style>
+<style id="orca-refinement-layer">
+.orca-logo-art{display:block;max-width:100%;filter:drop-shadow(0 3px 7px rgba(194,151,78,.18))}
+#header-emblem{width:76px!important;max-width:76px} #header-emblem .orca-logo-art{max-height:64px}
+#hero-emblem-frame .orca-logo-art{max-width:250px;max-height:190px}
+#gate-emblem .orca-logo-art,#preloader-emblem .orca-logo-art{max-width:280px;margin-inline:auto}
+#footer-emblem .orca-logo-art{max-width:180px}
+:focus-visible{outline:1px solid #DFC48D!important;outline-offset:4px}
+.orca-card{box-shadow:0 14px 50px rgba(0,0,0,.16)} .orca-card:hover{transform:translateY(-3px)}
+html[dir=rtl] body{font-family:system-ui,"Tahoma",sans-serif} html[dir=rtl] .font-display{font-family:Georgia,"Times New Roman",serif}
+html[dir=rtl] #hero-section,html[dir=rtl] #philosophy,html[dir=rtl] #journey,html[dir=rtl] #expertise,html[dir=rtl] #spaces,html[dir=rtl] #consultation{text-align:right}
+html[dir=rtl] #hero-headline{line-height:1.35;letter-spacing:0} html[dir=rtl] #main-header nav{letter-spacing:0}
+html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{text-align:right}
+@media(max-width:640px){#header-emblem{width:58px!important;max-width:58px}#header-emblem .orca-logo-art{max-height:54px}#hero-emblem-frame .orca-logo-art{max-width:190px}#gate-emblem .orca-logo-art,#preloader-emblem .orca-logo-art{max-width:210px}}
+@media(prefers-reduced-motion:reduce){.hero-ken-burns{animation:none!important}.reveal-el{opacity:1!important;transform:none!important}html{scroll-behavior:auto!important}}
+</style>
+<style id="embedded-tailwind">/*! tailwindcss v4.1.10 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+      "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --color-black: #000;
+    --color-white: #fff;
+    --spacing: 0.25rem;
+    --container-sm: 24rem;
+    --container-md: 28rem;
+    --container-xl: 36rem;
+    --container-2xl: 42rem;
+    --container-3xl: 48rem;
+    --container-4xl: 56rem;
+    --container-5xl: 64rem;
+    --container-7xl: 80rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: calc(2.5 / 2.25);
+    --text-5xl: 3rem;
+    --text-5xl--line-height: 1;
+    --text-6xl: 3.75rem;
+    --text-6xl--line-height: 1;
+    --text-7xl: 4.5rem;
+    --text-7xl--line-height: 1;
+    --font-weight-light: 300;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --tracking-wide: 0.025em;
+    --tracking-wider: 0.05em;
+    --leading-snug: 1.375;
+    --leading-relaxed: 1.625;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --blur-md: 12px;
+    --blur-xl: 24px;
+    --blur-2xl: 40px;
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+    --color-obsidian: #0A0A0B;
+    --color-obsidianElevated: #111012;
+    --color-espresso: #16120F;
+    --color-espressoDeep: #1E1814;
+    --color-antiqueGold: #B69352;
+    --color-champagne: #DFC48D;
+    --color-ivory: #F4EFE6;
+    --color-ivoryMuted: #C8C0B2;
+    --color-stoneLine: rgba(223,196,141,.16);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .pointer-events-auto {
+    pointer-events: auto;
+  }
+  .pointer-events-none {
+    pointer-events: none;
+  }
+  .absolute {
+    position: absolute;
+  }
+  .fixed {
+    position: fixed;
+  }
+  .relative {
+    position: relative;
+  }
+  .inset-0 {
+    inset: calc(var(--spacing) * 0);
+  }
+  .inset-x-0 {
+    inset-inline: calc(var(--spacing) * 0);
+  }
+  .start-4 {
+    inset-inline-start: calc(var(--spacing) * 4);
+  }
+  .start-5 {
+    inset-inline-start: calc(var(--spacing) * 5);
+  }
+  .end-4 {
+    inset-inline-end: calc(var(--spacing) * 4);
+  }
+  .end-5 {
+    inset-inline-end: calc(var(--spacing) * 5);
+  }
+  .top-0 {
+    top: calc(var(--spacing) * 0);
+  }
+  .top-4 {
+    top: calc(var(--spacing) * 4);
+  }
+  .bottom-5 {
+    bottom: calc(var(--spacing) * 5);
+  }
+  .bottom-6 {
+    bottom: calc(var(--spacing) * 6);
+  }
+  .left-0 {
+    left: calc(var(--spacing) * 0);
+  }
+  .z-0 {
+    z-index: 0;
+  }
+  .z-10 {
+    z-index: 10;
+  }
+  .z-20 {
+    z-index: 20;
+  }
+  .z-40 {
+    z-index: 40;
+  }
+  .z-50 {
+    z-index: 50;
+  }
+  .mx-auto {
+    margin-inline: auto;
+  }
+  .my-auto {
+    margin-block: auto;
+  }
+  .ms-auto {
+    margin-inline-start: auto;
+  }
+  .mt-1 {
+    margin-top: calc(var(--spacing) * 1);
+  }
+  .mb-2 {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+  .mb-3 {
+    margin-bottom: calc(var(--spacing) * 3);
+  }
+  .mb-6 {
+    margin-bottom: calc(var(--spacing) * 6);
+  }
+  .mb-8 {
+    margin-bottom: calc(var(--spacing) * 8);
+  }
+  .\!grid {
+    display: grid !important;
+  }
+  .block {
+    display: block;
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .hidden {
+    display: none;
+  }
+  .inline-flex {
+    display: inline-flex;
+  }
+  .h-1 {
+    height: calc(var(--spacing) * 1);
+  }
+  .h-1\.5 {
+    height: calc(var(--spacing) * 1.5);
+  }
+  .h-4 {
+    height: calc(var(--spacing) * 4);
+  }
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+  .h-24 {
+    height: calc(var(--spacing) * 24);
+  }
+  .h-52 {
+    height: calc(var(--spacing) * 52);
+  }
+  .h-64 {
+    height: calc(var(--spacing) * 64);
+  }
+  .h-\[1px\] {
+    height: 1px;
+  }
+  .h-\[2px\] {
+    height: 2px;
+  }
+  .h-auto {
+    height: auto;
+  }
+  .h-full {
+    height: 100%;
+  }
+  .max-h-\[75vh\] {
+    max-height: 75vh;
+  }
+  .max-h-\[82vh\] {
+    max-height: 82vh;
+  }
+  .min-h-\[1\.25rem\] {
+    min-height: 1.25rem;
+  }
+  .min-h-\[260px\] {
+    min-height: 260px;
+  }
+  .min-h-screen {
+    min-height: 100vh;
+  }
+  .w-1\.5 {
+    width: calc(var(--spacing) * 1.5);
+  }
+  .w-4 {
+    width: calc(var(--spacing) * 4);
+  }
+  .w-8 {
+    width: calc(var(--spacing) * 8);
+  }
+  .w-10 {
+    width: calc(var(--spacing) * 10);
+  }
+  .w-32 {
+    width: calc(var(--spacing) * 32);
+  }
+  .w-36 {
+    width: calc(var(--spacing) * 36);
+  }
+  .w-40 {
+    width: calc(var(--spacing) * 40);
+  }
+  .w-60 {
+    width: calc(var(--spacing) * 60);
+  }
+  .w-64 {
+    width: calc(var(--spacing) * 64);
+  }
+  .w-full {
+    width: 100%;
+  }
+  .max-w-2xl {
+    max-width: var(--container-2xl);
+  }
+  .max-w-3xl {
+    max-width: var(--container-3xl);
+  }
+  .max-w-4xl {
+    max-width: var(--container-4xl);
+  }
+  .max-w-5xl {
+    max-width: var(--container-5xl);
+  }
+  .max-w-7xl {
+    max-width: var(--container-7xl);
+  }
+  .max-w-md {
+    max-width: var(--container-md);
+  }
+  .max-w-sm {
+    max-width: var(--container-sm);
+  }
+  .max-w-xl {
+    max-width: var(--container-xl);
+  }
+  .transform {
+    transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
+  }
+  .cursor-pointer {
+    cursor: pointer;
+  }
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .items-end {
+    align-items: flex-end;
+  }
+  .items-start {
+    align-items: flex-start;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  .gap-2\.5 {
+    gap: calc(var(--spacing) * 2.5);
+  }
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+  .gap-3\.5 {
+    gap: calc(var(--spacing) * 3.5);
+  }
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+  .gap-5 {
+    gap: calc(var(--spacing) * 5);
+  }
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+  .gap-7 {
+    gap: calc(var(--spacing) * 7);
+  }
+  .gap-8 {
+    gap: calc(var(--spacing) * 8);
+  }
+  .gap-10 {
+    gap: calc(var(--spacing) * 10);
+  }
+  .gap-12 {
+    gap: calc(var(--spacing) * 12);
+  }
+  .space-y-1 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 1) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 1) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-2 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-2\.5 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-3 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-4 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-5 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 5) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 5) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-6 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-7 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 7) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 7) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-10 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 10) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 10) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-12 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 12) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 12) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-14 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 14) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 14) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .space-y-16 {
+    :where(& > :not(:last-child)) {
+      --tw-space-y-reverse: 0;
+      margin-block-start: calc(calc(var(--spacing) * 16) * var(--tw-space-y-reverse));
+      margin-block-end: calc(calc(var(--spacing) * 16) * calc(1 - var(--tw-space-y-reverse)));
+    }
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
+  .overflow-x-auto {
+    overflow-x: auto;
+  }
+  .overflow-y-auto {
+    overflow-y: auto;
+  }
+  .scroll-smooth {
+    scroll-behavior: smooth;
+  }
+  .rounded {
+    border-radius: 0.25rem;
+  }
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+  .rounded-3xl {
+    border-radius: var(--radius-3xl);
+  }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
+  .rounded-xl {
+    border-radius: var(--radius-xl);
+  }
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+  .border-y {
+    border-block-style: var(--tw-border-style);
+    border-block-width: 1px;
+  }
+  .border-s {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 1px;
+  }
+  .border-s-2 {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 2px;
+  }
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
+  .border-antiqueGold\/60 {
+    border-color: color-mix(in srgb, #B69352 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-antiqueGold) 60%, transparent);
+    }
+  }
+  .border-champagne {
+    border-color: var(--color-champagne);
+  }
+  .border-champagne\/25 {
+    border-color: color-mix(in srgb, #DFC48D 25%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 25%, transparent);
+    }
+  }
+  .border-champagne\/30 {
+    border-color: color-mix(in srgb, #DFC48D 30%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 30%, transparent);
+    }
+  }
+  .border-champagne\/35 {
+    border-color: color-mix(in srgb, #DFC48D 35%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 35%, transparent);
+    }
+  }
+  .border-champagne\/40 {
+    border-color: color-mix(in srgb, #DFC48D 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 40%, transparent);
+    }
+  }
+  .border-champagne\/45 {
+    border-color: color-mix(in srgb, #DFC48D 45%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 45%, transparent);
+    }
+  }
+  .border-champagne\/50 {
+    border-color: color-mix(in srgb, #DFC48D 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 50%, transparent);
+    }
+  }
+  .border-champagne\/60 {
+    border-color: color-mix(in srgb, #DFC48D 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 60%, transparent);
+    }
+  }
+  .border-champagne\/65 {
+    border-color: color-mix(in srgb, #DFC48D 65%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-champagne) 65%, transparent);
+    }
+  }
+  .border-stoneLine {
+    border-color: var(--color-stoneLine);
+  }
+  .border-stoneLine\/60 {
+    border-color: color-mix(in srgb, rgba(223,196,141,.16) 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-stoneLine) 60%, transparent);
+    }
+  }
+  .border-transparent {
+    border-color: transparent;
+  }
+  .bg-antiqueGold\/20 {
+    background-color: color-mix(in srgb, #B69352 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-antiqueGold) 20%, transparent);
+    }
+  }
+  .bg-black {
+    background-color: var(--color-black);
+  }
+  .bg-black\/80 {
+    background-color: color-mix(in srgb, #000 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 80%, transparent);
+    }
+  }
+  .bg-black\/90 {
+    background-color: color-mix(in srgb, #000 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 90%, transparent);
+    }
+  }
+  .bg-champagne {
+    background-color: var(--color-champagne);
+  }
+  .bg-champagne\/15 {
+    background-color: color-mix(in srgb, #DFC48D 15%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-champagne) 15%, transparent);
+    }
+  }
+  .bg-champagne\/40 {
+    background-color: color-mix(in srgb, #DFC48D 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-champagne) 40%, transparent);
+    }
+  }
+  .bg-espresso {
+    background-color: var(--color-espresso);
+  }
+  .bg-espresso\/40 {
+    background-color: color-mix(in srgb, #16120F 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-espresso) 40%, transparent);
+    }
+  }
+  .bg-espresso\/50 {
+    background-color: color-mix(in srgb, #16120F 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-espresso) 50%, transparent);
+    }
+  }
+  .bg-espresso\/60 {
+    background-color: color-mix(in srgb, #16120F 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-espresso) 60%, transparent);
+    }
+  }
+  .bg-espressoDeep {
+    background-color: var(--color-espressoDeep);
+  }
+  .bg-espressoDeep\/95 {
+    background-color: color-mix(in srgb, #1E1814 95%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-espressoDeep) 95%, transparent);
+    }
+  }
+  .bg-obsidian {
+    background-color: var(--color-obsidian);
+  }
+  .bg-obsidian\/45 {
+    background-color: color-mix(in srgb, #0A0A0B 45%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 45%, transparent);
+    }
+  }
+  .bg-obsidian\/70 {
+    background-color: color-mix(in srgb, #0A0A0B 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 70%, transparent);
+    }
+  }
+  .bg-obsidian\/80 {
+    background-color: color-mix(in srgb, #0A0A0B 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 80%, transparent);
+    }
+  }
+  .bg-obsidian\/85 {
+    background-color: color-mix(in srgb, #0A0A0B 85%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 85%, transparent);
+    }
+  }
+  .bg-obsidian\/90 {
+    background-color: color-mix(in srgb, #0A0A0B 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 90%, transparent);
+    }
+  }
+  .bg-obsidian\/95 {
+    background-color: color-mix(in srgb, #0A0A0B 95%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-obsidian) 95%, transparent);
+    }
+  }
+  .bg-obsidianElevated {
+    background-color: var(--color-obsidianElevated);
+  }
+  .bg-white\/10 {
+    background-color: color-mix(in srgb, #fff 10%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+    }
+  }
+  .bg-gradient-to-b {
+    --tw-gradient-position: to bottom in oklab;
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .bg-gradient-to-r {
+    --tw-gradient-position: to right in oklab;
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .bg-gradient-to-t {
+    --tw-gradient-position: to top in oklab;
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .from-\[\#9E7B3B\] {
+    --tw-gradient-from: #9E7B3B;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-\[\#A58140\] {
+    --tw-gradient-from: #A58140;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-antiqueGold {
+    --tw-gradient-from: var(--color-antiqueGold);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-espressoDeep\/90 {
+    --tw-gradient-from: color-mix(in srgb, #1E1814 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-from: color-mix(in oklab, var(--color-espressoDeep) 90%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-obsidian {
+    --tw-gradient-from: var(--color-obsidian);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-obsidian\/80 {
+    --tw-gradient-from: color-mix(in srgb, #0A0A0B 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-from: color-mix(in oklab, var(--color-obsidian) 80%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-obsidian\/90 {
+    --tw-gradient-from: color-mix(in srgb, #0A0A0B 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-from: color-mix(in oklab, var(--color-obsidian) 90%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-transparent {
+    --tw-gradient-from: transparent;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .via-\[\#C8A664\] {
+    --tw-gradient-via: #C8A664;
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-\[\#DFC48D\] {
+    --tw-gradient-via: #DFC48D;
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-champagne\/60 {
+    --tw-gradient-via: color-mix(in srgb, #DFC48D 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-via: color-mix(in oklab, var(--color-champagne) 60%, transparent);
+    }
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-obsidian\/25 {
+    --tw-gradient-via: color-mix(in srgb, #0A0A0B 25%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-via: color-mix(in oklab, var(--color-obsidian) 25%, transparent);
+    }
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-obsidian\/30 {
+    --tw-gradient-via: color-mix(in srgb, #0A0A0B 30%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-via: color-mix(in oklab, var(--color-obsidian) 30%, transparent);
+    }
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-obsidian\/55 {
+    --tw-gradient-via: color-mix(in srgb, #0A0A0B 55%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-via: color-mix(in oklab, var(--color-obsidian) 55%, transparent);
+    }
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-obsidian\/65 {
+    --tw-gradient-via: color-mix(in srgb, #0A0A0B 65%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-via: color-mix(in oklab, var(--color-obsidian) 65%, transparent);
+    }
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-transparent {
+    --tw-gradient-via: transparent;
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .to-\[\#9E7B3B\] {
+    --tw-gradient-to: #9E7B3B;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-\[\#A58140\] {
+    --tw-gradient-to: #A58140;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-champagne {
+    --tw-gradient-to: var(--color-champagne);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-obsidian\/45 {
+    --tw-gradient-to: color-mix(in srgb, #0A0A0B 45%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-to: color-mix(in oklab, var(--color-obsidian) 45%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-obsidian\/95 {
+    --tw-gradient-to: color-mix(in srgb, #0A0A0B 95%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-gradient-to: color-mix(in oklab, var(--color-obsidian) 95%, transparent);
+    }
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-transparent {
+    --tw-gradient-to: transparent;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .object-contain {
+    object-fit: contain;
+  }
+  .object-cover {
+    object-fit: cover;
+  }
+  .object-center {
+    object-position: center;
+  }
+  .p-2\.5 {
+    padding: calc(var(--spacing) * 2.5);
+  }
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+  .p-5 {
+    padding: calc(var(--spacing) * 5);
+  }
+  .p-6 {
+    padding: calc(var(--spacing) * 6);
+  }
+  .p-7 {
+    padding: calc(var(--spacing) * 7);
+  }
+  .p-8 {
+    padding: calc(var(--spacing) * 8);
+  }
+  .px-2\.5 {
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .px-3\.5 {
+    padding-inline: calc(var(--spacing) * 3.5);
+  }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .px-5 {
+    padding-inline: calc(var(--spacing) * 5);
+  }
+  .px-6 {
+    padding-inline: calc(var(--spacing) * 6);
+  }
+  .px-7 {
+    padding-inline: calc(var(--spacing) * 7);
+  }
+  .py-1 {
+    padding-block: calc(var(--spacing) * 1);
+  }
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .py-2\.5 {
+    padding-block: calc(var(--spacing) * 2.5);
+  }
+  .py-3 {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .py-3\.5 {
+    padding-block: calc(var(--spacing) * 3.5);
+  }
+  .py-4 {
+    padding-block: calc(var(--spacing) * 4);
+  }
+  .py-6 {
+    padding-block: calc(var(--spacing) * 6);
+  }
+  .py-16 {
+    padding-block: calc(var(--spacing) * 16);
+  }
+  .py-24 {
+    padding-block: calc(var(--spacing) * 24);
+  }
+  .py-28 {
+    padding-block: calc(var(--spacing) * 28);
+  }
+  .ps-4 {
+    padding-inline-start: calc(var(--spacing) * 4);
+  }
+  .pe-6 {
+    padding-inline-end: calc(var(--spacing) * 6);
+  }
+  .pe-8 {
+    padding-inline-end: calc(var(--spacing) * 8);
+  }
+  .pt-1 {
+    padding-top: calc(var(--spacing) * 1);
+  }
+  .pt-2 {
+    padding-top: calc(var(--spacing) * 2);
+  }
+  .pt-3 {
+    padding-top: calc(var(--spacing) * 3);
+  }
+  .pt-4 {
+    padding-top: calc(var(--spacing) * 4);
+  }
+  .pt-28 {
+    padding-top: calc(var(--spacing) * 28);
+  }
+  .pb-4 {
+    padding-bottom: calc(var(--spacing) * 4);
+  }
+  .pb-6 {
+    padding-bottom: calc(var(--spacing) * 6);
+  }
+  .pb-16 {
+    padding-bottom: calc(var(--spacing) * 16);
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-start {
+    text-align: start;
+  }
+  .text-2xl {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .text-3xl {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+  .text-4xl {
+    font-size: var(--text-4xl);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
+  }
+  .text-5xl {
+    font-size: var(--text-5xl);
+    line-height: var(--tw-leading, var(--text-5xl--line-height));
+  }
+  .text-base {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .text-\[10px\] {
+    font-size: 10px;
+  }
+  .text-\[11px\] {
+    font-size: 11px;
+  }
+  .leading-\[0\.98\] {
+    --tw-leading: 0.98;
+    line-height: 0.98;
+  }
+  .leading-\[1\.04\] {
+    --tw-leading: 1.04;
+    line-height: 1.04;
+  }
+  .leading-relaxed {
+    --tw-leading: var(--leading-relaxed);
+    line-height: var(--leading-relaxed);
+  }
+  .leading-snug {
+    --tw-leading: var(--leading-snug);
+    line-height: var(--leading-snug);
+  }
+  .font-light {
+    --tw-font-weight: var(--font-weight-light);
+    font-weight: var(--font-weight-light);
+  }
+  .font-medium {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+  .font-normal {
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tracking-\[0\.02em\] {
+    --tw-tracking: 0.02em;
+    letter-spacing: 0.02em;
+  }
+  .tracking-\[0\.2em\] {
+    --tw-tracking: 0.2em;
+    letter-spacing: 0.2em;
+  }
+  .tracking-\[0\.3em\] {
+    --tw-tracking: 0.3em;
+    letter-spacing: 0.3em;
+  }
+  .tracking-\[0\.08em\] {
+    --tw-tracking: 0.08em;
+    letter-spacing: 0.08em;
+  }
+  .tracking-\[0\.14em\] {
+    --tw-tracking: 0.14em;
+    letter-spacing: 0.14em;
+  }
+  .tracking-\[0\.16em\] {
+    --tw-tracking: 0.16em;
+    letter-spacing: 0.16em;
+  }
+  .tracking-\[0\.18em\] {
+    --tw-tracking: 0.18em;
+    letter-spacing: 0.18em;
+  }
+  .tracking-\[0\.22em\] {
+    --tw-tracking: 0.22em;
+    letter-spacing: 0.22em;
+  }
+  .tracking-\[0\.24em\] {
+    --tw-tracking: 0.24em;
+    letter-spacing: 0.24em;
+  }
+  .tracking-\[0\.25em\] {
+    --tw-tracking: 0.25em;
+    letter-spacing: 0.25em;
+  }
+  .tracking-\[0\.28em\] {
+    --tw-tracking: 0.28em;
+    letter-spacing: 0.28em;
+  }
+  .tracking-\[0\.35em\] {
+    --tw-tracking: 0.35em;
+    letter-spacing: 0.35em;
+  }
+  .tracking-wide {
+    --tw-tracking: var(--tracking-wide);
+    letter-spacing: var(--tracking-wide);
+  }
+  .tracking-wider {
+    --tw-tracking: var(--tracking-wider);
+    letter-spacing: var(--tracking-wider);
+  }
+  .whitespace-pre-wrap {
+    white-space: pre-wrap;
+  }
+  .text-antiqueGold\/70 {
+    color: color-mix(in srgb, #B69352 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-antiqueGold) 70%, transparent);
+    }
+  }
+  .text-antiqueGold\/75 {
+    color: color-mix(in srgb, #B69352 75%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-antiqueGold) 75%, transparent);
+    }
+  }
+  .text-champagne {
+    color: var(--color-champagne);
+  }
+  .text-champagne\/90 {
+    color: color-mix(in srgb, #DFC48D 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-champagne) 90%, transparent);
+    }
+  }
+  .text-ivory {
+    color: var(--color-ivory);
+  }
+  .text-ivory\/90 {
+    color: color-mix(in srgb, #F4EFE6 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-ivory) 90%, transparent);
+    }
+  }
+  .text-ivoryMuted {
+    color: var(--color-ivoryMuted);
+  }
+  .text-ivoryMuted\/65 {
+    color: color-mix(in srgb, #C8C0B2 65%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-ivoryMuted) 65%, transparent);
+    }
+  }
+  .text-ivoryMuted\/70 {
+    color: color-mix(in srgb, #C8C0B2 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-ivoryMuted) 70%, transparent);
+    }
+  }
+  .text-ivoryMuted\/75 {
+    color: color-mix(in srgb, #C8C0B2 75%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-ivoryMuted) 75%, transparent);
+    }
+  }
+  .text-ivoryMuted\/90 {
+    color: color-mix(in srgb, #C8C0B2 90%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-ivoryMuted) 90%, transparent);
+    }
+  }
+  .text-obsidian {
+    color: var(--color-obsidian);
+  }
+  .uppercase {
+    text-transform: uppercase;
+  }
+  .italic {
+    font-style: italic;
+  }
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .accent-\[\#DFC48D\] {
+    accent-color: #DFC48D;
+  }
+  .opacity-55 {
+    opacity: 55%;
+  }
+  .shadow-2xl {
+    --tw-shadow: 0 25px 50px -12px var(--tw-shadow-color, rgb(0 0 0 / 0.25));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-lg {
+    --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-xl {
+    --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-black\/50 {
+    --tw-shadow-color: color-mix(in srgb, #000 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-black) 50%, transparent) var(--tw-shadow-alpha), transparent);
+    }
+  }
+  .shadow-black\/60 {
+    --tw-shadow-color: color-mix(in srgb, #000 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-black) 60%, transparent) var(--tw-shadow-alpha), transparent);
+    }
+  }
+  .blur {
+    --tw-blur: blur(8px);
+    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+  }
+  .backdrop-blur-2xl {
+    --tw-backdrop-blur: blur(var(--blur-2xl));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  }
+  .backdrop-blur-md {
+    --tw-backdrop-blur: blur(var(--blur-md));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  }
+  .backdrop-blur-xl {
+    --tw-backdrop-blur: blur(var(--blur-xl));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  }
+  .transition {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, visibility, content-visibility, overlay, pointer-events;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-all {
+    transition-property: all;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-colors {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-opacity {
+    transition-property: opacity;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-transform {
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .duration-150 {
+    --tw-duration: 150ms;
+    transition-duration: 150ms;
+  }
+  .duration-300 {
+    --tw-duration: 300ms;
+    transition-duration: 300ms;
+  }
+  .duration-500 {
+    --tw-duration: 500ms;
+    transition-duration: 500ms;
+  }
+  .duration-700 {
+    --tw-duration: 700ms;
+    transition-duration: 700ms;
+  }
+  .ease-in-out {
+    --tw-ease: var(--ease-in-out);
+    transition-timing-function: var(--ease-in-out);
+  }
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .group-hover\:scale-105 {
+    &:is(:where(.group):hover *) {
+      @media (hover: hover) {
+        --tw-scale-x: 105%;
+        --tw-scale-y: 105%;
+        --tw-scale-z: 105%;
+        scale: var(--tw-scale-x) var(--tw-scale-y);
+      }
+    }
+  }
+  .group-hover\:scale-\[1\.03\] {
+    &:is(:where(.group):hover *) {
+      @media (hover: hover) {
+        scale: 1.03;
+      }
+    }
+  }
+  .group-hover\:text-champagne {
+    &:is(:where(.group):hover *) {
+      @media (hover: hover) {
+        color: var(--color-champagne);
+      }
+    }
+  }
+  .selection\:bg-antiqueGold\/30 {
+    & *::selection {
+      background-color: color-mix(in srgb, #B69352 30%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--color-antiqueGold) 30%, transparent);
+      }
+    }
+    &::selection {
+      background-color: color-mix(in srgb, #B69352 30%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--color-antiqueGold) 30%, transparent);
+      }
+    }
+  }
+  .selection\:text-ivory {
+    & *::selection {
+      color: var(--color-ivory);
+    }
+    &::selection {
+      color: var(--color-ivory);
+    }
+  }
+  .placeholder\:text-ivoryMuted\/40 {
+    &::placeholder {
+      color: color-mix(in srgb, #C8C0B2 40%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, var(--color-ivoryMuted) 40%, transparent);
+      }
+    }
+  }
+  .hover\:scale-105 {
+    &:hover {
+      @media (hover: hover) {
+        --tw-scale-x: 105%;
+        --tw-scale-y: 105%;
+        --tw-scale-z: 105%;
+        scale: var(--tw-scale-x) var(--tw-scale-y);
+      }
+    }
+  }
+  .hover\:border-champagne {
+    &:hover {
+      @media (hover: hover) {
+        border-color: var(--color-champagne);
+      }
+    }
+  }
+  .hover\:border-champagne\/35 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: color-mix(in srgb, #DFC48D 35%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          border-color: color-mix(in oklab, var(--color-champagne) 35%, transparent);
+        }
+      }
+    }
+  }
+  .hover\:border-champagne\/40 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: color-mix(in srgb, #DFC48D 40%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          border-color: color-mix(in oklab, var(--color-champagne) 40%, transparent);
+        }
+      }
+    }
+  }
+  .hover\:border-champagne\/50 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: color-mix(in srgb, #DFC48D 50%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          border-color: color-mix(in oklab, var(--color-champagne) 50%, transparent);
+        }
+      }
+    }
+  }
+  .hover\:border-champagne\/60 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: color-mix(in srgb, #DFC48D 60%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          border-color: color-mix(in oklab, var(--color-champagne) 60%, transparent);
+        }
+      }
+    }
+  }
+  .hover\:bg-champagne\/10 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: color-mix(in srgb, #DFC48D 10%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-champagne) 10%, transparent);
+        }
+      }
+    }
+  }
+  .hover\:bg-champagne\/25 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: color-mix(in srgb, #DFC48D 25%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-champagne) 25%, transparent);
+        }
+      }
+    }
+  }
+  .hover\:text-champagne {
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-champagne);
+      }
+    }
+  }
+  .hover\:text-ivory {
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-ivory);
+      }
+    }
+  }
+  .hover\:underline {
+    &:hover {
+      @media (hover: hover) {
+        text-decoration-line: underline;
+      }
+    }
+  }
+  .hover\:brightness-110 {
+    &:hover {
+      @media (hover: hover) {
+        --tw-brightness: brightness(110%);
+        filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+      }
+    }
+  }
+  .focus\:border-champagne {
+    &:focus {
+      border-color: var(--color-champagne);
+    }
+  }
+  .focus\:outline-none {
+    &:focus {
+      --tw-outline-style: none;
+      outline-style: none;
+    }
+  }
+  .sm\:col-span-2 {
+    @media (width >= 40rem) {
+      grid-column: span 2 / span 2;
+    }
+  }
+  .sm\:block {
+    @media (width >= 40rem) {
+      display: block;
+    }
+  }
+  .sm\:w-40 {
+    @media (width >= 40rem) {
+      width: calc(var(--spacing) * 40);
+    }
+  }
+  .sm\:w-72 {
+    @media (width >= 40rem) {
+      width: calc(var(--spacing) * 72);
+    }
+  }
+  .sm\:w-auto {
+    @media (width >= 40rem) {
+      width: auto;
+    }
+  }
+  .sm\:grid-cols-2 {
+    @media (width >= 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .sm\:grid-cols-3 {
+    @media (width >= 40rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .sm\:grid-cols-5 {
+    @media (width >= 40rem) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .sm\:flex-row {
+    @media (width >= 40rem) {
+      flex-direction: row;
+    }
+  }
+  .sm\:gap-3 {
+    @media (width >= 40rem) {
+      gap: calc(var(--spacing) * 3);
+    }
+  }
+  .sm\:p-6 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 6);
+    }
+  }
+  .sm\:p-7 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 7);
+    }
+  }
+  .sm\:p-8 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 8);
+    }
+  }
+  .sm\:p-9 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 9);
+    }
+  }
+  .sm\:p-10 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 10);
+    }
+  }
+  .sm\:p-11 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 11);
+    }
+  }
+  .sm\:p-12 {
+    @media (width >= 40rem) {
+      padding: calc(var(--spacing) * 12);
+    }
+  }
+  .sm\:px-7 {
+    @media (width >= 40rem) {
+      padding-inline: calc(var(--spacing) * 7);
+    }
+  }
+  .sm\:px-8 {
+    @media (width >= 40rem) {
+      padding-inline: calc(var(--spacing) * 8);
+    }
+  }
+  .sm\:py-32 {
+    @media (width >= 40rem) {
+      padding-block: calc(var(--spacing) * 32);
+    }
+  }
+  .sm\:text-3xl {
+    @media (width >= 40rem) {
+      font-size: var(--text-3xl);
+      line-height: var(--tw-leading, var(--text-3xl--line-height));
+    }
+  }
+  .sm\:text-4xl {
+    @media (width >= 40rem) {
+      font-size: var(--text-4xl);
+      line-height: var(--tw-leading, var(--text-4xl--line-height));
+    }
+  }
+  .sm\:text-5xl {
+    @media (width >= 40rem) {
+      font-size: var(--text-5xl);
+      line-height: var(--tw-leading, var(--text-5xl--line-height));
+    }
+  }
+  .sm\:text-6xl {
+    @media (width >= 40rem) {
+      font-size: var(--text-6xl);
+      line-height: var(--tw-leading, var(--text-6xl--line-height));
+    }
+  }
+  .sm\:text-7xl {
+    @media (width >= 40rem) {
+      font-size: var(--text-7xl);
+      line-height: var(--tw-leading, var(--text-7xl--line-height));
+    }
+  }
+  .sm\:text-base {
+    @media (width >= 40rem) {
+      font-size: var(--text-base);
+      line-height: var(--tw-leading, var(--text-base--line-height));
+    }
+  }
+  .sm\:text-lg {
+    @media (width >= 40rem) {
+      font-size: var(--text-lg);
+      line-height: var(--tw-leading, var(--text-lg--line-height));
+    }
+  }
+  .sm\:text-sm {
+    @media (width >= 40rem) {
+      font-size: var(--text-sm);
+      line-height: var(--tw-leading, var(--text-sm--line-height));
+    }
+  }
+  .sm\:text-xs {
+    @media (width >= 40rem) {
+      font-size: var(--text-xs);
+      line-height: var(--tw-leading, var(--text-xs--line-height));
+    }
+  }
+  .sm\:text-\[11px\] {
+    @media (width >= 40rem) {
+      font-size: 11px;
+    }
+  }
+  .md\:col-span-3 {
+    @media (width >= 48rem) {
+      grid-column: span 3 / span 3;
+    }
+  }
+  .md\:col-span-4 {
+    @media (width >= 48rem) {
+      grid-column: span 4 / span 4;
+    }
+  }
+  .md\:col-span-5 {
+    @media (width >= 48rem) {
+      grid-column: span 5 / span 5;
+    }
+  }
+  .md\:col-span-7 {
+    @media (width >= 48rem) {
+      grid-column: span 7 / span 7;
+    }
+  }
+  .md\:inline-flex {
+    @media (width >= 48rem) {
+      display: inline-flex;
+    }
+  }
+  .md\:min-h-full {
+    @media (width >= 48rem) {
+      min-height: 100%;
+    }
+  }
+  .md\:grid-cols-2 {
+    @media (width >= 48rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .md\:grid-cols-12 {
+    @media (width >= 48rem) {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+  .md\:flex-col {
+    @media (width >= 48rem) {
+      flex-direction: column;
+    }
+  }
+  .md\:flex-row {
+    @media (width >= 48rem) {
+      flex-direction: row;
+    }
+  }
+  .md\:items-end {
+    @media (width >= 48rem) {
+      align-items: flex-end;
+    }
+  }
+  .lg\:col-span-4 {
+    @media (width >= 64rem) {
+      grid-column: span 4 / span 4;
+    }
+  }
+  .lg\:col-span-5 {
+    @media (width >= 64rem) {
+      grid-column: span 5 / span 5;
+    }
+  }
+  .lg\:col-span-7 {
+    @media (width >= 64rem) {
+      grid-column: span 7 / span 7;
+    }
+  }
+  .lg\:col-span-8 {
+    @media (width >= 64rem) {
+      grid-column: span 8 / span 8;
+    }
+  }
+  .lg\:flex {
+    @media (width >= 64rem) {
+      display: flex;
+    }
+  }
+  .lg\:hidden {
+    @media (width >= 64rem) {
+      display: none;
+    }
+  }
+  .lg\:min-h-full {
+    @media (width >= 64rem) {
+      min-height: 100%;
+    }
+  }
+  .lg\:grid-cols-3 {
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .lg\:grid-cols-4 {
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .lg\:grid-cols-12 {
+    @media (width >= 64rem) {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+  .lg\:flex-row {
+    @media (width >= 64rem) {
+      flex-direction: row;
+    }
+  }
+  .lg\:items-center {
+    @media (width >= 64rem) {
+      align-items: center;
+    }
+  }
+  .lg\:items-end {
+    @media (width >= 64rem) {
+      align-items: flex-end;
+    }
+  }
+  .lg\:border-e {
+    @media (width >= 64rem) {
+      border-inline-end-style: var(--tw-border-style);
+      border-inline-end-width: 1px;
+    }
+  }
+  .lg\:border-b-0 {
+    @media (width >= 64rem) {
+      border-bottom-style: var(--tw-border-style);
+      border-bottom-width: 0px;
+    }
+  }
+  .lg\:py-28 {
+    @media (width >= 64rem) {
+      padding-block: calc(var(--spacing) * 28);
+    }
+  }
+  .lg\:pe-8 {
+    @media (width >= 64rem) {
+      padding-inline-end: calc(var(--spacing) * 8);
+    }
+  }
+  .lg\:pb-0 {
+    @media (width >= 64rem) {
+      padding-bottom: calc(var(--spacing) * 0);
+    }
+  }
+  .xl\:text-\[5\.5rem\] {
+    @media (width >= 80rem) {
+      font-size: 5.5rem;
+    }
+  }
+}
+@property --tw-rotate-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-z {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-gradient-position {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-via {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-via-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --tw-gradient-via-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --tw-gradient-to-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ease {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-rotate-x: initial;
+      --tw-rotate-y: initial;
+      --tw-rotate-z: initial;
+      --tw-skew-x: initial;
+      --tw-skew-y: initial;
+      --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
+      --tw-duration: initial;
+      --tw-ease: initial;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
+    }
+  }
+}
+</style>
+</head>
+<body class="bg-obsidian text-ivory selection:bg-antiqueGold/30 selection:text-ivory antialiased">
+
+  <!-- Scroll Progress Hairline -->
+  <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] z-50 pointer-events-none transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #8F6E34, #DFC48D, #F7E7C4);"></div>
+
+  <!-- Sophisticated Entry Loader -->
+  <div id="orca-preloader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-obsidian transition-opacity duration-700 px-6 text-center">
+    <div class="loader-mark flex flex-col items-center gap-5">
+      <div id="preloader-emblem" class="w-60 sm:w-72"></div>
+      <div class="w-40 h-[1px] bg-gradient-to-r from-transparent via-champagne/60 to-transparent"></div>
+      <p id="loader-caption" class="text-[11px] uppercase tracking-[0.35em] text-ivoryMuted">PRIVATE CLIENT EXPERIENCE • تجربة كبار الشخصيات</p>
+    </div>
+  </div>
+
+  <!-- VIP Private Invitation Gate (Discreet Velvet-Rope Entry Experience) -->
+  <div id="vip-invitation-gate" class="fixed inset-0 z-40 bg-obsidian/95 backdrop-blur-2xl flex items-center justify-center p-5 sm:p-8 transition-all duration-700">
+    <div class="max-w-xl w-full orca-card rounded-3xl p-8 sm:p-12 text-center space-y-7 border border-champagne/35 shadow-2xl">
+      <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.28em] text-champagne/90 border-b border-stoneLine pb-4">
+        <span>PRIVATE CLIENT EXPERIENCE</span>
+        <span>دعوة خاصة</span>
+      </div>
+
+      <div id="gate-emblem" class="w-64 sm:w-72 mx-auto py-1"></div>
+
+      <div class="space-y-3">
+        <h2 class="font-display text-3xl sm:text-4xl text-ivory leading-snug">
+          Private Client Sanctuary<br />
+          <span class="text-champagne text-2xl sm:text-3xl">بوابة العملاء الخاصة</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-ivoryMuted leading-relaxed max-w-md mx-auto">
+          A private introduction to ORCA’s architectural and lifestyle approach. We begin with your character, priorities and way of living before drawing a single line.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <button
+          type="button"
+          onclick="enterVipExperience('en')"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition shadow-lg shadow-black/50"
+        >
+          Enter in English
+        </button>
+        <button
+          type="button"
+          onclick="enterVipExperience('ar')"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-full border border-champagne/45 bg-espresso text-champagne text-xs font-semibold tracking-[0.08em] hover:bg-champagne/10 transition"
+        >
+          الدخول باللغة العربية
+        </button>
+      </div>
+
+      <p class="text-[10px] uppercase tracking-[0.24em] text-ivoryMuted/65 pt-1">
+        A PRIVATE INTRODUCTION • تجربة خاصة للعملاء المدعوين
+      </p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header id="main-header" class="fixed top-0 inset-x-0 z-40 transition-all duration-500 border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-24 flex items-center justify-between gap-4">
+      <!-- Brand Emblem Link -->
+      <a href="#hero-section" onclick="exit404View(event)" class="flex items-center gap-3.5 group focus:outline-none">
+        <div id="header-emblem" class="w-32 sm:w-40 transition-transform duration-500 group-hover:scale-[1.03]"></div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] text-ivoryMuted">
+        <a href="#philosophy" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_philosophy">Philosophy</a>
+        <a href="#journey" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_journey">Client Journey</a>
+        <a href="#expertise" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_expertise">Expertise</a>
+        <a href="#spaces" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_spaces">Selected Spaces</a>
+        <a href="#consultation" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_consultation">Consultation</a>
+      </nav>
+
+      <!-- Utility Controls: Guided Tour, Language, CTA -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button id="guided-tour-btn" type="button" onclick="startGuidedTour()" class="hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-stoneLine text-[11px] uppercase tracking-[0.18em] text-ivoryMuted hover:text-champagne hover:border-champagne/50 transition-all">
+          <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+          <span id="guided-tour-label">Guided Tour</span>
+        </button>
+
+        <button id="lang-toggle-btn" type="button" onclick="toggleLanguage()" class="px-3 py-2 rounded-full border border-stoneLine text-[11px] uppercase tracking-[0.2em] text-ivory hover:border-champagne/60 hover:text-champagne transition-all">
+          AR / EN
+        </button>
+
+        <a href="#consultation" onclick="exit404Mode()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#9E7B3B] via-[#C8A664] to-[#9E7B3B] text-obsidian text-[11px] font-semibold uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-lg shadow-black/50">
+          <span id="header-cta-text">Private Inquiry</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-full border border-stoneLine text-ivory hover:text-champagne">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden bg-obsidian/95 backdrop-blur-xl border-b border-stoneLine px-6 py-6 space-y-4">
+      <div class="flex flex-col gap-3.5 text-xs uppercase tracking-[0.22em] text-ivoryMuted">
+        <a href="#philosophy" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_philosophy">Philosophy</a>
+        <a href="#journey" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_journey">Client Journey</a>
+        <a href="#expertise" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_expertise">Expertise</a>
+        <a href="#spaces" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_spaces">Selected Spaces</a>
+        <a href="#consultation" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_consultation">Consultation</a>
+      </div>
+      <div class="pt-3 border-t border-stoneLine flex items-center justify-between gap-3">
+        <button type="button" onclick="closeMobileMenu(); startGuidedTour();" class="text-[11px] uppercase tracking-[0.2em] text-champagne" id="mobile-tour-btn">Start Guided Tour</button>
+        <button type="button" onclick="show404View(); closeMobileMenu();" class="text-[11px] uppercase tracking-[0.2em] text-ivoryMuted hover:text-champagne">404 View</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Guided Client Tour Floating Pill (Visible During Guided Walk-through) -->
+  <div id="guided-tour-hud" class="hidden fixed bottom-6 inset-x-0 z-40 px-4 pointer-events-none">
+    <div class="max-w-2xl mx-auto pointer-events-auto rounded-2xl bg-espressoDeep/95 backdrop-blur-xl border border-champagne/35 px-5 py-3.5 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span id="tour-step-badge" class="px-2.5 py-1 rounded-full text-[10px] tracking-[0.2em] uppercase bg-antiqueGold/20 text-champagne border border-champagne/30">01 / 06</span>
+        <div>
+          <p id="tour-step-title" class="text-xs font-medium tracking-wider uppercase text-ivory">Opening Sanctuary</p>
+          <p id="tour-step-desc" class="text-[11px] text-ivoryMuted hidden sm:block">Your life, identity, and spatial rhythm.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="stepGuidedTour(-1)" class="px-3 py-1.5 rounded-full border border-stoneLine text-[11px] text-ivoryMuted hover:text-champagne transition">Prev</button>
+        <button type="button" onclick="stepGuidedTour(1)" class="px-3.5 py-1.5 rounded-full bg-champagne/15 border border-champagne/40 text-[11px] text-champagne hover:bg-champagne/25 transition">Next</button>
+        <button type="button" onclick="stopGuidedTour()" aria-label="Exit Guided Tour" class="px-2.5 py-1.5 text-[11px] text-ivoryMuted hover:text-ivory">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN EXPERIENCE CONTAINER -->
+  <main id="main-experience">
+
+    <!-- 3. FULL SCREEN HERO SECTION -->
+    <section id="hero-section" class="relative min-h-screen flex items-end lg:items-center pt-28 pb-16 lg:py-28 overflow-hidden">
+      <!-- Architectural Background Visual with Depth & Subtle Parallax -->
+      <div id="hero-parallax-layer" class="absolute inset-0 z-0 pointer-events-none">
+        <img
+          src="assets/img-67cae2f1.webp"
+          alt="Warm architectural private residence at dusk"
+          class="w-full h-full object-cover object-center hero-ken-burns opacity-55"
+          onerror="handleBrokenImage(this, 'ORCA DESIGN & BUILD')"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/65 to-obsidian/45"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/55 to-transparent"></div>
+      </div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left/Main Hero Narrative -->
+        <div class="lg:col-span-8 space-y-7">
+          <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full border border-champagne/25 bg-espresso/60 backdrop-blur-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+            <span id="hero-kicker" class="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-champagne">ORCA DESIGN &amp; BUILD — PRIVATE CLIENT EXPERIENCE</span>
+          </div>
+
+          <h1 id="hero-headline" class="font-display text-5xl sm:text-7xl xl:text-[5.5rem] leading-[0.98] tracking-[0.02em] text-ivory font-normal">
+            YOUR LIFE.<br />
+            <span class="gold-foil-text">YOUR IDENTITY.</span><br />
+            YOUR SPACE.
+          </h1>
+
+          <p id="hero-lead" class="max-w-2xl text-base sm:text-lg text-ivoryMuted leading-relaxed font-light">
+            We begin by understanding the person behind the project — your character, your rhythm, your values and the way you want to live. Then we shape architecture, interiors and outdoor spaces around you.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#consultation" class="px-7 py-4 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition-all shadow-xl shadow-black/60">
+              <span id="hero-cta-primary">BEGIN YOUR PRIVATE JOURNEY</span>
+            </a>
+            <a href="#philosophy" class="px-7 py-4 rounded-full border border-champagne/35 bg-espresso/50 backdrop-blur-md text-ivory text-xs uppercase tracking-[0.2em] hover:border-champagne hover:text-champagne transition-all">
+              <span id="hero-cta-secondary">DISCOVER OUR PHILOSOPHY</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Architectural Emblem Showcase (Sculpted Gold OCB on Dark Frame) -->
+        <div class="lg:col-span-4 flex flex-col items-center lg:items-end">
+          <div class="w-full max-w-sm rounded-3xl p-7 sm:p-8 bg-gradient-to-b from-espressoDeep/90 to-obsidian/95 border border-champagne/25 shadow-2xl space-y-6">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-ivoryMuted">
+              <span>BESPOKE COMMISSION</span>
+              <span class="text-champagne">BY APPOINTMENT</span>
+            </div>
+            <div id="hero-emblem-frame" class="py-4 flex items-center justify-center border-y border-stoneLine"></div>
+            <p id="hero-side-note" class="text-xs text-ivoryMuted leading-relaxed">
+              Every commission is handled directly by senior architectural and interior principals under strict private confidentiality.
+            </p>
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" onclick="startGuidedTour()" class="text-[11px] uppercase tracking-[0.2em] text-champagne hover:underline">
+                <span id="hero-tour-link">Take a Guided Walk-Through →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OUR PHILOSOPHY — WE DON'T BEGIN WITH A FLOOR PLAN. WE BEGIN WITH YOU. -->
+    <section id="philosophy" class="relative py-24 sm:py-32 bg-espresso architectural-grid border-t border-stoneLine">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end reveal-el">
+          <div class="lg:col-span-7 space-y-4">
+            <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="phil-eyebrow">01 — OUR PHILOSOPHY</p>
+            <h2 id="phil-title" class="font-display text-4xl sm:text-6xl leading-[1.04] text-ivory">
+              WE DON’T BEGIN WITH A FLOOR PLAN.<br />
+              <span class="gold-foil-text italic">WE BEGIN WITH YOU.</span>
+            </h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p id="phil-intro" class="text-sm sm:text-base text-ivoryMuted leading-relaxed">
+              We do not start with square footage or structural elevation. We start with the human being who will inhabit every room—studying how you think, restore energy, host, withdraw, and evolve over time.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive 8-Dimension Human Study Matrix -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start reveal-el">
+          <!-- Dimension Selector Buttons -->
+          <div id="philosophy-tabs" class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Active Dimension Study Spotlight -->
+          <div id="philosophy-spotlight" class="lg:col-span-7 orca-card rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. THE CLIENT JOURNEY (01 - 05 Interactive Timeline) -->
+    <section id="journey" class="relative py-24 sm:py-32 bg-obsidian border-t border-stoneLine">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 reveal-el">
+          <div class="space-y-3">
+            <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="journey-eyebrow">02 — THE CLIENT JOURNEY</p>
+            <h2 id="journey-title" class="font-display text-4xl sm:text-6xl text-ivory">Five Measured Stages to <span class="gold-foil-text">Realization</span></h2>
+          </div>
+          <p id="journey-subtitle" class="max-w-md text-sm text-ivoryMuted leading-relaxed">
+            Select any stage below to inspect how ORCA translates personal insight into architectural precision and turnkey execution.
+          </p>
+        </div>
+
+        <!-- Step Selector Bar -->
+        <div id="journey-stepper" class="grid grid-cols-2 sm:grid-cols-5 gap-3 reveal-el">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Active Stage Detailed Panel -->
+        <div id="journey-stage-detail" class="orca-card rounded-3xl p-7 sm:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center reveal-el">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OUR EXPERTISE (01 - 06 Interactive Cards + Full Detail Modal) -->
+    <section id="expertise" class="relative py-24 sm:py-32 bg-espresso border-t border-stoneLine">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-14">
+        <div class="max-w-3xl space-y-3 reveal-el">
+          <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="exp-eyebrow">03 — OUR EXPERTISE</p>
+          <h2 id="exp-title" class="font-display text-4xl sm:text-6xl text-ivory">Six Disciplines, <span class="gold-foil-text">One Cohesive Vision</span></h2>
+          <p id="exp-subtitle" class="text-sm sm:text-base text-ivoryMuted leading-relaxed">
+            Select any discipline to examine its full scope, execution sequence, bespoke value for private clients, and direct consultation path.
+          </p>
+        </div>
+
+        <div id="expertise-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-el">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SELECTED SPACES (Interactive Categorized Gallery + Design Direction Disclaimer + Lightbox) -->
+    <section id="spaces" class="relative py-24 sm:py-32 bg-obsidian border-t border-stoneLine">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-el">
+          <div class="space-y-3">
+            <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="spaces-eyebrow">04 — SELECTED SPACES</p>
+            <h2 id="spaces-title" class="font-display text-4xl sm:text-6xl text-ivory">Spatial <span class="gold-foil-text">Design Direction</span></h2>
+          </div>
+          <p id="spaces-disclaimer" class="max-w-xl text-xs sm:text-sm text-ivoryMuted/90 leading-relaxed border-s-2 border-antiqueGold/60 ps-4">
+            The images below are visual direction references for atmosphere, materiality and light. They are not presented as completed ORCA commissions.
+          </p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="spaces-filters" class="flex flex-wrap gap-2.5 reveal-el">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="spaces-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 reveal-el">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PRIVATE CONSULTATION (Multi-Step Conversational Wizard + Real Dispatch Options) -->
+    <section id="consultation" class="relative py-24 sm:py-32 bg-espresso architectural-grid border-t border-stoneLine">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8 space-y-10">
+        <div class="text-center space-y-3 reveal-el">
+          <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="consult-eyebrow">05 — PRIVATE CONSULTATION</p>
+          <h2 id="consult-title" class="font-display text-4xl sm:text-6xl text-ivory">Begin a <span class="gold-foil-text">Private Dialogue</span></h2>
+          <p id="consult-subtitle" class="max-w-2xl mx-auto text-sm sm:text-base text-ivoryMuted leading-relaxed">
+            A calm, structured conversation to understand your aspirations, context, and preferred rhythm before any drawing begins.
+          </p>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="orca-card rounded-3xl p-6 sm:p-10 reveal-el">
+          <div class="flex items-center justify-between gap-2 mb-6">
+            <span id="wizard-step-label" class="text-xs uppercase tracking-[0.22em] text-champagne">Step 1 of 4 — Identity &amp; Location</span>
+            <span id="wizard-percent" class="text-xs text-ivoryMuted">25%</span>
+          </div>
+          <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-8">
+            <div id="wizard-progress-bar" class="h-full bg-gradient-to-r from-antiqueGold to-champagne transition-all duration-500" style="width: 25%;"></div>
+          </div>
+
+          <form id="consultation-wizard-form" onsubmit="handleConsultationSubmit(event)" class="space-y-6">
+            <!-- STEP 1 -->
+            <div data-wizard-step="1" class="wizard-step space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_name">Full Name *</label>
+                  <input type="text" id="c_name" required placeholder="e.g. Tariq Al-Mansoor" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_email">Private Email *</label>
+                  <input type="email" id="c_email" required placeholder="name@domain.com" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_code">Country Code *</label>
+                  <select id="c_code" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory focus:outline-none focus:border-champagne">
+                    <option value="+20">Egypt (+20)</option>
+                    <option value="+971">UAE (+971)</option>
+                    <option value="+966">Saudi Arabia (+966)</option>
+                    <option value="+974">Qatar (+974)</option>
+                    <option value="+965">Kuwait (+965)</option>
+                    <option value="+44">United Kingdom (+44)</option>
+                    <option value="+41">Switzerland (+41)</option>
+                    <option value="+1">United States (+1)</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_phone">Direct Phone Number *</label>
+                  <input type="tel" id="c_phone" required placeholder="50 000 0000" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_country">Country *</label>
+                  <input type="text" id="c_country" required placeholder="e.g. Egypt / UAE / UK" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_city">City / District *</label>
+                  <input type="text" id="c_city" required placeholder="e.g. New Cairo / Dubai / Geneva" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div data-wizard-step="2" class="wizard-step hidden space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_ptype">Project Typology *</label>
+                  <select id="c_ptype" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory focus:outline-none focus:border-champagne">
+                    <option value="Private Residence / Villa">Private Residence / Villa</option>
+                    <option value="Penthouse / Sky Sanctuary">Penthouse / Sky Sanctuary</option>
+                    <option value="Country / Coastal Retreat">Country / Coastal Retreat</option>
+                    <option value="Private Estate / Compound">Private Estate / Compound</option>
+                    <option value="Executive Private Office">Executive Private Office</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_condition">New Build or Redevelop? *</label>
+                  <select id="c_condition" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory focus:outline-none focus:border-champagne">
+                    <option value="New Build">New Build</option>
+                    <option value="Redevelopment / Full Transformation">Redevelopment / Full Transformation</option>
+                    <option value="Acquisition Advisory + Transformation">Acquisition Advisory + Transformation</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_area">Approximate Footprint / Built Area</label>
+                <input type="text" id="c_area" placeholder="e.g. 1,400 sqm interior + 2,500 sqm grounds" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+              </div>
+
+              <div>
+                <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-3" data-i18n="lbl_services">Disciplines Required</label>
+                <div id="wizard-services-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div data-wizard-step="3" class="wizard-step hidden space-y-5">
+              <div>
+                <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_lifestyle">Your Vision, Character &amp; Rhythm of Life *</label>
+                <textarea id="c_lifestyle" rows="5" required placeholder="Share how you experience stillness, hosting, privacy, natural light, or how your daily life unfolds..." class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs uppercase tracking-[0.18em] text-ivoryMuted mb-2" data-i18n="lbl_timing">Preferred Time &amp; Channel for Discreet Contact</label>
+                <input type="text" id="c_timing" placeholder="e.g. Weekdays after 18:00 local time via private call or encrypted note" class="w-full rounded-xl bg-obsidian/80 border border-stoneLine px-4 py-3 text-sm text-ivory placeholder:text-ivoryMuted/40 focus:outline-none focus:border-champagne" />
+              </div>
+            </div>
+
+            <!-- STEP 4: SUMMARY & REAL DISPATCH CHANNELS -->
+            <div data-wizard-step="4" class="wizard-step hidden space-y-6">
+              <div class="rounded-2xl bg-obsidian/85 border border-champagne/25 p-6 space-y-4">
+                <p class="font-display text-2xl sm:text-3xl text-champagne leading-snug" id="thank-you-heading">
+                  Thank you for considering ORCA.<br />
+                  Every exceptional space begins with understanding.<br />
+                  Our private client team will review your inquiry and connect with you.
+                </p>
+                <p class="text-xs text-ivoryMuted leading-relaxed" id="dispatch-honesty-note">
+                  To protect your privacy and avoid simulated submissions, choose how you wish to transmit or export your prepared inquiry dossier directly below:
+                </p>
+                <pre id="dossier-preview-box" class="text-xs text-ivory/90 bg-espresso p-4 rounded-xl border border-stoneLine overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+              </div>
+
+              <p id="dispatch-channel-note" class="text-xs text-ivoryMuted leading-relaxed border-s border-champagne/50 ps-4">Official contact actions will appear here once ORCA’s verified email and WhatsApp number are configured. For now, copy or download the inquiry dossier and send it manually.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <a id="dispatch-email-link" href="#" data-contact-disabled="email" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-champagne text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:brightness-110 transition text-center">
+                  <span>Send via Email</span>
+                </a>
+                <a id="dispatch-whatsapp-link" href="#" data-contact-disabled="whatsapp" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-champagne/45 bg-espresso text-champagne text-xs font-medium uppercase tracking-[0.14em] hover:bg-champagne/10 transition text-center">
+                  <span>WhatsApp Business</span>
+                </a>
+                <button type="button" onclick="copyDossierSummary()" class="px-4 py-3.5 rounded-xl border border-stoneLine bg-obsidian/70 text-xs uppercase tracking-[0.14em] text-ivory hover:border-champagne transition">
+                  <span id="copy-dossier-btn-text">Copy Dossier</span>
+                </button>
+                <button type="button" onclick="downloadDossierFile()" class="px-4 py-3.5 rounded-xl border border-stoneLine bg-obsidian/70 text-xs uppercase tracking-[0.14em] text-ivoryMuted hover:text-champagne hover:border-champagne transition">
+                  <span>Download .TXT</span>
+                </button>
+              </div>
+              <p id="dossier-action-feedback" class="text-xs text-champagne min-h-[1.25rem]"></p>
+            </div>
+
+            <!-- Wizard Navigation Controls -->
+            <div class="pt-4 border-t border-stoneLine flex items-center justify-between gap-4">
+              <button type="button" id="wizard-prev-btn" onclick="changeWizardStep(-1)" class="hidden px-5 py-3 rounded-full border border-stoneLine text-xs uppercase tracking-[0.18em] text-ivoryMuted hover:text-champagne transition">
+                Previous
+              </button>
+              <div class="ms-auto flex items-center gap-3">
+                <button type="button" id="wizard-next-btn" onclick="changeWizardStep(1)" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition">
+                  Continue
+                </button>
+                <button type="submit" id="wizard-submit-btn" class="hidden px-7 py-3.5 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition">
+                  Prepare Private Dossier
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER WITH LOGO EXPORT ASSETS & 404 TRIGGER -->
+    <footer class="bg-obsidian border-t border-stoneLine py-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-10">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-5 space-y-4">
+            <div id="footer-emblem" class="w-36"></div>
+            <p class="text-xs text-ivoryMuted leading-relaxed max-w-sm" id="footer-statement">
+              Design for the person. Create beyond expectations. Build a life, not just a space.
+            </p>
+          </div>
+
+          <div class="md:col-span-4 space-y-2 text-xs text-ivoryMuted">
+            <p class="uppercase tracking-[0.22em] text-champagne mb-2">Private Concierge Channels</p>
+            <p>Email: <a href="#" data-contact-disabled="email" class="text-ivory hover:text-champagne">Contact channel to be configured</a></p>
+            <p>WhatsApp Business: <a href="#" data-contact-disabled="whatsapp" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-champagne">Contact channel to be configured</a></p>
+          </div>
+
+          <div class="md:col-span-3 flex flex-col sm:flex-row md:flex-col gap-2.5">
+            <button type="button" onclick="downloadExtractedLogoPNG()" class="px-4 py-2.5 rounded-xl border border-champagne/50 bg-espresso text-[11px] uppercase tracking-[0.16em] text-champagne hover:bg-champagne/10 transition text-center">
+              Download Gold Logo (.PNG)
+            </button>
+            <button type="button" onclick="downloadGoldLogoSVG()" class="px-4 py-2.5 rounded-xl border border-stoneLine text-[11px] uppercase tracking-[0.16em] text-ivory hover:border-champagne transition text-center">
+              Download Traced Gold Logo (.SVG)
+            </button>
+            <button type="button" onclick="show404View()" class="px-4 py-2.5 rounded-xl border border-stoneLine/60 text-[11px] uppercase tracking-[0.16em] text-ivoryMuted hover:text-champagne transition text-center">
+              Preview 404 Page
+            </button>
+          </div>
+        </div>
+
+        <div class="gold-rule"></div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ivoryMuted/70">
+          <span>© <span id="copyright-year">2026</span> ORCA DESIGN &amp; BUILD. All rights reserved.</span>
+          <span class="uppercase tracking-[0.22em]">PRIVATE CLIENT EXPERIENCE</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- BESPOKE 404 VIEW (Hidden Unless Triggered or Hash #404) -->
+  <section id="not-found-view" class="hidden min-h-screen bg-obsidian architectural-grid flex items-center justify-center px-5 py-28">
+    <div class="max-w-xl w-full orca-card rounded-3xl p-8 sm:p-12 text-center space-y-6">
+      <div id="not-found-emblem" class="w-36 mx-auto"></div>
+      <p class="text-[11px] uppercase tracking-[0.35em] text-champagne">404 — UNCHARTED COORDINATE</p>
+      <h1 class="font-display text-4xl sm:text-5xl text-ivory">This Chamber Was Not Found</h1>
+      <p class="text-sm text-ivoryMuted leading-relaxed">
+        The requested architectural study or private address is unavailable. Return to the main sanctuary or open a private consultation directly.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button type="button" onclick="exit404View()" class="px-6 py-3 rounded-full bg-champagne text-obsidian text-xs font-semibold uppercase tracking-[0.18em] hover:brightness-110 transition">
+          Return to ORCA
+        </button>
+        <button type="button" onclick="exit404View(); document.getElementById('consultation').scrollIntoView({behavior:'smooth'});" class="px-6 py-3 rounded-full border border-champagne/40 text-xs uppercase tracking-[0.18em] text-champagne hover:bg-champagne/10 transition">
+          Request a Private Consultation
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICE DETAIL MODAL -->
+  <div id="service-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-service-title">
+    <div class="relative w-full max-w-4xl orca-card rounded-3xl overflow-hidden my-auto">
+      <button type="button" onclick="closeServiceModal()" aria-label="Close Modal" class="absolute top-4 end-4 z-20 w-10 h-10 rounded-full bg-obsidian/85 border border-stoneLine text-ivory hover:text-champagne flex items-center justify-center transition">
+        ✕
+      </button>
+      <div id="service-modal-content">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true">
+    <div class="relative max-w-5xl w-full orca-card rounded-3xl overflow-hidden">
+      <button type="button" onclick="closeLightbox()" aria-label="Close Lightbox" class="absolute top-4 end-4 z-20 w-10 h-10 rounded-full bg-obsidian/85 border border-stoneLine text-ivory hover:text-champagne flex items-center justify-center transition">
+        ✕
+      </button>
+      <div id="lightbox-content">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 0. RELIABLE ARCHITECTURAL IMAGE FALLBACK GENERATOR (NO EXTERNAL DEPENDENCY)
+     * ============================================================================
+     */
+    function createArchitecturalFallbackDataUri(labelText) {
+      const safeLabel = String(labelText || 'ORCA DESIGN & BUILD').replace(/[<>&"']/g, '');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1E1814"/>
+              <stop offset="55%" stop-color="#111012"/>
+              <stop offset="100%" stop-color="#0A0A0B"/>
+            </linearGradient>
+            <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8F6E34"/>
+              <stop offset="50%" stop-color="#DFC48D"/>
+              <stop offset="100%" stop-color="#8F6E34"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="800" fill="url(#bg)"/>
+          <g stroke="rgba(223,196,141,0.14)" stroke-width="1" fill="none">
+            <rect x="80" y="80" width="1040" height="640"/>
+            <line x1="80" y1="260" x2="1120" y2="260"/>
+            <line x1="420" y1="80" x2="420" y2="720"/>
+            <circle cx="820" cy="440" r="170"/>
+            <circle cx="820" cy="440" r="115"/>
+          </g>
+          <line x1="460" y1="365" x2="740" y2="365" stroke="url(#gold)" stroke-width="1.5"/>
+          <text x="600" y="412" text-anchor="middle" fill="#DFC48D" font-family="Georgia, serif" font-size="30" letter-spacing="6">${safeLabel}</text>
+          <text x="600" y="452" text-anchor="middle" fill="#C8C0B2" font-family="sans-serif" font-size="13" letter-spacing="5">ORCA DESIGN &amp; BUILD — ARCHITECTURAL STUDY</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function handleBrokenImage(imgEl, label) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === '1') return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.src = createArchitecturalFallbackDataUri(label);
+    }
+
+    // Faithful contour trace of the exact original ORCA logo supplied by the client.
+    const ORCA_LOGO_FULL = "assets/logo-1.svg";
+    const ORCA_LOGO_MARK = "assets/logo-2.svg";
+    const ORCA_LOGO_PNG = "assets/orca-logo-gold.png";
+    function createExactLogoFrameMarkup(ariaLabel = 'ORCA DESIGN & BUILD — اوركا للتصميم والتنفيذ', markOnly = false) {
+      const src = markOnly ? ORCA_LOGO_MARK : ORCA_LOGO_FULL;
+      return `<img loading="lazy" decoding="async" src="${src}" alt="${ariaLabel}" class="orca-logo-art w-full h-auto object-contain select-none" draggable="false" />`;
+    }
+    function applyLogoMarkupToAllMounts() {
+      ['preloader-emblem','gate-emblem','header-emblem','hero-emblem-frame','footer-emblem','not-found-emblem'].forEach(id => {
+        const el=document.getElementById(id); if(el) el.innerHTML=createExactLogoFrameMarkup(undefined,id==='header-emblem');
+      });
+    }
+    function renderAllLogos() { applyLogoMarkupToAllMounts(); }
+    function downloadExtractedLogoPNG() { const a=document.createElement('a'); a.href=ORCA_LOGO_PNG; a.download='ORCA-Original-Logo-Metallic-Gold.png'; document.body.appendChild(a); a.click(); a.remove(); }
+    function downloadGoldLogoSVG() { const a=document.createElement('a'); a.href=ORCA_LOGO_FULL; a.download='ORCA-Original-Logo-Metallic-Gold.svg'; document.body.appendChild(a); a.click(); a.remove(); }
+    /**
+     * ============================================================================
+     * 2. DOMAIN DATA (PHILOSOPHY, JOURNEY, EXPERTISE, SELECTED SPACES, TRANSLATIONS)
+     * ============================================================================
+     */
+    let currentLang = 'en';
+
+    const PHILOSOPHY_LENSES = [
+      {
+        id: 'character',
+        num: '01',
+        labelEn: 'Client Character',
+        labelAr: 'شخصية العميل',
+        headlineEn: 'Architecture Aligned with Inner Temperament',
+        headlineAr: 'عمارة تنسجم مع المزاج الداخلي للشخصية',
+        bodyEn: 'We observe how decisive, contemplative, expressive, or restrained your character is—shaping proportions, stillness, and material tension so the space feels effortlessly yours.',
+        bodyAr: 'نقرأ طبيعة شخصيتك بين الهدوء والتأمل والحضور الواضح، لنصيغ نسب الفراغ وتوازن الخامات بحيث يشعر المكان بأنه امتداد طبيعي لك.',
+        image: 'assets/img-4c0cb5e6.webp'
+      },
+      {
+        id: 'lifestyle',
+        num: '02',
+        labelEn: 'Lifestyle Rhythm',
+        labelAr: 'أسلوب الحياة',
+        headlineEn: 'Spaces Choreographed Around How You Live',
+        headlineAr: 'فراغات تُصاغ حول إيقاع حياتك اليومي',
+        bodyEn: 'From early morning solitude to late-evening work or family rituals, every transition between rooms is mapped to the natural cadence of your life.',
+        bodyAr: 'من هدوء الصباح إلى لحظات العمل أو الاسترخاء المسائي، نضبط انتقالات الفراغات لتتناغم مع إيقاع يومك الحقيقي.',
+        image: 'assets/img-5f0c748b.webp'
+      },
+      {
+        id: 'habits',
+        num: '03',
+        labelEn: 'Daily Habits',
+        labelAr: 'العادات اليومية',
+        headlineEn: 'Quiet Ergonomics for Unspoken Routines',
+        headlineAr: 'تفاصيل مدروسة لعاداتك اليومية الدقيقة',
+        bodyEn: 'Lighting scenes, acoustic zones, storage rituals, and personal sanctuaries are engineered around micro-habits so daily life feels frictionless.',
+        bodyAr: 'نضبط مشاهد الإضاءة والعزل الصوتي ومساحات الخصوصية حول عاداتك اليومية الدقيقة ليصبح كل تفصيل سلساً دون تكلف.',
+        image: 'assets/img-79d36d70.webp'
+      },
+      {
+        id: 'taste',
+        num: '04',
+        labelEn: 'Taste & Preferences',
+        labelAr: 'الذوق والتفضيلات',
+        headlineEn: 'Tactile Nuance Over Fleeting Trends',
+        headlineAr: 'عمق ذوقي راسخ يتجاوز صيحات الموضة العابرة',
+        bodyEn: 'Instead of ornamental excess, we curate natural stone, patinated metals, warm woods, and quiet textures that age with dignity and personal meaning.',
+        bodyAr: 'نبتعد عن الاستعراض المؤقت لنختار الأحجار الطبيعية والمعادن المعتقة والأخشاب الدافئة التي تزداد ثراءً مع الزمن.',
+        image: 'assets/img-79d36d70.webp'
+      },
+      {
+        id: 'psychology',
+        num: '05',
+        labelEn: 'Psychological & Functional Needs',
+        labelAr: 'الاحتياجات النفسية والوظيفية',
+        headlineEn: 'Spatial Calm That Restores Clarity',
+        headlineAr: 'هدوء مكاني يمنح النفس صفاءً وتركيزاً',
+        bodyEn: 'Ceiling heights, daylight angles, acoustic absorption, and sightlines are calibrated to support deep recovery, mental clarity, and effortless function.',
+        bodyAr: 'نوازن ارتفاعات الأسقف وزوايا الضوء الطبيعي والعزل الصوتي وخطوط الرؤية لتحقيق سكينة نفسية ووظيفة عملية عالية.',
+        image: 'assets/img-79d36d70.webp'
+      },
+      {
+        id: 'privacy',
+        num: '06',
+        labelEn: 'Level of Privacy',
+        labelAr: 'مستوى الخصوصية',
+        headlineEn: 'Discreet Sanctuaries & Layered Boundaries',
+        headlineAr: 'ملاذات خاصة وخصوصية مدروسة بطبقات دقيقة',
+        bodyEn: 'We design clear thresholds between public, family, and strictly private zones—ensuring serene seclusion for you and your household.',
+        bodyAr: 'نصمم فواصل مدروسة بدقة بين المساحات العامة والعائلية والمناطق الخاصة جداً لضمان أعلى درجات الخصوصية والسكينة.',
+        image: 'assets/img-67cae2f1.webp'
+      },
+      {
+        id: 'hosting',
+        num: '07',
+        labelEn: 'Hosting & Social Interaction',
+        labelAr: 'استقبال الضيوف والتفاعل',
+        headlineEn: 'Intimate Gathering Without Sacrificing Solitude',
+        headlineAr: 'توازن راقٍ بين حفاوة الاستقبال وراحة الخصوصية',
+        bodyEn: 'Whether hosting intimate dinners, diplomatic or executive conversations, or family gatherings, flow and acoustics adapt naturally to each occasion.',
+        bodyAr: 'سواء لاستقبالات خاصة أو لقاءات عمل رفيعة أو تجمعات عائلية، ننسق انسيابية الحركة والصوت لكل مناسبة.',
+        image: 'assets/img-4c0cb5e6.webp'
+      },
+      {
+        id: 'future',
+        num: '08',
+        labelEn: 'Future Aspirations',
+        labelAr: 'التطلعات المستقبلية',
+        headlineEn: 'An Enduring Framework for Tomorrow',
+        headlineAr: 'رؤية معمارية مرنة تواكب تطلعات الغد',
+        bodyEn: 'A lasting residence evolves alongside shifting life chapters, collections, and family milestones without losing its architectural coherence.',
+        bodyAr: 'المسكن الحقيقي يتطور مع تغير مراحل الحياة والمقتنيات والطموحات دون أن يفقد اتزانه المعماري وهويته الأصلية.',
+        image: 'assets/img-5f0c748b.webp'
+      }
+    ];
+
+    const JOURNEY_STAGES = [
+      {
+        step: '01',
+        titleEn: 'PRIVATE DISCOVERY',
+        titleAr: 'اكتشاف خاص',
+        shortEn: 'Confidential dialogue into character, rhythm & aspirations.',
+        shortAr: 'حوار خاص لفهم شخصية العميل وأسلوب حياته وتطلعاته.',
+        detailEn: 'Unrushed, strictly confidential conversations focused on who you are, how you live, what restores you, and how you envision your private world.',
+        detailAr: 'جلسات حوار هادئة وسرية بالكامل لفهم هويتك، وكيف تعيش، وما يمنحك السكينة، وكيف تتصور عالمك الخاص.',
+        deliverableEn: 'Client Psychological & Lifestyle Dossier',
+        deliverableAr: 'ملف دراسة الشخصية وأسلوب الحياة'
+      },
+      {
+        step: '02',
+        titleEn: 'PERSONAL DESIGN BRIEF',
+        titleAr: 'الرؤية التصميمية الخاصة',
+        shortEn: 'Translating personal insight into a bespoke architectural brief.',
+        shortAr: 'تحويل المعلومات إلى رؤية تصميمية واضحة وخاصة بالعميل.',
+        detailEn: 'We distill every conversation into spatial principles, privacy thresholds, material mood directions, and functional priorities tailored solely to you.',
+        detailAr: 'نترجم كل ما لمسناه إلى مبادئ معمارية، وحدود للخصوصية، واتجاهات خامات، وأولويات وظيفية مصممة لك وحدك.',
+        deliverableEn: 'Bespoke Architectural & Spatial Charter',
+        deliverableAr: 'الميثاق المعماري والتصميمي الخاص'
+      },
+      {
+        step: '03',
+        titleEn: 'INTEGRATED DESIGN',
+        titleAr: 'التصميم المتكامل',
+        shortEn: 'Unifying architecture, interiors, and exterior spaces into one vision.',
+        shortAr: 'تطوير التصميم المعماري والداخلي والخارجي في رؤية متكاملة.',
+        detailEn: 'Architectural form, interior spatial choreography, landscape, water, and outdoor living are developed simultaneously so inside and outside speak one language.',
+        detailAr: 'نطور الكتل المعمارية والتصميم الداخلي والحدائق والمساحات الخارجية في آنٍ واحد لتتكامل الداخل والخارج بلغة واحدة.',
+        deliverableEn: 'Unified Master Concept & Spatial Models',
+        deliverableAr: 'التصور المتكامل والنماذج الفراغية'
+      },
+      {
+        step: '04',
+        titleEn: 'DETAILED DEVELOPMENT',
+        titleAr: 'التطوير التفصيلي',
+        shortEn: 'Technical drawings, curated materials, lighting & custom details.',
+        shortAr: 'تطوير الرسومات التنفيذية واختيار الخامات والإضاءة والتفاصيل الفنية.',
+        detailEn: 'Every junction, lighting layer, stone slab, joinery profile, and acoustic detail is resolved with precision before site work advances.',
+        detailAr: 'نحدد كل تفصيل فني، وطبقات الإضاءة، وألواح الرخام، والنجارة، والمعالجات الصوتية بدقة متناهية قبل التنفيذ.',
+        deliverableEn: 'Tender-Ready Technical & Material Specifications',
+        deliverableAr: 'المخططات التنفيذية وجداول الخامات والمواصفات'
+      },
+      {
+        step: '05',
+        titleEn: 'EXECUTION & REALIZATION',
+        titleAr: 'التنفيذ والتسليم',
+        shortEn: 'Site leadership, craftsmanship oversight & seamless handover.',
+        shortAr: 'تنفيذ المشروع وإدارة الموقع ومتابعة التفاصيل حتى التسليم النهائي.',
+        detailEn: 'Disciplined site management, master craftsman supervision, quality inspections, and quiet handover so the finished sanctuary matches the intended spirit.',
+        detailAr: 'إدارة دقيقة للموقع، وإشراف مباشر على الحرفيين، وفحص مستمر للجودة حتى التسليم النهائي بأعلى معايير الإتقان.',
+        deliverableEn: 'Turnkey Realization & Private Handover',
+        deliverableAr: 'تنفيذ متكامل وتسليم نهائي يليق بالعميل'
+      }
+    ];
+
+    const EXPERTISE_DATA = [
+      {
+        id: 'architectural-design',
+        num: '01',
+        titleEn: 'ARCHITECTURAL DESIGN',
+        titleAr: 'التصميم المعماري',
+        taglineEn: 'Massing, Elevations & Spatial Relationships',
+        taglineAr: 'تطوير الكتل والواجهات والعلاقات المكانية',
+        image: 'assets/img-67cae2f1.webp',
+        definitionEn: 'Architectural design conceived around human presence, natural light, proportion, and quiet authority rather than repetitive templates.',
+        definitionAr: 'تصميم معماري يُبنى حول حضور الإنسان والضوء الطبيعي والنسب المتزنة والهيبة الهادئة بعيداً عن القوالب النمطية.',
+        includesEn: [
+          'Architectural massing, proportion studies, and elevation character',
+          'Spatial zoning between private quarters, family areas, and guest reception',
+          'Daylight orientation, natural ventilation, and view framing'
+        ],
+        includesAr: [
+          'دراسة الكتل المعمارية والنسب وتشكيل الواجهات',
+          'تنظيم العلاقات المكانية بين المناطق الخاصة والعائلية واستقبال الضيوف',
+          'توجيه الإضاءة الطبيعية والتهوية وتأطير الإطلالات'
+        ],
+        phasesEn: [
+          'Personal & site context discovery',
+          'Architectural massing & spatial flow studies',
+          'Elevation articulation & structural coordination'
+        ],
+        phasesAr: [
+          'فهم شخصية العميل وطبيعة الموقع',
+          'دراسة الكتل وانسيابية الحركة المكانية',
+          'صياغة الواجهات والتنسيق الإنشائي'
+        ],
+        valueEn: 'A timeless architectural silhouette that honors its setting and reflects your standing without ostentation.',
+        valueAr: 'هوية معمارية راسخة تحترم محيطها وتعكس مكانتك بثقة وهدوء دون مبالغة.'
+      },
+      {
+        id: 'interior-design',
+        num: '02',
+        titleEn: 'INTERIOR DESIGN',
+        titleAr: 'التصميم الداخلي',
+        taglineEn: 'Spatial Planning, Materials, Furniture & Lighting',
+        taglineAr: 'تخطيط المساحات واختيار الخامات والأثاث والإضاءة',
+        image: 'assets/img-4c0cb5e6.webp',
+        definitionEn: 'Interior architecture that shapes atmosphere, tactile richness, acoustic comfort, and emotional ease across every room.',
+        definitionAr: 'تصميم داخلي يشكل روح المكان وثراء الملمس والراحة الصوتية والطمأنينة في كل ركن.',
+        includesEn: [
+          'Interior spatial planning and bespoke circulation',
+          'Curated stone, timber, textile, and metal material palettes',
+          'Layered architectural & atmospheric lighting and furniture curation'
+        ],
+        includesAr: [
+          'تخطيط الفراغات الداخلية وانسيابية الحركة',
+          'اختيار خامات الرخام والأخشاب والأقمشة والمعادن بعناية',
+          'تصميم الإضاءة المعمارية والمزاجية واختيار الأثاث'
+        ],
+        phasesEn: [
+          'Emotional & functional room mapping',
+          'Material & lighting atmosphere development',
+          'Furniture layout, joinery & styling specification'
+        ],
+        phasesAr: [
+          'تحديد الطابع النفسي والوظيفي لكل فراغ',
+          'تطوير منظومة الخامات وتدرجات الإضاءة',
+          'اعتماد توزيع الأثاث والنجارة والتفاصيل النهائية'
+        ],
+        valueEn: 'Interiors that feel calm, cohesive, and deeply personal—supporting rest, focus, and effortless hospitality.',
+        valueAr: 'مساحات داخلية متناغمة ومريحة نفسياً تدعم السكينة والتركيز وحفاوة الاستقبال.'
+      },
+      {
+        id: 'exterior-design',
+        num: '03',
+        titleEn: 'EXTERIOR DESIGN',
+        titleAr: 'التصميم الخارجي',
+        taglineEn: 'Facades, Grounds, Gardens, Terraces & Pools',
+        taglineAr: 'تصميم الواجهات والمساحات الخارجية والحدائق والتراسات والمسابح',
+        image: 'assets/img-67cae2f1.webp',
+        definitionEn: 'Seamless exterior environments uniting facade craft, private gardens, shaded terraces, and serene water features.',
+        definitionAr: 'بيئة خارجية متكاملة تجمع بين دقة الواجهات والحدائق الخاصة والتراسات المظللة والمسابح الهادئة.',
+        includesEn: [
+          'Exterior facade detailing and entrance sequence',
+          'Private gardens, planting compositions, and shaded terraces',
+          'Architectural pools, water courts, and night exterior lighting'
+        ],
+        includesAr: [
+          'تفاصيل الواجهات الخارجية وتسلسل الوصول والمداخل',
+          'تنسيق الحدائق الخاصة والتكوينات النباتية والتراسات',
+          'تصميم المسابح وعناصر المياه والإضاءة الخارجية الليلية'
+        ],
+        phasesEn: [
+          'Microclimate, privacy & arrival choreography',
+          'Landscape, terrace & pool architectural design',
+          'Outdoor material & nocturnal lighting integration'
+        ],
+        phasesAr: [
+          'دراسة المناخ والخصوصية وتسلسل الوصول',
+          'تصميم الحدائق والتراسات والمسابح بمفهوم معماري',
+          'تكامل الخامات الخارجية والإضاءة الليلية'
+        ],
+        valueEn: 'Outdoor sanctuaries that extend your living space into nature with complete privacy and visual calm.',
+        valueAr: 'مساحات خارجية تمتد فيها حياتك نحو الطبيعة بخصوصية تامة وهدوء بصري.'
+      },
+      {
+        id: 'design-and-build',
+        num: '04',
+        titleEn: 'DESIGN & BUILD',
+        titleAr: 'التصميم والتنفيذ',
+        taglineEn: 'Design, Execution, Site Management & Supervision',
+        taglineAr: 'التصميم والتنفيذ وإدارة الموقع والإشراف على مراحل التنفيذ',
+        image: 'assets/img-5f0c748b.webp',
+        definitionEn: 'Unified accountability from initial design concept through site management, specialist trades, and disciplined execution.',
+        definitionAr: 'مسؤولية متكاملة موحدة من الفكرة التصميمية الأولى حتى إدارة الموقع وتنسيق الأعمال وتنفيذها بدقة.',
+        includesEn: [
+          'Single-point architectural and execution accountability',
+          'Schedule governance, cost transparency, and vendor coordination',
+          'Continuous quality supervision through final commissioning'
+        ],
+        includesAr: [
+          'مرجعية واحدة تجمع بين الرؤية التصميمية وجودة التنفيذ',
+          'إدارة الجداول الزمنية والميزانيات وتنسيق فرق التخصصات',
+          'إشراف هندسي مستمر ومراجعة جودة حتى التسليم'
+        ],
+        phasesEn: [
+          'Integrated design & execution planning',
+          'Controlled site mobilization & multi-trade execution',
+          'Quality assurance, snagging & private handover'
+        ],
+        phasesAr: [
+          'التخطيط المتكامل للتصميم والتنفيذ معاً',
+          'تجهيز الموقع وإدارة مراحل التنفيذ المتتابعة',
+          'فحص الجودة ومعالجة أدق الملاحظات والتسليم'
+        ],
+        valueEn: 'Peace of mind and fidelity to design intent—sparing you fragmented coordination between separate entities.',
+        valueAr: 'راحة بال والتزام كامل بروح التصميم دون تشتت التنسيق بين جهات متعددة.'
+      },
+      {
+        id: 'bespoke-elements',
+        num: '05',
+        titleEn: 'BESPOKE ELEMENTS',
+        titleAr: 'العناصر المصممة خصيصاً',
+        taglineEn: 'Custom Pieces, Signature Details & Tailored Furniture',
+        taglineAr: 'العناصر المصممة خصيصاً، والتفاصيل المميزة، والأثاث المخصص',
+        image: 'assets/img-79d36d70.webp',
+        definitionEn: 'One-of-a-kind architectural joinery, sculptural focal pieces, and custom furniture crafted specifically for your spaces.',
+        definitionAr: 'أعمال نجارة معمارية وتفاصيل مميزة وأثاث مصمم خصيصاً ليتفرد به مكانك ولا يتكرر.',
+        includesEn: [
+          'Custom-proportioned lounge, dining, and library pieces',
+          'Signature architectural doors, wall reliefs, and metal/stone accents',
+          'Tailored storage, study, and collector display elements'
+        ],
+        includesAr: [
+          'قطع أثاث مخصصة لغرف المعيشة والطعام والمكتبات بنسب مدروسة',
+          'أبواب وتكسيات وتفاصيل معدنية وحجرية ذات طابع خاص',
+          'وحدات تخزين ومكاتب وعرض مقتنيات مصممة حسب الطلب'
+        ],
+        phasesEn: [
+          'Proportion, ergonomic & function study',
+          'Shop drawings, artisan prototyping & finish trials',
+          'Precision fabrication & white-glove installation'
+        ],
+        phasesAr: [
+          'دراسة النسب والراحة والوظيفة الخاصة',
+          'إعداد الرسومات التفصيلية واعتماد العينات والخامات',
+          'التصنيع الدقيق والتركيب النهائي بعناية فائقة'
+        ],
+        valueEn: 'Unrepeatable signatures that elevate your environment from well-finished to unmistakably yours.',
+        valueAr: 'بصمات تفصيلية فريدة ترتقي بالمكان من مجرد تشطيب متقن إلى هوية خاصة لا تتكرر.'
+      },
+      {
+        id: 'complete-lifestyle-design',
+        num: '06',
+        titleEn: 'COMPLETE LIFESTYLE DESIGN',
+        titleAr: 'تصميم الحياة المتكاملة',
+        taglineEn: 'Holistic Environment Harmonized with Who You Are',
+        taglineAr: 'تطوير رؤية متكاملة للبيئة التي يعيش فيها العميل، بحيث تتناسق جميع المساحات مع شخصيته وأسلوب حياته',
+        image: 'assets/img-4c0cb5e6.webp',
+        definitionEn: 'A holistic environment where architecture, interiors, landscape, wellness spaces, and daily rituals move in complete harmony.',
+        definitionAr: 'رؤية شاملة تتناغم فيها العمارة والتصميم الداخلي والحدائق ومساحات السكينة والطقوس اليومية في منظومة واحدة.',
+        includesEn: [
+          'Holistic alignment of residences, retreats, and private workspaces',
+          'Wellness, contemplation, hosting, and living zones in one narrative',
+          'Long-term coherence across every sensory and spatial detail'
+        ],
+        includesAr: [
+          'توحيد الرؤية بين المسكن الرئيسي والملاذات الخاصة ومساحات العمل',
+          'تنسيق مناطق الاستجمام والتأمل والضيافة والمعيشة ضمن قصة واحدة',
+          'انسجام طويل الأمد في كل تفصيل حسي ومكاني'
+        ],
+        phasesEn: [
+          'Deep personal & lifestyle immersion',
+          'Multi-environment master visioning',
+          'Coordinated architectural & experiential realization'
+        ],
+        phasesAr: [
+          'تعمق شامل في الشخصية وأسلوب الحياة',
+          'صياغة رؤية موحدة لمختلف المساحات المرتبطة بالعميل',
+          'تحويل الرؤية إلى واقع متكامل ومستدام'
+        ],
+        valueEn: 'An environment that supports every facet of your life—quiet, coherent, restorative, and distinctly yours.',
+        valueAr: 'بيئة متكاملة تدعم كل جانب من جوانب حياتك بهدوء وانسجام وخصوصية تليق بك.'
+      }
+    ];
+
+    const SPACES_CATEGORIES = [
+      { id: 'all', labelEn: 'All Studies', labelAr: 'جميع الدراسات' },
+      { id: 'architectural', labelEn: 'Architectural Design', labelAr: 'Architectural Design' },
+      { id: 'interiors', labelEn: 'Luxury Interiors', labelAr: 'Luxury Interiors' },
+      { id: 'exterior', labelEn: 'Exterior Architecture', labelAr: 'Exterior Architecture' },
+      { id: 'landscape', labelEn: 'Landscape Design', labelAr: 'Landscape Design' },
+      { id: 'bespoke', labelEn: 'Bespoke Living Spaces', labelAr: 'Bespoke Living Spaces' }
+    ];
+
+    const SELECTED_SPACES_ITEMS = [
+      {
+        id: 'sp-1',
+        category: 'architectural',
+        catLabel: 'Architectural Design',
+        titleEn: 'Monolithic Limestone & Shadow Pavilion',
+        titleAr: 'دراسة كتل حجرية وظلال معمارية',
+        noteEn: 'Direction study exploring cantilevered planes, warm dusk light, and private courtyard calm.',
+        noteAr: 'دراسة اتجاه تصميمي تستكشف الكتل المتزنة والضوء الدافئ وهدوء الفناء الخاص.',
+        image: 'assets/img-67cae2f1.webp'
+      },
+      {
+        id: 'sp-2',
+        category: 'interiors',
+        catLabel: 'Luxury Interiors',
+        titleEn: 'Quiet Salon in Warm Stone & Timber',
+        titleAr: 'صالون هادئ بخامات الحجر والخشب الدافئ',
+        noteEn: 'Direction study focusing on low-glare lighting, tactile upholstery, and unhurried proportion.',
+        noteAr: 'دراسة اتجاه تصميمي تركز على الإضاءة الهادئة وملمس الخامات وتوازن النسب.',
+        image: 'assets/img-4c0cb5e6.webp'
+      },
+      {
+        id: 'sp-3',
+        category: 'exterior',
+        catLabel: 'Exterior Architecture',
+        titleEn: 'Twilight Villa Facade & Reflecting Pool',
+        titleAr: 'واجهة فيلا عند الغسق ومسطح مائي هادئ',
+        noteEn: 'Direction study examining horizontal lines, warm architectural grazing, and water reflection.',
+        noteAr: 'دراسة اتجاه تصميمي تستعرض الخطوط الأفقية والإضاءة المعمارية وانعكاس المياه.',
+        image: 'assets/img-67cae2f1.webp'
+      },
+      {
+        id: 'sp-4',
+        category: 'landscape',
+        catLabel: 'Landscape Design',
+        titleEn: 'Sheltered Courtyard & Botanical Threshold',
+        titleAr: 'فناء محمي ومدخل طبيعي هادئ',
+        noteEn: 'Direction study pairing layered foliage and stone pathways for tranquil outdoor transition.',
+        noteAr: 'دراسة اتجاه تصميمي تجمع بين طبقات النباتات والممرات الحجرية لانتقال خارجي هادئ.',
+        image: 'assets/img-5f0c748b.webp'
+      },
+      {
+        id: 'sp-5',
+        category: 'bespoke',
+        catLabel: 'Bespoke Living Spaces',
+        titleEn: 'Private Study & Custom Millwork Sanctuary',
+        titleAr: 'مساحة مطالعه خاصة وتفاصيل نجارة مخصصة',
+        noteEn: 'Direction study tailored to quiet focus, custom cabinetry, and intimate evening warmth.',
+        noteAr: 'دراسة اتجاه تصميمي تلائم التركيز الهادئ والتفاصيل المصممة حسب الطلب.',
+        image: 'assets/img-79d36d70.webp'
+      },
+      {
+        id: 'sp-6',
+        category: 'interiors',
+        catLabel: 'Luxury Interiors',
+        titleEn: 'Open Gallery Living & Natural Daylight Axis',
+        titleAr: 'مساحة معيشة مفتوحة ومحور ضوء طبيعي',
+        noteEn: 'Direction study balancing generous volume, acoustic softness, and curated art display.',
+        noteAr: 'دراسة اتجاه تصميمي توازن رحابة الفراغ والراحة الصوتية وعرض المقتنيات.',
+        image: 'assets/img-4c0cb5e6.webp'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. INTERACTIVE STATE & RENDERERS
+     * ============================================================================
+     */
+    let activePhilosophyId = PHILOSOPHY_LENSES[0].id;
+    let activeJourneyIndex = 0;
+    let activeSpaceCategory = 'all';
+    let currentWizardStep = 1;
+    const totalWizardSteps = 4;
+
+    const GUIDED_TOUR_STOPS = [
+      { target: '#hero-section', titleEn: '01 · Opening Sanctuary', titleAr: '01 · الافتتاحية المعمارية', descEn: 'Your life, identity, and spatial rhythm.', descAr: 'حياتك، هويتك، ومساحتك الخاصة.' },
+      { target: '#philosophy', titleEn: '02 · Human-First Philosophy', titleAr: '02 · فلسفة تبدأ بالإنسان', descEn: 'Understanding character and privacy before floor plans.', descAr: 'فهم الشخصية والخصوصية قبل المخططات.' },
+      { target: '#journey', titleEn: '03 · Five-Stage Journey', titleAr: '03 · رحلة العميل الخماسية', descEn: 'From private discovery to realized execution.', descAr: 'من الاكتشاف الخاص حتى التسليم المتكامل.' },
+      { target: '#expertise', titleEn: '04 · Six Core Disciplines', titleAr: '04 · تخصصات الشركة الست', descEn: 'Architecture, interiors, exterior, design & build, bespoke & lifestyle.', descAr: 'العمارة، الداخلي، الخارجي، التنفيذ، التفصيل، والحياة المتكاملة.' },
+      { target: '#spaces', titleEn: '05 · Selected Spaces', titleAr: '05 · المعرض البصري', descEn: 'Spatial design direction studies across typologies.', descAr: 'دراسات اتجاه تصميمي عبر مختلف المساحات.' },
+      { target: '#consultation', titleEn: '06 · Private Consultation', titleAr: '06 · طلب استشارة خاصة', descEn: 'Initiate a discreet, structured conversation.', descAr: 'ابدأ حواراً خاصاً ومدروساً مع فريق ORCA.' }
+    ];
+    let guidedTourIndex = -1;
+
+    function renderPhilosophy() {
+      const tabsContainer = document.getElementById('philosophy-tabs');
+      const spotlightContainer = document.getElementById('philosophy-spotlight');
+      if (!tabsContainer || !spotlightContainer) return;
+
+      tabsContainer.innerHTML = PHILOSOPHY_LENSES.map(lens => {
+        const isActive = lens.id === activePhilosophyId;
+        const label = currentLang === 'ar' ? lens.labelAr : lens.labelEn;
+        return `
+          <button
+            type="button"
+            onclick="selectPhilosophyLens('${lens.id}')"
+            class="text-start p-4 rounded-2xl border transition-all duration-300 flex items-center gap-3 ${
+              isActive
+                ? 'bg-obsidianElevated border-champagne/60 text-ivory shadow-lg shadow-black/50'
+                : 'bg-obsidian/45 border-stoneLine text-ivoryMuted hover:border-champagne/35 hover:text-ivory'
+            }"
+          >
+            <span class="font-display text-lg ${isActive ? 'text-champagne' : 'text-antiqueGold/70'}">${lens.num}</span>
+            <span class="text-xs sm:text-sm font-medium leading-snug">${label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeLens = PHILOSOPHY_LENSES.find(l => l.id === activePhilosophyId) || PHILOSOPHY_LENSES[0];
+      spotlightContainer.innerHTML = `
+        <div class="md:col-span-5 min-h-[260px] md:min-h-full relative overflow-hidden">
+          <img
+            src="${activeLens.image}"
+            alt="${currentLang === 'ar' ? activeLens.labelAr : activeLens.labelEn}"
+            class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+            onerror="handleBrokenImage(this, '${(currentLang === 'ar' ? activeLens.labelAr : activeLens.labelEn).replace(/'/g, '')}')"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent"></div>
+        </div>
+        <div class="md:col-span-7 p-7 sm:p-9 flex flex-col justify-center space-y-4">
+          <div class="flex items-center gap-3 text-[11px] uppercase tracking-[0.25em] text-champagne">
+            <span>${activeLens.num}</span>
+            <span class="w-8 h-[1px] bg-champagne/40"></span>
+            <span>${currentLang === 'ar' ? activeLens.labelAr : activeLens.labelEn}</span>
+          </div>
+          <h3 class="font-display text-2xl sm:text-4xl text-ivory leading-snug">
+            ${currentLang === 'ar' ? activeLens.headlineAr : activeLens.headlineEn}
+          </h3>
+          <p class="text-sm sm:text-base text-ivoryMuted leading-relaxed">
+            ${currentLang === 'ar' ? activeLens.bodyAr : activeLens.bodyEn}
+          </p>
+        </div>
+      `;
+    }
+
+    function selectPhilosophyLens(id) {
+      activePhilosophyId = id;
+      renderPhilosophy();
+    }
+
+    function renderJourney() {
+      const stepper = document.getElementById('journey-stepper');
+      const detail = document.getElementById('journey-stage-detail');
+      if (!stepper || !detail) return;
+
+      stepper.innerHTML = JOURNEY_STAGES.map((stage, idx) => {
+        const active = idx === activeJourneyIndex;
+        return `
+          <button
+            type="button"
+            onclick="selectJourneyStage(${idx})"
+            class="p-4 rounded-2xl border text-start transition-all duration-300 ${
+              active
+                ? 'bg-espressoDeep border-champagne/65 text-ivory shadow-lg shadow-black/50'
+                : 'bg-espresso/40 border-stoneLine text-ivoryMuted hover:border-champagne/35 hover:text-ivory'
+            }"
+          >
+            <div class="font-display text-xl ${active ? 'text-champagne' : 'text-antiqueGold/75'}">${stage.step}</div>
+            <div class="text-[11px] sm:text-xs font-medium tracking-wider uppercase mt-1 leading-snug">
+              ${currentLang === 'ar' ? stage.titleAr : stage.titleEn}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const item = JOURNEY_STAGES[activeJourneyIndex] || JOURNEY_STAGES[0];
+      detail.innerHTML = `
+        <div class="lg:col-span-5 space-y-3 border-b lg:border-b-0 lg:border-e border-stoneLine pb-6 lg:pb-0 lg:pe-8">
+          <span class="font-display text-4xl sm:text-5xl gold-foil-text">${item.step}</span>
+          <h3 class="font-display text-2xl sm:text-4xl text-ivory tracking-wide">
+            ${currentLang === 'ar' ? item.titleAr : item.titleEn}
+          </h3>
+          <p class="text-xs sm:text-sm text-champagne leading-relaxed">
+            ${currentLang === 'ar' ? item.shortAr : item.shortEn}
+          </p>
+        </div>
+        <div class="lg:col-span-7 space-y-5">
+          <p class="text-sm sm:text-base text-ivoryMuted leading-relaxed">
+            ${currentLang === 'ar' ? item.detailAr : item.detailEn}
+          </p>
+          <div class="inline-flex flex-wrap items-center gap-2.5 px-4 py-2.5 rounded-xl bg-obsidian/80 border border-stoneLine text-xs">
+            <span class="uppercase tracking-[0.2em] text-champagne">${currentLang === 'ar' ? 'المخرج الأساسي:' : 'Key Milestone:'}</span>
+            <span class="text-ivory">${currentLang === 'ar' ? item.deliverableAr : item.deliverableEn}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectJourneyStage(index) {
+      activeJourneyIndex = index;
+      renderJourney();
+    }
+
+    function renderExpertise() {
+      const grid = document.getElementById('expertise-grid');
+      if (!grid) return;
+
+      grid.innerHTML = EXPERTISE_DATA.map(item => `
+        <article class="orca-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-52 relative overflow-hidden">
+              <img
+                src="${item.image}"
+                alt="${currentLang === 'ar' ? item.titleAr : item.titleEn}"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onerror="handleBrokenImage(this, '${item.titleEn.replace(/'/g, '')}')"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"></div>
+              <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur-md border border-champagne/30 font-display text-base text-champagne">
+                ${item.num}
+              </span>
+            </div>
+
+            <div class="p-6 sm:p-7 space-y-3">
+              <h3 class="font-display text-2xl sm:text-3xl text-ivory group-hover:text-champagne transition-colors">
+                ${currentLang === 'ar' ? item.titleAr : item.titleEn}
+              </h3>
+              <p class="text-xs uppercase tracking-[0.14em] text-champagne/90 leading-relaxed">
+                ${currentLang === 'ar' ? item.taglineAr : item.taglineEn}
+              </p>
+              <p class="text-sm text-ivoryMuted leading-relaxed pt-1">
+                ${currentLang === 'ar' ? item.definitionAr : item.definitionEn}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-6 sm:px-7 pb-6 pt-4 border-t border-stoneLine flex items-center justify-between">
+            <button
+              type="button"
+              onclick="openServiceModal('${item.id}')"
+              class="text-xs uppercase tracking-[0.2em] text-champagne hover:text-ivory transition flex items-center gap-2"
+            >
+              <span>${currentLang === 'ar' ? 'تفاصيل الخدمة' : 'Explore Discipline'}</span>
+              <span aria-hidden="true">${currentLang === 'ar' ? '←' : '→'}</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openServiceModal(serviceId) {
+      const item = EXPERTISE_DATA.find(s => s.id === serviceId);
+      const modal = document.getElementById('service-modal');
+      const content = document.getElementById('service-modal-content');
+      if (!item || !modal || !content) return;
+
+      const title = currentLang === 'ar' ? item.titleAr : item.titleEn;
+      const tagline = currentLang === 'ar' ? item.taglineAr : item.taglineEn;
+      const def = currentLang === 'ar' ? item.definitionAr : item.definitionEn;
+      const includesList = currentLang === 'ar' ? item.includesAr : item.includesEn;
+      const phasesList = currentLang === 'ar' ? item.phasesAr : item.phasesEn;
+      const valueText = currentLang === 'ar' ? item.valueAr : item.valueEn;
+
+      content.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-5 min-h-[260px] lg:min-h-full relative">
+            <img
+              src="${item.image}"
+              alt="${title}"
+              class="w-full h-full object-cover"
+              onerror="handleBrokenImage(this, '${item.titleEn.replace(/'/g, '')}')"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+            <div class="absolute bottom-5 start-5 end-5">
+              <span class="font-display text-3xl text-champagne">${item.num}</span>
+              <p class="text-xs uppercase tracking-[0.2em] text-ivory/90 mt-1">${tagline}</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 p-6 sm:p-9 space-y-6 max-h-[82vh] overflow-y-auto">
+            <div class="space-y-2 pe-8">
+              <h2 id="modal-service-title" class="font-display text-3xl sm:text-4xl text-ivory">${title}</h2>
+              <p class="text-sm text-ivoryMuted leading-relaxed">${def}</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="rounded-2xl bg-obsidian/70 border border-stoneLine p-4 space-y-2.5">
+                <h3 class="text-xs uppercase tracking-[0.2em] text-champagne">${currentLang === 'ar' ? 'ما الذي تتضمنه الخدمة' : 'What It Includes'}</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-ivoryMuted leading-relaxed">
+                  ${includesList.map(li => `<li>• ${li}</li>`).join('')}
+                </ul>
+              </div>
+
+              <div class="rounded-2xl bg-obsidian/70 border border-stoneLine p-4 space-y-2.5">
+                <h3 class="text-xs uppercase tracking-[0.2em] text-champagne">${currentLang === 'ar' ? 'مراحل التنفيذ' : 'Execution Phases'}</h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-ivoryMuted leading-relaxed">
+                  ${phasesList.map((ph, idx) => `<li>0${idx + 1}. ${ph}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-espressoDeep border border-champagne/25 p-4 space-y-1">
+              <h3 class="text-xs uppercase tracking-[0.2em] text-champagne">${currentLang === 'ar' ? 'القيمة للعميل' : 'Value for the Client'}</h3>
+              <p class="text-sm text-ivory leading-relaxed">${valueText}</p>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+              <button
+                type="button"
+                onclick="requestConsultationForService('${title.replace(/'/g, "\\'")}')"
+                class="px-6 py-3.5 rounded-full bg-gradient-to-r from-[#A58140] via-[#DFC48D] to-[#A58140] text-obsidian text-xs font-semibold uppercase tracking-[0.2em] hover:brightness-110 transition"
+              >
+                Request a Private Consultation
+              </button>
+              <button type="button" onclick="closeServiceModal()" class="text-xs uppercase tracking-[0.2em] text-ivoryMuted hover:text-ivory">
+                ${currentLang === 'ar' ? 'إغلاق' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeServiceModal() {
+      const modal = document.getElementById('service-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function requestConsultationForService(serviceTitle) {
+      closeServiceModal();
+      const target = document.getElementById('consultation');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+      const lifestyleInput = document.getElementById('c_lifestyle');
+      if (lifestyleInput && !lifestyleInput.value.trim()) {
+        lifestyleInput.value = `Interested in discussing ${serviceTitle} within a private, tailored commission.`;
+      }
+    }
+
+    function renderSpaces() {
+      const filtersEl = document.getElementById('spaces-filters');
+      const gridEl = document.getElementById('spaces-grid');
+      if (!filtersEl || !gridEl) return;
+
+      filtersEl.innerHTML = SPACES_CATEGORIES.map(cat => {
+        const active = cat.id === activeSpaceCategory;
+        const label = currentLang === 'ar' ? cat.labelAr : cat.labelEn;
+        return `
+          <button
+            type="button"
+            onclick="selectSpaceCategory('${cat.id}')"
+            class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] border transition-all ${
+              active
+                ? 'bg-champagne text-obsidian border-champagne font-semibold'
+                : 'bg-espresso/50 text-ivoryMuted border-stoneLine hover:border-champagne/40 hover:text-ivory'
+            }"
+          >
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = activeSpaceCategory === 'all'
+        ? SELECTED_SPACES_ITEMS
+        : SELECTED_SPACES_ITEMS.filter(item => item.category === activeSpaceCategory);
+
+      gridEl.innerHTML = filtered.map(item => {
+        const title = currentLang === 'ar' ? item.titleAr : item.titleEn;
+        const note = currentLang === 'ar' ? item.noteAr : item.noteEn;
+        return `
+          <figure
+            onclick="openLightbox('${item.id}')"
+            class="orca-card rounded-3xl overflow-hidden group cursor-pointer flex flex-col justify-between"
+          >
+            <div class="h-64 relative overflow-hidden">
+              <img
+                src="${item.image}"
+                alt="${title}"
+                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onerror="handleBrokenImage(this, '${item.catLabel.replace(/'/g, '')}')"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+              <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-obsidian/80 border border-stoneLine text-[10px] uppercase tracking-[0.2em] text-champagne">
+                ${item.catLabel}
+              </span>
+            </div>
+            <figcaption class="p-6 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-2xl text-ivory group-hover:text-champagne transition-colors">${title}</h3>
+                <span class="text-[10px] uppercase tracking-[0.18em] text-ivoryMuted/70">Design Study</span>
+              </div>
+              <p class="text-xs sm:text-sm text-ivoryMuted leading-relaxed">${note}</p>
+            </figcaption>
+          </figure>
+        `;
+      }).join('');
+    }
+
+    function selectSpaceCategory(catId) {
+      activeSpaceCategory = catId;
+      renderSpaces();
+    }
+
+    function openLightbox(itemId) {
+      const item = SELECTED_SPACES_ITEMS.find(s => s.id === itemId);
+      const modal = document.getElementById('lightbox-modal');
+      const box = document.getElementById('lightbox-content');
+      if (!item || !modal || !box) return;
+
+      const title = currentLang === 'ar' ? item.titleAr : item.titleEn;
+      const note = currentLang === 'ar' ? item.noteAr : item.noteEn;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-8 bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
+            <img
+              src="${item.image}"
+              alt="${title}"
+              class="w-full h-full object-cover"
+              onerror="handleBrokenImage(this, '${item.catLabel.replace(/'/g, '')}')"
+            />
+          </div>
+          <div class="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div class="space-y-3 pe-6">
+              <span class="text-[10px] uppercase tracking-[0.25em] text-champagne">${item.catLabel} · Design Direction Study</span>
+              <h3 class="font-display text-3xl text-ivory">${title}</h3>
+              <p class="text-sm text-ivoryMuted leading-relaxed">${note}</p>
+            </div>
+            <div class="pt-4 border-t border-stoneLine space-y-3">
+              <p class="text-[11px] text-ivoryMuted/75 leading-relaxed">
+                Presented as an indicative spatial &amp; aesthetic direction study rather than a completed ORCA commission.
+              </p>
+              <button
+                type="button"
+                onclick="closeLightbox(); requestConsultationForService('${title.replace(/'/g, "\\'")}');"
+                class="w-full px-5 py-3 rounded-full bg-champagne text-obsidian text-xs font-semibold uppercase tracking-[0.18em] hover:brightness-110 transition"
+              >
+                Request a Private Consultation
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * ============================================================================
+     * 4. MULTI-STEP PRIVATE CONSULTATION WIZARD & REAL DISPATCH
+     * ============================================================================
+     */
+    function renderWizardServiceChecks() {
+      const wrap = document.getElementById('wizard-services-checks');
+      if (!wrap) return;
+      wrap.innerHTML = EXPERTISE_DATA.map(svc => {
+        const label = currentLang === 'ar' ? `${svc.titleEn} — ${svc.titleAr}` : svc.titleEn;
+        return `
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-obsidian/70 border border-stoneLine hover:border-champagne/40 cursor-pointer text-xs text-ivory">
+            <input type="checkbox" name="c_service" value="${svc.titleEn}" class="accent-[#DFC48D] rounded" />
+            <span>${label}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function updateWizardUI() {
+      const steps = document.querySelectorAll('.wizard-step');
+      steps.forEach(el => {
+        const stepNum = Number(el.getAttribute('data-wizard-step'));
+        el.classList.toggle('hidden', stepNum !== currentWizardStep);
+      });
+
+      const pct = Math.round((currentWizardStep / totalWizardSteps) * 100);
+      const bar = document.getElementById('wizard-progress-bar');
+      const pctLabel = document.getElementById('wizard-percent');
+      const stepLabel = document.getElementById('wizard-step-label');
+      const prevBtn = document.getElementById('wizard-prev-btn');
+      const nextBtn = document.getElementById('wizard-next-btn');
+      const submitBtn = document.getElementById('wizard-submit-btn');
+
+      if (bar) bar.style.width = `${pct}%`;
+      if (pctLabel) pctLabel.textContent = `${pct}%`;
+      if (stepLabel) {
+        const stepNamesEn = [
+          'Step 1 of 4 — Identity & Location',
+          'Step 2 of 4 — Property & Disciplines',
+          'Step 3 of 4 — Lifestyle & Rhythm',
+          'Step 4 of 4 — Private Dossier & Dispatch'
+        ];
+        const stepNamesAr = [
+          'الخطوة 1 من 4 — البيانات والموقع',
+          'الخطوة 2 من 4 — طبيعة المشروع والخدمات',
+          'الخطوة 3 من 4 — الرؤية وأسلوب الحياة',
+          'الخطوة 4 من 4 — ملخص الطلب وقنوات الإرسال'
+        ];
+        stepLabel.textContent = currentLang === 'ar' ? stepNamesAr[currentWizardStep - 1] : stepNamesEn[currentWizardStep - 1];
+      }
+
+      if (prevBtn) prevBtn.classList.toggle('hidden', currentWizardStep === 1);
+      if (nextBtn) nextBtn.classList.toggle('hidden', currentWizardStep >= totalWizardSteps - 1);
+      if (submitBtn) submitBtn.classList.toggle('hidden', currentWizardStep !== totalWizardSteps - 1);
+    }
+
+    function changeWizardStep(delta) {
+      if (delta > 0) {
+        if (currentWizardStep === 1) {
+          const nameVal = document.getElementById('c_name').value.trim();
+          const emailVal = document.getElementById('c_email').value.trim();
+          const phoneVal = document.getElementById('c_phone').value.trim();
+          const countryVal = document.getElementById('c_country').value.trim();
+          const cityVal = document.getElementById('c_city').value.trim();
+          if (!nameVal || !emailVal || !phoneVal || !countryVal || !cityVal) {
+            document.getElementById('dossier-action-feedback').textContent =
+              currentLang === 'ar'
+                ? 'يرجى استكمال الاسم والبريد الإلكتروني ورقم الهاتف والدولة والمدينة للمتابعة.'
+                : 'Please complete your name, email, phone number, country, and city to continue.';
+            return;
+          }
+          document.getElementById('dossier-action-feedback').textContent = '';
+        }
+      }
+      const nextStep = Math.min(totalWizardSteps, Math.max(1, currentWizardStep + delta));
+      currentWizardStep = nextStep;
+      updateWizardUI();
+    }
+
+    function buildConsultationDossierText() {
+      const name = document.getElementById('c_name').value.trim() || '—';
+      const email = document.getElementById('c_email').value.trim() || '—';
+      const code = document.getElementById('c_code').value;
+      const phone = document.getElementById('c_phone').value.trim() || '—';
+      const country = document.getElementById('c_country').value.trim() || '—';
+      const city = document.getElementById('c_city').value.trim() || '—';
+      const ptype = document.getElementById('c_ptype').value;
+      const condition = document.getElementById('c_condition').value;
+      const area = document.getElementById('c_area').value.trim() || 'Not specified';
+      const checkedServices = Array.from(document.querySelectorAll('input[name="c_service"]:checked')).map(cb => cb.value);
+      const servicesStr = checkedServices.length ? checkedServices.join(', ') : 'To be discussed in consultation';
+      const lifestyle = document.getElementById('c_lifestyle').value.trim() || '—';
+      const timing = document.getElementById('c_timing').value.trim() || 'Flexible / Private';
+
+      return [
+        'ORCA DESIGN & BUILD — PRIVATE CLIENT INQUIRY DOSSIER',
+        '--------------------------------------------------------',
+        `Client Name      : ${name}`,
+        `Private Email    : ${email}`,
+        `Phone            : ${code} ${phone}`,
+        `Location         : ${city}, ${country}`,
+        `Project Type     : ${ptype}`,
+        `Status           : ${condition}`,
+        `Approx. Area     : ${area}`,
+        `Disciplines      : ${servicesStr}`,
+        `Preferred Timing : ${timing}`,
+        '',
+        'Lifestyle, Character & Vision:',
+        lifestyle
+      ].join('\n');
+    }
+
+    function handleConsultationSubmit(e) {
+      e.preventDefault();
+      const lifestyleVal = document.getElementById('c_lifestyle').value.trim();
+      if (!lifestyleVal) {
+        document.getElementById('dossier-action-feedback').textContent =
+          currentLang === 'ar'
+            ? 'يرجى كتابة نبذة مختصرة عن رؤيتك وأسلوب حياتك قبل تجهيز الملف.'
+            : 'Please share a brief note on your vision and lifestyle before preparing your dossier.';
+        return;
+      }
+
+      const dossierText = buildConsultationDossierText();
+      const previewBox = document.getElementById('dossier-preview-box');
+      const emailLink = document.getElementById('dispatch-email-link');
+      const waLink = document.getElementById('dispatch-whatsapp-link');
+
+      if (previewBox) previewBox.textContent = dossierText;
+
+      const subject = encodeURIComponent('Private Client Consultation Inquiry — ORCA DESIGN & BUILD');
+      const body = encodeURIComponent(dossierText);
+      const C = window.ORCA_CONTACT || {};
+      const channelNote = document.getElementById('dispatch-channel-note');
+      if (C.email) { emailLink.href = 'mailto:' + C.email + '?subject=' + subject + '&body=' + body; emailLink.classList.remove('hidden'); } else if (emailLink) emailLink.classList.add('hidden');
+      if (C.whatsapp) { waLink.href = 'https://wa.me/' + String(C.whatsapp).replace(/\D/g,'') + '?text=' + body; waLink.classList.remove('hidden'); } else if (waLink) waLink.classList.add('hidden');
+      if (channelNote) channelNote.textContent = (C.email || C.whatsapp)
+        ? (currentLang === 'ar' ? 'اختر قناة الإرسال الرسمية، أو انسخ الملف أو نزّله.' : 'Choose an official channel to send your dossier, or copy / download it.')
+        : (currentLang === 'ar' ? 'يمكنك نسخ الملف أو تنزيله وإرساله يدويًا.' : 'Copy or download the inquiry dossier and send it manually.');
+      if (C.formEndpoint) { fetch(C.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({dossier:dossierText})}).catch(function(){}); }
+
+      currentWizardStep = 4;
+      updateWizardUI();
+      document.getElementById('dossier-action-feedback').textContent =
+        currentLang === 'ar'
+          ? 'تم تجهيز ملف الاستشارة. يمكنك نسخه أو تحميله وإرساله عبر قناة التواصل الرسمية بعد إضافتها.'
+          : 'Your private inquiry dossier is ready. You can copy or download it; verified email and WhatsApp actions can be enabled once ORCA provides those details.';
+    }
+
+    function copyDossierSummary() {
+      const text = buildConsultationDossierText();
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.setAttribute('readonly', '');
+      tempArea.style.position = 'absolute';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        document.getElementById('dossier-action-feedback').textContent =
+          currentLang === 'ar' ? 'تم نسخ ملخص الاستشارة بنجاح.' : 'Consultation summary copied to clipboard.';
+      } catch (err) {
+        document.getElementById('dossier-action-feedback').textContent =
+          currentLang === 'ar' ? 'تعذر النسخ التلقائي؛ يمكنك نسخ النص من المعاينة مباشرة.' : 'Unable to auto-copy; you can select and copy directly from the preview.';
+      }
+      tempArea.remove();
+    }
+
+    function downloadDossierFile() {
+      const text = buildConsultationDossierText();
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ORCA-Private-Consultation-Dossier.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /**
+     * ============================================================================
+     * 5. GUIDED TOUR, 404 VIEW, LANGUAGE TOGGLE & SCROLL MOTION
+     * ============================================================================
+     */
+    function enterVipExperience(langChoice) {
+      if (langChoice && langChoice !== currentLang) {
+        toggleLanguage();
+      }
+      const gate = document.getElementById('vip-invitation-gate');
+      if (gate) {
+        gate.style.opacity = '0';
+        gate.style.pointerEvents = 'none';
+        setTimeout(() => gate.classList.add('hidden'), 650);
+      }
+    }
+
+    function startGuidedTour() {
+      enterVipExperience();
+      exit404View();
+      guidedTourIndex = 0;
+      const hud = document.getElementById('guided-tour-hud');
+      if (hud) hud.classList.remove('hidden');
+      applyGuidedTourStop();
+    }
+
+    function stepGuidedTour(delta) {
+      if (guidedTourIndex < 0) guidedTourIndex = 0;
+      guidedTourIndex = (guidedTourIndex + delta + GUIDED_TOUR_STOPS.length) % GUIDED_TOUR_STOPS.length;
+      applyGuidedTourStop();
+    }
+
+    function stopGuidedTour() {
+      guidedTourIndex = -1;
+      const hud = document.getElementById('guided-tour-hud');
+      if (hud) hud.classList.add('hidden');
+    }
+
+    function applyGuidedTourStop() {
+      const stop = GUIDED_TOUR_STOPS[guidedTourIndex];
+      if (!stop) return;
+      const targetEl = document.querySelector(stop.target);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+
+      const badge = document.getElementById('tour-step-badge');
+      const title = document.getElementById('tour-step-title');
+      const desc = document.getElementById('tour-step-desc');
+
+      if (badge) badge.textContent = `0${guidedTourIndex + 1} / 0${GUIDED_TOUR_STOPS.length}`;
+      if (title) title.textContent = currentLang === 'ar' ? stop.titleAr : stop.titleEn;
+      if (desc) desc.textContent = currentLang === 'ar' ? stop.descAr : stop.descEn;
+    }
+
+    function show404View() {
+      stopGuidedTour();
+      document.getElementById('main-experience').classList.add('hidden');
+      document.getElementById('not-found-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exit404View(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      document.getElementById('not-found-view').classList.add('hidden');
+      document.getElementById('main-experience').classList.remove('hidden');
+      if (e && e.currentTarget && e.currentTarget.getAttribute('href')) {
+        const href = e.currentTarget.getAttribute('href');
+        if (href.startsWith('#')) {
+          const el = document.querySelector(href);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (drawer) drawer.classList.add('hidden');
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ar' : 'en';
+      const htmlEl = document.documentElement;
+      htmlEl.lang = currentLang;
+      htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      applyTranslations();
+      renderPhilosophy();
+      renderJourney();
+      renderExpertise();
+      renderSpaces();
+      renderWizardServiceChecks();
+      updateWizardUI();
+      if (guidedTourIndex >= 0) applyGuidedTourStop();
+    }
+
+    function applyTranslations() {
+      const isAr = currentLang === 'ar';
+      document.getElementById('header-cta-text').textContent = isAr ? 'استشارة خاصة' : 'Private Inquiry';
+      document.getElementById('guided-tour-label').textContent = isAr ? 'جولة موجهة' : 'Guided Tour';
+      document.getElementById('mobile-tour-btn').textContent = isAr ? 'بدء الجولة الموجهة' : 'Start Guided Tour';
+
+      document.getElementById('hero-kicker').textContent = isAr
+        ? 'ORCA DESIGN & BUILD — تجربة العملاء الخاصة'
+        : 'ORCA DESIGN & BUILD — PRIVATE CLIENT EXPERIENCE';
+
+      document.getElementById('hero-headline').innerHTML = isAr
+        ? 'حياتك.<br /><span class="gold-foil-text">هويتك.</span><br />مساحتك.'
+        : 'YOUR LIFE.<br /><span class="gold-foil-text">YOUR IDENTITY.</span><br />YOUR SPACE.';
+
+      document.getElementById('hero-lead').textContent = isAr
+        ? 'نبدأ بفهم الإنسان وراء المشروع — شخصيتك، وإيقاعك، وقيمك، والطريقة التي ترغب أن تعيش بها. ثم نشكل العمارة والتصميم الداخلي والمساحات الخارجية من حولك.'
+        : 'We begin by understanding the person behind the project — your character, your rhythm, your values and the way you want to live. Then we shape architecture, interiors and outdoor spaces around you.';
+
+      document.getElementById('hero-cta-primary').textContent = isAr ? 'ابدأ رحلتك الخاصة' : 'BEGIN YOUR PRIVATE JOURNEY';
+      document.getElementById('hero-cta-secondary').textContent = isAr ? 'اكتشف فلسفتنا' : 'DISCOVER OUR PHILOSOPHY';
+      document.getElementById('hero-side-note').textContent = isAr
+        ? 'تُدار كل تجربة بإشراف مباشر من فريق التصميم والتنفيذ بخصوصية تامة واهتمام دقيق بكل تفصيل.'
+        : 'Every commission is handled directly by senior architectural and interior principals under strict private confidentiality.';
+      document.getElementById('hero-tour-link').textContent = isAr ? '← ابدأ جولة استكشاف كاملة' : 'Take a Guided Walk-Through →';
+
+      document.getElementById('phil-eyebrow').textContent = isAr ? '01 — فلسفة ORCA' : '01 — OUR PHILOSOPHY';
+      document.getElementById('phil-title').innerHTML = isAr
+        ? 'نحن لا نبدأ من مخطط أو مساحة.<br /><span class="gold-foil-text italic">نحن نبدأ منك أنت.</span>'
+        : 'WE DON’T BEGIN WITH A FLOOR PLAN.<br /><span class="gold-foil-text italic">WE BEGIN WITH YOU.</span>';
+      document.getElementById('phil-intro').textContent = isAr
+        ? 'لا نبدأ من المساحة أو شكل المبنى، بل نبدأ بفهم الإنسان الذي سيعيش داخله — شخصيته، أسلوب حياته، عاداته اليومية، ذوقه، احتياجاته النفسية والوظيفية، مستوى خصوصيته، استقبال ضيوفه، وتطلعاته للمستقبل.'
+        : 'We do not start with square footage or structural elevation. We start with the human being who will inhabit every room—studying character, lifestyle, daily habits, taste, psychological and functional needs, privacy, hosting, and future aspirations.';
+
+      document.getElementById('journey-eyebrow').textContent = isAr ? '02 — رحلة العميل' : '02 — THE CLIENT JOURNEY';
+      document.getElementById('journey-title').innerHTML = isAr ? 'خمس مراحل مدروسة نحو <span class="gold-foil-text">الاكتمال</span>' : 'Five Measured Stages to <span class="gold-foil-text">Realization</span>';
+      document.getElementById('journey-subtitle').textContent = isAr
+        ? 'اضغط على أي مرحلة لاستكشاف تفاصيلها وكيف تتحول الرؤية الشخصية إلى واقع معماري متكامل.'
+        : 'Select any stage below to inspect how ORCA translates personal insight into architectural precision and turnkey execution.';
+
+      document.getElementById('exp-eyebrow').textContent = isAr ? '03 — خدمات الشركة' : '03 — OUR EXPERTISE';
+      document.getElementById('exp-title').innerHTML = isAr ? 'ستة مجالات، <span class="gold-foil-text">رؤية واحدة متكاملة</span>' : 'Six Disciplines, <span class="gold-foil-text">One Cohesive Vision</span>';
+      document.getElementById('exp-subtitle').textContent = isAr
+        ? 'اختر أي خدمة للاطلاع على تعريفها وما تتضمنه ومراحل تنفيذها وقيمتها للعميل وطلب استشارة خاصة.'
+        : 'Select any discipline to examine its full scope, execution sequence, bespoke value for private clients, and direct consultation path.';
+
+      document.getElementById('spaces-eyebrow').textContent = isAr ? '04 — المعرض البصري' : '04 — SELECTED SPACES';
+      document.getElementById('spaces-title').innerHTML = isAr ? 'الاتجاه التصميمي <span class="gold-foil-text">والرؤية الفراغية</span>' : 'Spatial <span class="gold-foil-text">Design Direction</span>';
+      document.getElementById('spaces-disclaimer').textContent = isAr
+        ? 'الصور التالية مراجع بصرية لتوضيح التوجه التصميمي والخامات والإضاءة، ولا يتم تقديمها باعتبارها مشروعات منفذة بواسطة ORCA.'
+        : 'Architectural & interior direction studies presented to illustrate spatial atmosphere, materiality, and lighting language—not represented as previously completed ORCA projects.';
+
+      document.getElementById('consult-eyebrow').textContent = isAr ? '05 — طلب استشارة خاصة' : '05 — PRIVATE CONSULTATION';
+      document.getElementById('consult-title').innerHTML = isAr ? 'ابدأ <span class="gold-foil-text">محادثة خاصة</span>' : 'Begin a <span class="gold-foil-text">Private Dialogue</span>';
+      document.getElementById('consult-subtitle').textContent = isAr
+        ? 'تجربة هادئة ومدروسة في خطوات متتابعة لفهم مشروعك وأسلوب حياتك قبل بدء أي تصميم.'
+        : 'A calm, structured conversation to understand your aspirations, context, and preferred rhythm before any drawing begins.';
+
+      document.getElementById('thank-you-heading').innerHTML = isAr
+        ? 'شكراً لاهتمامك بـ ORCA.<br />كل مساحة استثنائية تبدأ بالفهم.<br />سيراجع فريق العملاء الخاصة طلبك ويتواصل معك.'
+        : 'Thank you for considering ORCA.<br />Every exceptional space begins with understanding.<br />Our private client team will review your inquiry and connect with you.';
+
+      document.getElementById('footer-statement').textContent = isAr
+        ? 'نصمم للإنسان. نبدع لما يتجاوز التوقعات. نبني حياة، لا مجرد مساحة.'
+        : 'Design for the person. Create beyond expectations. Build a life, not just a space.';
+
+      const navMap = {
+        nav_philosophy: isAr ? 'الفلسفة' : 'Philosophy',
+        nav_journey: isAr ? 'رحلة العميل' : 'Client Journey',
+        nav_expertise: isAr ? 'الخدمات' : 'Expertise',
+        nav_spaces: isAr ? 'المعرض البصري' : 'Selected Spaces',
+        nav_consultation: isAr ? 'استشارة خاصة' : 'Consultation'
+      };
+      Object.entries(navMap).forEach(([key, text]) => {
+        document.querySelectorAll(`[data-i18n="${key}"]`).forEach(el => {
+          el.textContent = text;
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 6. SCROLL MOTION, PARALLAX & INITIALIZATION
+     * ============================================================================
+     */
+    function initScrollMotion() {
+      const progressBar = document.getElementById('scroll-progress');
+      const header = document.getElementById('main-header');
+      const heroParallax = document.getElementById('hero-parallax-layer');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      window.addEventListener('scroll', function () {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+        if (progressBar) progressBar.style.width = `${pct}%`;
+
+        if (header) {
+          if (scrollTop > 36) {
+            header.classList.add('bg-obsidian/90', 'backdrop-blur-xl', 'border-stoneLine');
+          } else {
+            header.classList.remove('bg-obsidian/90', 'backdrop-blur-xl', 'border-stoneLine');
+          }
+        }
+
+        if (!prefersReduced && heroParallax && scrollTop < window.innerHeight * 1.2) {
+          heroParallax.style.transform = `translate3d(0, ${Math.round(scrollTop * 0.14)}px, 0)`;
+        }
+      }, { passive: true });
+
+      const revealEls = document.querySelectorAll('.reveal-el');
+      if ('IntersectionObserver' in window && !prefersReduced) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => observer.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeServiceModal();
+        closeLightbox();
+        closeMobileMenu();
+      }
+    });
+
+    window.addEventListener('hashchange', function () {
+      if (window.location.hash === '#404') {
+        show404View();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        const yr = document.getElementById('copyright-year');
+        if (yr) yr.textContent = String(Math.max(2026, new Date().getFullYear()));
+
+        renderAllLogos();
+        renderPhilosophy();
+        renderJourney();
+        renderExpertise();
+        renderSpaces();
+        renderWizardServiceChecks();
+        updateWizardUI();
+        initScrollMotion();
+
+        if (window.location.hash === '#404') {
+          show404View();
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      } finally {
+        const preloader = document.getElementById('orca-preloader');
+        if (preloader) {
+          setTimeout(function () {
+            preloader.style.opacity = '0';
+            setTimeout(function () {
+              preloader.classList.add('hidden');
+            }, 650);
+          }, 550);
+        }
+      }
+    });
+  
+    (function(){var C=window.ORCA_CONTACT||{};document.addEventListener('DOMContentLoaded',function(){
+      document.querySelectorAll('[data-contact-disabled="email"]').forEach(function(a){if(C.email){a.href='mailto:'+C.email;a.textContent=C.email;}});
+      document.querySelectorAll('[data-contact-disabled="whatsapp"]').forEach(function(a){if(C.whatsapp){a.href='https://wa.me/'+String(C.whatsapp).replace(/\D/g,'');a.textContent='+'+String(C.whatsapp).replace(/\D/g,'');}});
+    });})();
+</script>
+</body>
+</html>

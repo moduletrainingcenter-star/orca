@@ -52,7 +52,7 @@ html[dir=rtl] .board .sub{letter-spacing:0}
 <div id="login"><img src="assets/orca-mark.png" alt="ORCA"><h2 style="text-align:center">Client Desk</h2>
 <input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <button class="btn pri" id="go" style="width:100%;margin-top:14px;padding:12px">Sign in</button><div class="err" id="lerr"></div></div>
-<div id="app"><aside><header><img src="assets/orca-mark.png" alt=""><span><button class="btn" id="lg">AR/EN</button> <button class="btn" id="out">Sign out</button></span></header><div id="list"></div></aside><main id="main"></main></div>
+<div id="app"><aside><header><img src="assets/orca-mark.png" alt=""><span><button class="btn" id="invb">Invitations</button> <button class="btn" id="lg">AR/EN</button> <button class="btn" id="out">Sign out</button></span></header><div id="list"></div></aside><main id="main"></main></div>
 <script src="assets/dx-data.js"></script>
 <script>
 var DB={url:'https://kcrcjiytnjwilrcubkuh.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjcmNqaXl0bmp3aWxyY3Via3VoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjgwOTcsImV4cCI6MjExMTYwNDA5N30.FIkxGj67ei3S4jdwi_M02TxuD5OudFOJi5aVU7IPr7s'};
@@ -71,7 +71,7 @@ function select(id){cur=rows.filter(function(r){return r.id===id})[0];L=cur.lang
 function qa(){var out='';D.SCREENS.forEach(function(s){s.qs.forEach(function(id){var v=D.label(id,cur.answers[id],L);if(v)out+='<div class="qa"><small>'+esc(D.pick(L,D.Q[id]))+'</small><div>'+esc(v)+'</div></div>'})});return out||'<p style="color:var(--mut)">—</p>'}
 function renderMain(){
  var r=cur,p=(r.profile&&r.profile.dims)?r.profile:D.compute(r.answers),b=D.brief({answers:r.answers,profile:p,nda_first:r.nda_first},L),A=D.ARCH[p.archetype];
- var h='<h1 style="font-size:40px">'+esc(r.name)+'</h1><div class="meta" style="margin-top:12px"><div><small>Phone</small>'+esc(r.phone||'—')+'</div><div><small>Email</small>'+esc(r.email||'—')+'</div><div><small>Channel</small>'+esc(r.channel||'—')+'</div><div><small>Meeting</small>'+esc(r.meeting_format||'—')+'</div><div><small>Preferred time</small>'+esc(r.meeting_window||'—')+'</div><div><small>NDA first</small>'+(r.nda_first?'Yes':'No')+'</div></div>';
+ var h='<h1 style="font-size:40px">'+esc(r.name)+'</h1><div class="meta" style="margin-top:12px"><div><small>Phone</small>'+esc(r.phone||'—')+'</div><div><small>Email</small>'+esc(r.email||'—')+'</div><div><small>Channel</small>'+esc(r.channel||'—')+'</div><div><small>Meeting</small>'+esc(r.meeting_format||'—')+'</div><div><small>Preferred time</small>'+esc(r.meeting_window||'—')+'</div><div><small>NDA first</small>'+(r.nda_first?'Yes':'No')+'</div><div><small>Invited as</small>'+esc(r.invite_label||'—')+'</div></div>';
  h+='<div class="tabs noprint">'+[['profile','Profile & answers'],['brief','Meeting brief'],['agree','Agreements'],['board','Mood board']].map(function(t){return '<button class="btn" data-tab="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>'}).join('')+'<span style="flex:1"></span><button class="btn" id="langb">'+(L==='ar'?'EN':'AR')+' view</button></div>';
  if(tab==='profile'){
   h+='<div class="card"><h3>'+esc(D.pick(L,A))+'</h3><p style="color:var(--mut);line-height:1.7">'+esc(L==='ar'?A.d_ar:A.d_en)+'</p>'+D.SPECTRA.map(function(s){return '<div class="spec"><div class="row"><span>'+esc(D.pick(L,s.l))+'</span><span>'+esc(D.pick(L,s.r))+'</span></div><div class="tr"><i style="inset-inline-start:'+p.dims[s.k]+'%"></i></div></div>'}).join('')+'</div>';
@@ -97,5 +97,29 @@ $('main').onclick=function(e){var t=e.target.closest('[data-tab],#langb,#sv,#cp'
  else if(t.id==='cp'){var b=D.brief({answers:cur.answers,profile:cur.profile,nda_first:cur.nda_first},L);navigator.clipboard&&navigator.clipboard.writeText(b.agenda.concat(['','—'],b.agreements).join('\n'));t.textContent='Copied'}
  else if(t.id==='sv'){var body={status:$('st').value,admin_notes:$('nt').value||null};api('/rest/v1/orca_discovery?id=eq.'+cur.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)}).then(function(){cur.status=body.status;cur.admin_notes=body.admin_notes;renderList();$('svm').textContent='Saved'}).catch(function(){$('svm').textContent='Could not save'})}};
 $('go').onclick=login;$('pw').onkeydown=function(e){if(e.key==='Enter')login()};$('out').onclick=logout;$('lg').onclick=function(){L=L==='ar'?'en':'ar';document.documentElement.dir=L==='ar'?'rtl':'ltr';cur&&renderMain()};
+
+/* ---- Invitations ---- */
+var ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function genCode(){var a=new Uint32Array(12);crypto.getRandomValues(a);var s='';for(var i=0;i<12;i++){s+=ALPHA[a[i]%ALPHA.length];if(i%4===3&&i<11)s+='-'}return 'ORCA-'+s}
+function base(){return location.protocol==='file:'?'https://orca-design-build.vercel.app':location.origin}
+function linkFor(c){return base()+'/?invite='+encodeURIComponent(c)}
+var invs=[];
+function showInvites(){cur=null;renderList();$('main').innerHTML='<h1 style="font-size:36px">Invitations</h1><p style="color:var(--mut);line-height:1.7;max-width:60ch">Create a personal invitation link for each client. The site greets them by name and the code is tracked.</p><div class="card"><h3>New invitation</h3><div class="meta"><div><small>Client name (shown in greeting)</small><input id="iv-l" maxlength="120" placeholder="e.g. Mr. Ahmed Hassan"></div><div><small>Max uses</small><input id="iv-m" type="number" min="1" value="25"></div><div><small>Valid for (days, 0 = no expiry)</small><input id="iv-d" type="number" min="0" value="30"></div></div><div style="margin-top:12px"><button class="btn pri" id="iv-c">Create invitation</button> <span id="iv-s" style="font-size:12px;color:var(--mut)"></span></div></div><div id="iv-list"></div>';
+ api('/rest/v1/orca_invites?select=*&order=created_at.desc').then(function(r){invs=r||[];drawInv()}).catch(function(e){if(e.message!=='auth')$('iv-list').innerHTML='<p class="err">Could not load invitations.</p>'})}
+function drawInv(){$('iv-list').innerHTML=invs.map(function(v){var exp=v.expires_at?new Date(v.expires_at):null,expired=exp&&exp<new Date(),dead=!v.active||expired||v.uses>=v.max_uses;
+ return '<div class="card" style="opacity:'+(dead?.6:1)+'"><b style="font-size:16px">'+esc(v.label||'(no name)')+'</b> <span class="tag">'+(dead?(v.active?(expired?'Expired':'Limit reached'):'Revoked'):'Active')+'</span><div style="margin:8px 0;font-family:ui-monospace,Menlo,monospace;direction:ltr;word-break:break-all;color:var(--gold)">'+esc(v.code)+'</div><div style="font-size:12px;color:var(--mut)">Uses '+v.uses+'/'+v.max_uses+(exp?' · expires '+esc(exp.toLocaleDateString()):' · no expiry')+(v.last_used_at?' · last used '+esc(new Date(v.last_used_at).toLocaleString()):'')+'</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-ivc="'+v.id+'" data-k="link">Copy link</button><button class="btn" data-ivc="'+v.id+'" data-k="msg">Copy WhatsApp message</button><button class="btn" data-ivc="'+v.id+'" data-k="tog">'+(v.active?'Revoke':'Reactivate')+'</button><button class="btn" data-ivc="'+v.id+'" data-k="del">Delete</button></div></div>'}).join('')||'<p style="color:var(--mut)">No invitations yet.</p>'}
+function createInv(){var l=$('iv-l').value.trim(),m=parseInt($('iv-m').value,10)||25,d=parseInt($('iv-d').value,10)||0;if(!l){$('iv-s').textContent='Please enter the client name.';return}
+ var body={code:genCode(),label:l,max_uses:Math.max(1,m),expires_at:d>0?new Date(Date.now()+d*864e5).toISOString():null};
+ api('/rest/v1/orca_invites',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)}).then(function(r){invs.unshift(r[0]);$('iv-l').value='';$('iv-s').textContent='Created.';drawInv()}).catch(function(){$('iv-s').textContent='Could not create.'})}
+function copy(t,btn){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o},1200)}).catch(function(){prompt('Copy:',t)})}
+$('invb').onclick=showInvites;
+document.addEventListener('click',function(e){
+ if(e.target.id==='iv-c')return createInv();
+ var t=e.target.closest('[data-ivc]');if(!t)return;var v=invs.filter(function(x){return x.id===t.dataset.ivc})[0];if(!v)return;
+ if(t.dataset.k==='link')copy(linkFor(v.code),t);
+ else if(t.dataset.k==='msg')copy('أهلًا '+(v.label||'')+'،\nيسعدنا دعوتك إلى تجربة ORCA DESIGN & BUILD الخاصة:\n'+linkFor(v.code)+'\nكود الدعوة: '+v.code+'\n\nHello '+(v.label||'')+',\nYou are warmly invited to ORCA DESIGN & BUILD’s private client experience:\n'+linkFor(v.code),t);
+ else if(t.dataset.k==='tog'){api('/rest/v1/orca_invites?id=eq.'+v.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:!v.active})}).then(function(){v.active=!v.active;drawInv()})}
+ else if(t.dataset.k==='del'){if(confirm('Delete this invitation?'))api('/rest/v1/orca_invites?id=eq.'+v.id,{method:'DELETE',headers:{Prefer:'return=minimal'}}).then(function(){invs=invs.filter(function(x){return x.id!==v.id});drawInv()})}
+});
 try{tok=sessionStorage.getItem('orca_tok')}catch(e){}if(tok)start();
 </script></body></html>

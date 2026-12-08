@@ -76,3 +76,7 @@ html[dir=rtl] .dx-pillars b{letter-spacing:0;font-size:14px}
 html[dir=rtl] .dx-cta-card h3{font-family:"Amiri",Georgia,serif}
 .dx-cta-card p{color:rgba(243,238,228,.72);font-size:14px;line-height:1.8;max-width:56ch;margin:0 auto 20px}
 html[dir=rtl] .dx-spec .tr i{transform:translate(50%,-50%)}
+
+.dx-x{min-height:44px}
+.dx-hp{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:400px){.dx-scale .pts{gap:5px}.dx-opts{grid-template-columns:1fr}}

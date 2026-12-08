@@ -69,7 +69,7 @@
       '<div class="dx-q"><label class="ql">' + T('Preferred days and hours', 'الأيام والساعات المناسبة') + '</label><input type="text" data-cf="mwindow" maxlength="300" value="' + esc(c.mwindow || '') + '"></div>' +
       '<label class="dx-check"><input type="checkbox" data-cb="nda"' + (c.nda ? ' checked' : '') + '><span>' + T('I would like a confidentiality agreement (NDA) signed before we discuss my project.', 'أرغب في توقيع اتفاقية سرية (NDA) قبل مناقشة مشروعي.') + '</span></label>' +
       '<label class="dx-check"><input type="checkbox" data-cb="consent"' + (c.consent ? ' checked' : '') + '><span>' + T('I consent to ORCA storing these answers privately for the sole purpose of preparing my consultation. *', 'أوافق على حفظ ORCA لهذه الإجابات بسرية لغرض إعداد استشارتي فقط. *') + '</span></label>' +
-      '<input type="text" data-cf="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0">' +
+      '<input type="text" class="dx-hp" data-cf="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<div class="dx-err" id="dxErr" role="alert"></div>';
   }
 

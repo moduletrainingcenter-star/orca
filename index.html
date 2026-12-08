@@ -158,11 +158,35 @@ window.ORCA_CONTACT = {
 #footer-emblem .orca-logo-art{max-width:180px}
 :focus-visible{outline:1px solid #DFC48D!important;outline-offset:4px}
 .orca-card{box-shadow:0 14px 50px rgba(0,0,0,.16)} .orca-card:hover{transform:translateY(-3px)}
-html[dir=rtl] body{font-family:system-ui,"Tahoma",sans-serif} html[dir=rtl] .font-display{font-family:Georgia,"Times New Roman",serif}
+html[dir=rtl] body{font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;line-height:1.75} html[dir=rtl] .font-display{font-family:"Amiri","Traditional Arabic",Georgia,serif}
+html[dir=rtl] *{letter-spacing:0!important}
+html[dir=rtl] .uppercase{text-transform:none}
+html[dir=rtl] [class*="text-[10px]"],html[dir=rtl] [class*="text-[11px]"]{font-size:12px}
 html[dir=rtl] #hero-section,html[dir=rtl] #philosophy,html[dir=rtl] #journey,html[dir=rtl] #expertise,html[dir=rtl] #spaces,html[dir=rtl] #consultation{text-align:right}
 html[dir=rtl] #hero-headline{line-height:1.35;letter-spacing:0} html[dir=rtl] #main-header nav{letter-spacing:0}
 html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{text-align:right}
 @media(max-width:640px){#header-emblem{width:58px!important;max-width:58px}#header-emblem .orca-logo-art{max-height:54px}#hero-emblem-frame .orca-logo-art{max-width:190px}#gate-emblem .orca-logo-art,#preloader-emblem .orca-logo-art{max-width:210px}}
+
+/* ---- UX polish ---- */
+#vip-invitation-gate{z-index:70!important}
+@media(max-width:420px){
+  #lang-toggle-btn,#main-header a[data-dx-open]{white-space:nowrap;padding-inline:11px;font-size:10px;letter-spacing:.08em}
+  #main-header .h-24{height:5rem}
+  #hero-headline{font-size:clamp(34px,10.4vw,44px)}
+}
+@media(pointer:coarse){
+  #lang-toggle-btn,#mobile-menu-btn,#main-header a[data-dx-open]{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  #mobile-menu-btn{min-width:44px}
+  [onclick^="openServiceModal"] .uppercase,[onclick^="openServiceModal"]{min-height:44px}
+  .dx-x{min-height:44px}
+}
+html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
+#lang-toggle-btn,#main-header a[data-dx-open]{white-space:nowrap}
+@media(min-width:1024px) and (max-width:1279px){
+  #main-header nav{gap:1.1rem}
+  #main-header nav a{white-space:nowrap;letter-spacing:.1em;font-size:10px}
+  #guided-tour-btn{display:none!important}
+}
 @media(prefers-reduced-motion:reduce){.hero-ken-burns{animation:none!important}.reveal-el{opacity:1!important;transform:none!important}html{scroll-behavior:auto!important}}
 </style>
 <style id="embedded-tailwind">/*! tailwindcss v4.1.10 | MIT License | https://tailwindcss.com */
@@ -2530,8 +2554,8 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
         <div class="lg:col-span-4 flex flex-col items-center lg:items-end">
           <div class="w-full max-w-sm rounded-3xl p-7 sm:p-8 bg-gradient-to-b from-espressoDeep/90 to-obsidian/95 border border-champagne/25 shadow-2xl space-y-6">
             <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.25em] text-ivoryMuted">
-              <span>BESPOKE COMMISSION</span>
-              <span class="text-champagne">BY APPOINTMENT</span>
+              <span id="hero-badge-l">BESPOKE COMMISSION</span>
+              <span id="hero-badge-r" class="text-champagne">BY APPOINTMENT</span>
             </div>
             <div id="hero-emblem-frame" class="py-4 flex items-center justify-center border-y border-stoneLine"></div>
             <p id="hero-side-note" class="text-xs text-ivoryMuted leading-relaxed">
@@ -2826,29 +2850,19 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
           </div>
 
           <div class="md:col-span-4 space-y-2 text-xs text-ivoryMuted">
-            <p class="uppercase tracking-[0.22em] text-champagne mb-2">Private Concierge Channels</p>
-            <p>Email: <a href="#" data-contact-disabled="email" class="text-ivory hover:text-champagne">Contact channel to be configured</a></p>
-            <p>WhatsApp Business: <a href="#" data-contact-disabled="whatsapp" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-champagne">Contact channel to be configured</a></p>
+            <p id="ft-channels" class="uppercase tracking-[0.22em] text-champagne mb-2">Private Concierge Channels</p>
+            <p id="ft-email-row"><span id="ft-email-lbl">Email</span>: <a href="#" data-contact-disabled="email" class="text-ivory hover:text-champagne">Contact channel to be configured</a></p>
+            <p id="ft-wa-row"><span id="ft-wa-lbl">WhatsApp</span>: <a dir="ltr" href="#" data-contact-disabled="whatsapp" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-champagne">Contact channel to be configured</a></p>
           </div>
 
-          <div class="md:col-span-3 flex flex-col sm:flex-row md:flex-col gap-2.5">
-            <button type="button" onclick="downloadExtractedLogoPNG()" class="px-4 py-2.5 rounded-xl border border-champagne/50 bg-espresso text-[11px] uppercase tracking-[0.16em] text-champagne hover:bg-champagne/10 transition text-center">
-              Download Gold Logo (.PNG)
-            </button>
-            <button type="button" onclick="downloadGoldLogoSVG()" class="px-4 py-2.5 rounded-xl border border-stoneLine text-[11px] uppercase tracking-[0.16em] text-ivory hover:border-champagne transition text-center">
-              Download Traced Gold Logo (.SVG)
-            </button>
-            <button type="button" onclick="show404View()" class="px-4 py-2.5 rounded-xl border border-stoneLine/60 text-[11px] uppercase tracking-[0.16em] text-ivoryMuted hover:text-champagne transition text-center">
-              Preview 404 Page
-            </button>
-          </div>
+          <div class="md:col-span-3"></div>
         </div>
 
         <div class="gold-rule"></div>
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ivoryMuted/70">
-          <span>© <span id="copyright-year">2026</span> ORCA DESIGN &amp; BUILD. All rights reserved.</span>
-          <span class="uppercase tracking-[0.22em]">PRIVATE CLIENT EXPERIENCE</span>
+          <span id="ft-rights">© <span id="copyright-year">2026</span> ORCA DESIGN &amp; BUILD. All rights reserved.</span>
+          <span id="ft-tag" class="uppercase tracking-[0.22em]">PRIVATE CLIENT EXPERIENCE</span>
         </div>
       </div>
     </footer>
@@ -3317,13 +3331,15 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
 
     const SPACES_CATEGORIES = [
       { id: 'all', labelEn: 'All Studies', labelAr: 'جميع الدراسات' },
-      { id: 'architectural', labelEn: 'Architectural Design', labelAr: 'Architectural Design' },
-      { id: 'interiors', labelEn: 'Luxury Interiors', labelAr: 'Luxury Interiors' },
-      { id: 'exterior', labelEn: 'Exterior Architecture', labelAr: 'Exterior Architecture' },
-      { id: 'landscape', labelEn: 'Landscape Design', labelAr: 'Landscape Design' },
-      { id: 'bespoke', labelEn: 'Bespoke Living Spaces', labelAr: 'Bespoke Living Spaces' }
+      { id: 'architectural', labelEn: 'Architectural Design', labelAr: 'التصميم المعماري' },
+      { id: 'interiors', labelEn: 'Luxury Interiors', labelAr: 'التصميم الداخلي الفاخر' },
+      { id: 'exterior', labelEn: 'Exterior Architecture', labelAr: 'العمارة الخارجية' },
+      { id: 'landscape', labelEn: 'Landscape Design', labelAr: 'تنسيق المواقع والمساحات الخارجية' },
+      { id: 'bespoke', labelEn: 'Bespoke Living Spaces', labelAr: 'مساحات معيشة مخصصة' }
     ];
 
+    const CAT_AR = {'Architectural Design':'التصميم المعماري','Luxury Interiors':'التصميم الداخلي الفاخر','Exterior Architecture':'العمارة الخارجية','Landscape Design':'تنسيق المواقع','Bespoke Living Spaces':'مساحات معيشة مخصصة'};
+    const catName = (l) => currentLang === 'ar' ? (CAT_AR[l] || l) : l;
     const SELECTED_SPACES_ITEMS = [
       {
         id: 'sp-1',
@@ -3700,13 +3716,13 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
               />
               <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
               <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-obsidian/80 border border-stoneLine text-[10px] uppercase tracking-[0.2em] text-champagne">
-                ${item.catLabel}
+                ${catName(item.catLabel)}
               </span>
             </div>
             <figcaption class="p-6 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-2xl text-ivory group-hover:text-champagne transition-colors">${title}</h3>
-                <span class="text-[10px] uppercase tracking-[0.18em] text-ivoryMuted/70">Design Study</span>
+                <span class="text-[10px] uppercase tracking-[0.18em] text-ivoryMuted/70">${currentLang === 'ar' ? 'دراسة تصميمية' : 'Design Study'}</span>
               </div>
               <p class="text-xs sm:text-sm text-ivoryMuted leading-relaxed">${note}</p>
             </figcaption>
@@ -3741,7 +3757,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
           </div>
           <div class="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between space-y-6">
             <div class="space-y-3 pe-6">
-              <span class="text-[10px] uppercase tracking-[0.25em] text-champagne">${item.catLabel} · Design Direction Study</span>
+              <span class="text-[10px] uppercase tracking-[0.25em] text-champagne">${catName(item.catLabel)} · ${currentLang === 'ar' ? 'اتجاه تصميمي' : 'Design Direction Study'}</span>
               <h3 class="font-display text-3xl text-ivory">${title}</h3>
               <p class="text-sm text-ivoryMuted leading-relaxed">${note}</p>
             </div>
@@ -4014,6 +4030,7 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function exit404Mode() { document.getElementById('not-found-view').classList.add('hidden'); document.getElementById('main-experience').classList.remove('hidden'); }
     function exit404View(e) {
       if (e && e.preventDefault) e.preventDefault();
       document.getElementById('not-found-view').classList.add('hidden');
@@ -4054,6 +4071,14 @@ html[dir=rtl] .text-start{text-align:right} html[dir=rtl] #wizard-step-label{tex
 
     function applyTranslations() {
       const isAr = currentLang === 'ar';
+
+      const $s = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; };
+      $s('hero-badge-l', isAr ? 'تصميم خاص' : 'BESPOKE COMMISSION'); $s('hero-badge-r', isAr ? 'بموعد مسبق' : 'BY APPOINTMENT');
+      $s('ft-channels', isAr ? 'قنوات التواصل الخاصة' : 'Private Concierge Channels');
+      $s('ft-email-lbl', isAr ? 'البريد الإلكتروني' : 'Email'); $s('ft-wa-lbl', isAr ? 'واتساب' : 'WhatsApp');
+      $s('ft-tag', isAr ? 'تجربة العملاء الخاصة' : 'PRIVATE CLIENT EXPERIENCE');
+      (function () { const r = document.getElementById('ft-rights'); if (r) r.innerHTML = isAr ? '© ' + new Date().getFullYear() + ' ORCA DESIGN &amp; BUILD — جميع الحقوق محفوظة' : '© ' + new Date().getFullYear() + ' ORCA DESIGN &amp; BUILD. All rights reserved.'; })();
+      (function () { const C = window.ORCA_CONTACT || {}; const er = document.getElementById('ft-email-row'), wr = document.getElementById('ft-wa-row'); if (er) er.style.display = C.email ? '' : 'none'; if (wr) wr.style.display = C.whatsapp ? '' : 'none'; })();
       document.getElementById('header-cta-text').textContent = isAr ? 'استشارة خاصة' : 'Private Inquiry';
       document.getElementById('guided-tour-label').textContent = isAr ? 'جولة موجهة' : 'Guided Tour';
       document.getElementById('mobile-tour-btn').textContent = isAr ? 'بدء الجولة الموجهة' : 'Start Guided Tour';

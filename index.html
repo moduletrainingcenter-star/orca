@@ -2447,7 +2447,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         <a href="#philosophy" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_philosophy">Philosophy</a>
         <a href="#journey" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_journey">Client Journey</a>
         <a href="#expertise" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_expertise">Expertise</a>
-        <a href="#spaces" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_spaces">Selected Spaces</a>
+        <a href="#spaces" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_spaces">Studies</a>
         <a href="#consultation" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_consultation">Consultation</a>
       </nav>
 
@@ -2481,7 +2481,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         <a href="#philosophy" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_philosophy">Philosophy</a>
         <a href="#journey" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_journey">Client Journey</a>
         <a href="#expertise" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_expertise">Expertise</a>
-        <a href="#spaces" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_spaces">Selected Spaces</a>
+        <a href="#spaces" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_spaces">Studies</a>
         <a href="#consultation" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_consultation">Consultation</a>
       </div>
       <div class="pt-3 border-t border-stoneLine flex items-center justify-between gap-3">
@@ -2655,11 +2655,11 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-el">
           <div class="space-y-3">
-            <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="spaces-eyebrow">04 — SELECTED SPACES</p>
-            <h2 id="spaces-title" class="font-display text-4xl sm:text-6xl text-ivory">Spatial <span class="gold-foil-text">Design Direction</span></h2>
+            <p class="text-[11px] uppercase tracking-[0.3em] text-champagne" id="spaces-eyebrow">04 — OUR STUDIES</p>
+            <h2 id="spaces-title" class="font-display text-4xl sm:text-6xl text-ivory">Studies for <span class="gold-foil-text">Your Project</span></h2>
           </div>
           <p id="spaces-disclaimer" class="max-w-xl text-xs sm:text-sm text-ivoryMuted/90 leading-relaxed border-s-2 border-antiqueGold/60 ps-4">
-            The images below are visual direction references for atmosphere, materiality and light. They are not presented as completed ORCA commissions.
+            Every ORCA commission moves through these studies, in this order. The drawings illustrate what each study produces; they are not client projects.
           </p>
         </div>
 
@@ -2667,6 +2667,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         <div id="spaces-filters" class="flex flex-wrap gap-2.5 reveal-el">
           <!-- Populated via JS -->
         </div>
+        <div id="spaces-bar" class="study-bar reveal-el" aria-live="polite"></div>
 
         <!-- Gallery Grid -->
         <div id="spaces-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 reveal-el">
@@ -3334,78 +3335,90 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
     ];
 
     const SPACES_CATEGORIES = [
-      { id: 'all', labelEn: 'All Studies', labelAr: 'جميع الدراسات' },
-      { id: 'architectural', labelEn: 'Architectural Design', labelAr: 'التصميم المعماري' },
-      { id: 'interiors', labelEn: 'Luxury Interiors', labelAr: 'التصميم الداخلي الفاخر' },
-      { id: 'exterior', labelEn: 'Exterior Architecture', labelAr: 'العمارة الخارجية' },
-      { id: 'landscape', labelEn: 'Landscape Design', labelAr: 'تنسيق المواقع والمساحات الخارجية' },
-      { id: 'bespoke', labelEn: 'Bespoke Living Spaces', labelAr: 'مساحات معيشة مخصصة' }
+      { id: "all", labelEn: "All Studies", labelAr: "جميع الدراسات" },
+      { id: "understand", labelEn: "Understand You", labelAr: "فهمك أنت" },
+      { id: "design", labelEn: "Space & Light", labelAr: "الفراغ والضوء" },
+      { id: "craft", labelEn: "Materials & Comfort", labelAr: "الخامات والراحة" },
+      { id: "deliver", labelEn: "Detail & Delivery", labelAr: "التفاصيل والتنفيذ" }
     ];
 
-    const CAT_AR = {'Architectural Design':'التصميم المعماري','Luxury Interiors':'التصميم الداخلي الفاخر','Exterior Architecture':'العمارة الخارجية','Landscape Design':'تنسيق المواقع','Bespoke Living Spaces':'مساحات معيشة مخصصة'};
+    const CAT_AR = {"Understand You": "فهمك أنت", "Space & Light": "الفراغ والضوء", "Materials & Comfort": "الخامات والراحة", "Detail & Delivery": "التفاصيل والتنفيذ"};
     const catName = (l) => currentLang === 'ar' ? (CAT_AR[l] || l) : l;
     const SELECTED_SPACES_ITEMS = [
       {
-        id: 'sp-1',
-        category: 'architectural',
-        catLabel: 'Architectural Design',
-        titleEn: 'Monolithic Limestone & Shadow Pavilion',
-        titleAr: 'دراسة كتل حجرية وظلال معمارية',
-        noteEn: 'Direction study exploring cantilevered planes, warm dusk light, and private courtyard calm.',
-        noteAr: 'دراسة اتجاه تصميمي تستكشف الكتل المتزنة والضوء الدافئ وهدوء الفناء الخاص.',
-        image: 'assets/art/sp-pavilion.svg'
+        id: "st-1", num: "01", category: "understand", catLabel: "Understand You",
+        titleEn: "Client Psychology Study", titleAr: "دراسة سيكولوجية العميل",
+        noteEn: "We map how you want to feel at home: privacy, calm, social energy, heritage and contemporary taste.", noteAr: "نرسم كيف تريد أن تشعر في بيتك: الخصوصية، الهدوء، الحضور الاجتماعي، والتوازن بين الأصالة والحداثة.",
+        askEn: ["What does “home” mean to you, in one sentence?", "Which place has made you feel most at ease, and why?", "What could you never live with?"], askAr: ["ماذا يعني لك “البيت” في جملة واحدة؟", "ما أكثر مكان شعرت فيه بالراحة، ولماذا؟", "ما الشيء الذي لا تستطيع العيش معه؟"],
+        giveEn: "A private client profile and the first mood direction.", giveAr: "ملف خاص بشخصيتك واتجاه أولي للأجواء.",
+        image: "assets/art/st-psych.svg"
       },
       {
-        id: 'sp-2',
-        category: 'interiors',
-        catLabel: 'Luxury Interiors',
-        titleEn: 'Quiet Salon in Warm Stone & Timber',
-        titleAr: 'صالون هادئ بخامات الحجر والخشب الدافئ',
-        noteEn: 'Direction study focusing on low-glare lighting, tactile upholstery, and unhurried proportion.',
-        noteAr: 'دراسة اتجاه تصميمي تركز على الإضاءة الهادئة وملمس الخامات وتوازن النسب.',
-        image: 'assets/img-4c0cb5e6.webp'
+        id: "st-2", num: "02", category: "understand", catLabel: "Understand You",
+        titleEn: "Lifestyle & Daily Rhythm Study", titleAr: "دراسة نمط الحياة والإيقاع اليومي",
+        noteEn: "A 24-hour reading of how your household really lives, hosts and rests, so the house follows the day.", noteAr: "قراءة على مدار 24 ساعة لكيفية عيش أسرتك واستقبالها للضيوف وراحتها، ليتبع البيت يومك لا العكس.",
+        askEn: ["Who lives here, who visits, and how often?", "How does an ordinary day differ from a hosting day?", "What will change in five years?"], askAr: ["من يسكن البيت ومن يزوره وكم مرة؟", "كيف يختلف يومك العادي عن يوم الاستقبال؟", "ماذا سيتغير خلال خمس سنوات؟"],
+        giveEn: "A daily-rhythm map that sets room sizes and adjacencies.", giveAr: "خريطة إيقاع يومي تحدد مساحات الغرف وعلاقاتها.",
+        image: "assets/art/st-life.svg"
       },
       {
-        id: 'sp-3',
-        category: 'exterior',
-        catLabel: 'Exterior Architecture',
-        titleEn: 'Twilight Villa Facade & Reflecting Pool',
-        titleAr: 'واجهة فيلا عند الغسق ومسطح مائي هادئ',
-        noteEn: 'Direction study examining horizontal lines, warm architectural grazing, and water reflection.',
-        noteAr: 'دراسة اتجاه تصميمي تستعرض الخطوط الأفقية والإضاءة المعمارية وانعكاس المياه.',
-        image: 'assets/img-5f0c748b.webp'
+        id: "st-3", num: "03", category: "design", catLabel: "Space & Light",
+        titleEn: "Programme & Space Planning Study", titleAr: "دراسة البرنامج وتوزيع الفراغات",
+        noteEn: "Which room sits beside which, who moves where, and where privacy is never compromised.", noteAr: "أي غرفة بجوار أي غرفة، ومن يتحرك أين، وأين لا تُمس الخصوصية أبدًا.",
+        askEn: ["Which spaces must connect, and which must stay apart?", "How do guests, family and staff move through the house?", "Which room is the heart of the home?"], askAr: ["أي الفراغات يجب أن تتصل، وأيها يجب أن تنفصل؟", "كيف يتحرك الضيوف والأسرة والعاملون داخل البيت؟", "أي غرفة هي قلب البيت؟"],
+        giveEn: "An adjacency diagram and the first plan options.", giveAr: "مخطط علاقات بين الفراغات وخيارات أولية للمسقط.",
+        image: "assets/art/st-program.svg"
       },
       {
-        id: 'sp-4',
-        category: 'landscape',
-        catLabel: 'Landscape Design',
-        titleEn: 'Sheltered Courtyard & Botanical Threshold',
-        titleAr: 'فناء محمي ومدخل طبيعي هادئ',
-        noteEn: 'Direction study pairing layered foliage and stone pathways for tranquil outdoor transition.',
-        noteAr: 'دراسة اتجاه تصميمي تجمع بين طبقات النباتات والممرات الحجرية لانتقال خارجي هادئ.',
-        image: 'assets/art/sp-courtyard.svg'
+        id: "st-4", num: "04", category: "design", catLabel: "Space & Light",
+        titleEn: "Daylight & Lighting Study", titleAr: "دراسة الضوء الطبيعي والإضاءة",
+        noteEn: "Sun path across the seasons, and three layers of artificial light for evenings that feel calm, not bright.", noteAr: "مسار الشمس عبر الفصول، وثلاث طبقات من الإضاءة الصناعية لأمسيات هادئة لا مبهرة.",
+        askEn: ["Which rooms do you use at which hour?", "How bright should an evening feel?", "Which views must the light protect?"], askAr: ["أي الغرف تستخدمها في أي ساعة؟", "ما درجة سطوع الأمسية التي تريحك؟", "أي الإطلالات يجب أن يحميها الضوء؟"],
+        giveEn: "A sun-path analysis and a three-layer lighting concept.", giveAr: "تحليل لمسار الشمس وتصور للإضاءة بثلاث طبقات.",
+        image: "assets/art/st-light.svg"
       },
       {
-        id: 'sp-5',
-        category: 'bespoke',
-        catLabel: 'Bespoke Living Spaces',
-        titleEn: 'Private Study & Custom Millwork Sanctuary',
-        titleAr: 'مساحة مطالعه خاصة وتفاصيل نجارة مخصصة',
-        noteEn: 'Direction study tailored to quiet focus, custom cabinetry, and intimate evening warmth.',
-        noteAr: 'دراسة اتجاه تصميمي تلائم التركيز الهادئ والتفاصيل المصممة حسب الطلب.',
-        image: 'assets/art/sp-study.svg'
+        id: "st-5", num: "05", category: "design", catLabel: "Space & Light",
+        titleEn: "Landscape & Outdoor Living Study", titleAr: "دراسة المساحات الخارجية والحدائق",
+        noteEn: "Terraces, planting layers and shade, composed so the garden is lived in, not only looked at.", noteAr: "مصاطب وطبقات نباتية وظلال، تُصاغ لتُعاش الحديقة لا لتُرى فقط.",
+        askEn: ["How do you use the garden in summer and in winter?", "How private must it be from neighbours?", "Water, shade or open lawn?"], askAr: ["كيف تستخدم الحديقة صيفًا وشتاءً؟", "ما درجة الخصوصية المطلوبة عن الجيران؟", "ماء أم ظل أم مسطح أخضر مفتوح؟"],
+        giveEn: "Terrace levels, planting layers and a shade plan.", giveAr: "مناسيب المصاطب وطبقات الزراعة وخطة الظل.",
+        image: "assets/art/st-land.svg"
       },
       {
-        id: 'sp-6',
-        category: 'interiors',
-        catLabel: 'Luxury Interiors',
-        titleEn: 'Open Gallery Living & Natural Daylight Axis',
-        titleAr: 'مساحة معيشة مفتوحة ومحور ضوء طبيعي',
-        noteEn: 'Direction study balancing generous volume, acoustic softness, and curated art display.',
-        noteAr: 'دراسة اتجاه تصميمي توازن رحابة الفراغ والراحة الصوتية وعرض المقتنيات.',
-        image: 'assets/art/sp-daylight.svg'
+        id: "st-6", num: "06", category: "craft", catLabel: "Materials & Comfort",
+        titleEn: "Materials & Finishes Study", titleAr: "دراسة الخامات والتشطيبات",
+        noteEn: "Stone, timber, metal and fabric chosen for touch, ageing and care, then fixed in one restrained palette.", noteAr: "حجر وخشب ومعدن وقماش تُختار من حيث الملمس والعمر وسهولة العناية، ثم تُثبّت في لوحة واحدة متزنة.",
+        askEn: ["Which textures do you love to touch?", "Which materials worry you about upkeep?", "Warm, cool, or deliberately neutral?"], askAr: ["أي الملامس تحب أن تلمسها؟", "أي الخامات تقلقك من ناحية الصيانة؟", "دافئة أم باردة أم محايدة عن قصد؟"],
+        giveEn: "A finish schedule with physical samples.", giveAr: "جدول تشطيبات مع عينات حقيقية.",
+        image: "assets/art/st-finish.svg"
+      },
+      {
+        id: "st-7", num: "07", category: "craft", catLabel: "Materials & Comfort",
+        titleEn: "Acoustics & Comfort Study", titleAr: "دراسة الصوتيات والراحة",
+        noteEn: "Quiet you can feel: isolation between rooms, absorption inside them and thermal comfort all year.", noteAr: "هدوء تشعر به: عزل بين الغرف وامتصاص داخلها وراحة حرارية طوال العام.",
+        askEn: ["Where do you need true silence?", "Where does noise come from: street, family, entertaining?", "Any sensitivity to heat, cold or air?"], askAr: ["أين تحتاج هدوءًا تامًا؟", "من أين يأتي الضجيج: الشارع أم الأسرة أم الاستقبال؟", "هل لديك حساسية من الحرارة أو البرودة أو الهواء؟"],
+        giveEn: "An isolation and absorption strategy, room by room.", giveAr: "استراتيجية عزل وامتصاص صوتي لكل غرفة.",
+        image: "assets/art/st-acoustic.svg"
+      },
+      {
+        id: "st-8", num: "08", category: "deliver", catLabel: "Detail & Delivery",
+        titleEn: "Technical Details & Coordination Study", titleAr: "دراسة التفاصيل الفنية والتنسيق",
+        noteEn: "Lighting, air conditioning, safety and joinery resolved on one drawing, so nothing clashes on site.", noteAr: "الإضاءة والتكييف والسلامة والنجارة تُحل على رسم واحد، فلا يحدث تعارض في الموقع.",
+        askEn: ["What must stay invisible: vents, lights, switches?", "Which pieces must be custom made?", "Any smart-home or security needs?"], askAr: ["ما الذي يجب أن يبقى مخفيًا: فتحات أو إنارة أو مفاتيح؟", "أي القطع يجب أن تُصنع خصيصًا؟", "هل تحتاج نظامًا ذكيًا أو أمنيًا؟"],
+        giveEn: "Coordinated ceiling, services and joinery drawings before any site work.", giveAr: "رسومات منسقة للأسقف والخدمات والنجارة قبل أي عمل في الموقع.",
+        image: "assets/art/st-detail.svg"
+      },
+      {
+        id: "st-9", num: "09", category: "deliver", catLabel: "Detail & Delivery",
+        titleEn: "Budget & Delivery Study", titleAr: "دراسة الميزانية والتنفيذ",
+        noteEn: "A cost plan with a protected reserve, a programme with milestones and supervision on site until the keys.", noteAr: "خطة تكلفة باحتياطي محمي وجدول بمراحل واضحة وإشراف في الموقع حتى تسليم المفاتيح.",
+        askEn: ["What is your budget range, and what can never be cut?", "Which dates cannot move?", "How involved do you want to be during works?"], askAr: ["ما نطاق ميزانيتك، وما الذي لا يُقتطع منه أبدًا؟", "أي المواعيد لا تقبل التأجيل؟", "ما مدى رغبتك في المشاركة أثناء التنفيذ؟"],
+        giveEn: "A cost plan, a milestone programme and a site supervision protocol.", giveAr: "خطة تكلفة وبرنامج زمني بمراحل وبروتوكول إشراف في الموقع.",
+        image: "assets/art/st-deliver.svg"
       }
     ];
+
 
     /**
      * ============================================================================
@@ -3423,7 +3436,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       { target: '#philosophy', titleEn: '02 · Human-First Philosophy', titleAr: '02 · فلسفة تبدأ بالإنسان', descEn: 'Understanding character and privacy before floor plans.', descAr: 'فهم الشخصية والخصوصية قبل المخططات.' },
       { target: '#journey', titleEn: '03 · Five-Stage Journey', titleAr: '03 · رحلة العميل الخماسية', descEn: 'From private discovery to realized execution.', descAr: 'من الاكتشاف الخاص حتى التسليم المتكامل.' },
       { target: '#expertise', titleEn: '04 · Six Core Disciplines', titleAr: '04 · تخصصات الشركة الست', descEn: 'Architecture, interiors, exterior, design & build, bespoke & lifestyle.', descAr: 'العمارة، الداخلي، الخارجي، التنفيذ، التفصيل، والحياة المتكاملة.' },
-      { target: '#spaces', titleEn: '05 · Selected Spaces', titleAr: '05 · المعرض البصري', descEn: 'Spatial design direction studies across typologies.', descAr: 'دراسات اتجاه تصميمي عبر مختلف المساحات.' },
+      { target: '#spaces', titleEn: '05 · Our Studies', titleAr: '05 · دراساتنا', descEn: 'Nine studies that shape every commission, from your psychology to site delivery.', descAr: 'تسع دراسات تصوغ كل مشروع، من سيكولوجيتك حتى التسليم في الموقع.' },
       { target: '#consultation', titleEn: '06 · Private Consultation', titleAr: '06 · طلب استشارة خاصة', descEn: 'Initiate a discreet, structured conversation.', descAr: 'ابدأ حواراً خاصاً ومدروساً مع فريق ORCA.' }
     ];
     let guidedTourIndex = -1;
@@ -3676,14 +3689,34 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       }
     }
 
+    const STUDY_KEY = 'orca_study_interest';
+    function studyInterests() { try { return JSON.parse(localStorage.getItem(STUDY_KEY) || '[]').filter(x => SELECTED_SPACES_ITEMS.some(s => s.id === x)); } catch (e) { return window.__studyMem || []; } }
+    function saveStudyInterests(a) { window.__studyMem = a; try { localStorage.setItem(STUDY_KEY, JSON.stringify(a)); } catch (e) {} }
+    window.orcaStudyInterests = studyInterests;
+    function toggleStudyInterest(id, ev) {
+      if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+      const a = studyInterests(); const i = a.indexOf(id);
+      if (i >= 0) a.splice(i, 1); else a.push(id);
+      saveStudyInterests(a);
+      renderSpaces();
+      const lb = document.getElementById('lightbox-modal');
+      if (lb && !lb.classList.contains('hidden')) openLightbox(id);
+    }
+    function studyBtn(item, full) {
+      const on = studyInterests().includes(item.id), ar = currentLang === 'ar';
+      const label = on ? (ar ? '✓ أُضيفت إلى ملفك' : '✓ Added to your brief') : (ar ? 'هذه الدراسة تهمني' : 'This study matters to me');
+      return `<button type="button" onclick="toggleStudyInterest('${item.id}', event)" aria-pressed="${on}" class="study-btn ${on ? 'on' : ''} ${full ? 'full' : ''}">${label}</button>`;
+    }
+
     function renderSpaces() {
       const filtersEl = document.getElementById('spaces-filters');
       const gridEl = document.getElementById('spaces-grid');
       if (!filtersEl || !gridEl) return;
+      const ar = currentLang === 'ar';
 
       filtersEl.innerHTML = SPACES_CATEGORIES.map(cat => {
         const active = cat.id === activeSpaceCategory;
-        const label = currentLang === 'ar' ? cat.labelAr : cat.labelEn;
+        const label = ar ? cat.labelAr : cat.labelEn;
         return `
           <button
             type="button"
@@ -3704,35 +3737,34 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         : SELECTED_SPACES_ITEMS.filter(item => item.category === activeSpaceCategory);
 
       gridEl.innerHTML = filtered.map(item => {
-        const title = currentLang === 'ar' ? item.titleAr : item.titleEn;
-        const note = currentLang === 'ar' ? item.noteAr : item.noteEn;
+        const title = ar ? item.titleAr : item.titleEn;
+        const note = ar ? item.noteAr : item.noteEn;
+        const asks = (ar ? item.askAr : item.askEn).slice(0, 2).map(q => `<li>${q}</li>`).join('');
         return `
-          <figure
-            onclick="openLightbox('${item.id}')"
-            class="orca-card rounded-3xl overflow-hidden group cursor-pointer flex flex-col justify-between"
-          >
-            <div class="h-64 relative overflow-hidden">
-              <img
-                src="${item.image}"
-                alt="${title}"
-                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                onerror="handleBrokenImage(this, '${item.catLabel.replace(/'/g, '')}')"
-              />
+          <figure onclick="openLightbox('${item.id}')" class="orca-card rounded-3xl overflow-hidden group cursor-pointer flex flex-col">
+            <div class="h-56 relative overflow-hidden">
+              <img src="${item.image}" alt="${title}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                onerror="handleBrokenImage(this, '${item.catLabel.replace(/'/g, '')}')" />
               <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
-              <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-obsidian/80 border border-stoneLine text-[10px] uppercase tracking-[0.2em] text-champagne">
-                ${catName(item.catLabel)}
-              </span>
+              <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-obsidian/80 border border-stoneLine text-[10px] uppercase tracking-[0.2em] text-champagne">${catName(item.catLabel)}</span>
+              <span class="study-num">${item.num}</span>
             </div>
-            <figcaption class="p-6 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display text-2xl text-ivory group-hover:text-champagne transition-colors">${title}</h3>
-                <span class="text-[10px] uppercase tracking-[0.18em] text-ivoryMuted/70">${currentLang === 'ar' ? 'دراسة تصميمية' : 'Design Study'}</span>
-              </div>
+            <figcaption class="p-6 space-y-3 flex-1 flex flex-col">
+              <h3 class="font-display text-2xl text-ivory group-hover:text-champagne transition-colors">${title}</h3>
               <p class="text-xs sm:text-sm text-ivoryMuted leading-relaxed">${note}</p>
+              <div class="study-ask"><b>${ar ? 'ما نسألك عنه' : 'What we ask'}</b><ul>${asks}</ul></div>
+              <div class="mt-auto pt-2">${studyBtn(item, false)}</div>
             </figcaption>
           </figure>
         `;
       }).join('');
+
+      const n = studyInterests().length, bar = document.getElementById('spaces-bar');
+      if (bar) {
+        bar.innerHTML = n
+          ? `<span>${ar ? `اخترت ${n} من ${SELECTED_SPACES_ITEMS.length} دراسات، وستُضاف إلى ملفك الخاص.` : `${n} of ${SELECTED_SPACES_ITEMS.length} studies selected. They will be added to your private brief.`}</span><a href="#consultation" class="study-go">${ar ? 'تابع إلى الحوار الخاص' : 'Continue to your private dialogue'}</a>`
+          : `<span>${ar ? 'اختر الدراسات الأقرب إليك، لنبدأ منها في أول لقاء.' : 'Mark the studies closest to you, and we begin there at the first meeting.'}</span>`;
+      }
     }
 
     function selectSpaceCategory(catId) {
@@ -3745,42 +3777,35 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       const modal = document.getElementById('lightbox-modal');
       const box = document.getElementById('lightbox-content');
       if (!item || !modal || !box) return;
-
-      const title = currentLang === 'ar' ? item.titleAr : item.titleEn;
-      const note = currentLang === 'ar' ? item.noteAr : item.noteEn;
+      const ar = currentLang === 'ar';
+      const title = ar ? item.titleAr : item.titleEn;
+      const note = ar ? item.noteAr : item.noteEn;
+      const asks = (ar ? item.askAr : item.askEn).map(q => `<li>${q}</li>`).join('');
 
       box.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12">
-          <div class="lg:col-span-8 bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
-            <img
-              src="${item.image}"
-              alt="${title}"
-              class="w-full h-full object-cover"
-              onerror="handleBrokenImage(this, '${item.catLabel.replace(/'/g, '')}')"
-            />
+          <div class="lg:col-span-7 bg-black flex items-center justify-center max-h-[75vh] overflow-hidden">
+            <img src="${item.image}" alt="${title}" class="w-full h-full object-contain" onerror="handleBrokenImage(this, '${item.catLabel.replace(/'/g, '')}')" />
           </div>
-          <div class="lg:col-span-4 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-            <div class="space-y-3 pe-6">
-              <span class="text-[10px] uppercase tracking-[0.25em] text-champagne">${catName(item.catLabel)} · ${currentLang === 'ar' ? 'اتجاه تصميمي' : 'Design Direction Study'}</span>
+          <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6 overflow-y-auto max-h-[75vh]">
+            <div class="space-y-4 pe-6">
+              <span class="text-[10px] uppercase tracking-[0.25em] text-champagne">${item.num} · ${catName(item.catLabel)}</span>
               <h3 class="font-display text-3xl text-ivory">${title}</h3>
               <p class="text-sm text-ivoryMuted leading-relaxed">${note}</p>
+              <div class="study-ask"><b>${ar ? 'ما نسألك عنه' : 'What we ask'}</b><ul>${asks}</ul></div>
+              <div class="study-give"><b>${ar ? 'ما تحصل عليه' : 'What you receive'}</b><p>${ar ? item.giveAr : item.giveEn}</p></div>
             </div>
             <div class="pt-4 border-t border-stoneLine space-y-3">
-              <p class="text-[11px] text-ivoryMuted/75 leading-relaxed">
-                Presented as an indicative spatial &amp; aesthetic direction study rather than a completed ORCA commission.
-              </p>
-              <button
-                type="button"
-                onclick="closeLightbox(); requestConsultationForService('${title.replace(/'/g, "\\'")}');"
-                class="w-full px-5 py-3 rounded-full bg-champagne text-obsidian text-xs font-semibold uppercase tracking-[0.18em] hover:brightness-110 transition"
-              >
-                Request a Private Consultation
+              <p class="text-[11px] text-ivoryMuted/75 leading-relaxed">${ar ? 'الرسم توضيحي لمخرجات هذه الدراسة، وليس مشروعًا منفذًا لأحد العملاء.' : 'The drawing illustrates what this study produces. It is not a completed client project.'}</p>
+              ${studyBtn(item, true)}
+              <button type="button" onclick="closeLightbox(); requestConsultationForService('${title.replace(/'/g, "\\'")}');"
+                class="w-full px-5 py-3 rounded-full border border-champagne/60 text-champagne text-xs font-semibold uppercase tracking-[0.18em] hover:bg-champagne hover:text-obsidian transition">
+                ${ar ? 'اطلب استشارة خاصة' : 'Request a Private Consultation'}
               </button>
             </div>
           </div>
         </div>
       `;
-
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -4126,11 +4151,11 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         ? 'اختر أي خدمة للاطلاع على تعريفها وما تتضمنه ومراحل تنفيذها وقيمتها للعميل وطلب استشارة خاصة.'
         : 'Select any discipline to examine its full scope, execution sequence, bespoke value for private clients, and direct consultation path.';
 
-      document.getElementById('spaces-eyebrow').textContent = isAr ? '04 — المعرض البصري' : '04 — SELECTED SPACES';
-      document.getElementById('spaces-title').innerHTML = isAr ? 'الاتجاه التصميمي <span class="gold-foil-text">والرؤية الفراغية</span>' : 'Spatial <span class="gold-foil-text">Design Direction</span>';
+      document.getElementById('spaces-eyebrow').textContent = isAr ? '04 — دراساتنا' : '04 — OUR STUDIES';
+      document.getElementById('spaces-title').innerHTML = isAr ? 'دراسات <span class="gold-foil-text">مشروعك</span>' : 'Studies for <span class="gold-foil-text">Your Project</span>';
       document.getElementById('spaces-disclaimer').textContent = isAr
-        ? 'الصور التالية مراجع بصرية لتوضيح التوجه التصميمي والخامات والإضاءة، ولا يتم تقديمها باعتبارها مشروعات منفذة بواسطة ORCA.'
-        : 'Architectural & interior direction studies presented to illustrate spatial atmosphere, materiality, and lighting language—not represented as previously completed ORCA projects.';
+        ? 'كل مشروع في ORCA يمر بهذه الدراسات بالترتيب. الرسومات توضح مخرجات كل دراسة، وليست مشروعات لعملاء.'
+        : 'Every ORCA commission moves through these studies, in this order. The drawings illustrate what each study produces; they are not client projects.';
 
       document.getElementById('consult-eyebrow').textContent = isAr ? '05 — طلب استشارة خاصة' : '05 — PRIVATE CONSULTATION';
       document.getElementById('consult-title').innerHTML = isAr ? 'ابدأ <span class="gold-foil-text">محادثة خاصة</span>' : 'Begin a <span class="gold-foil-text">Private Dialogue</span>';
@@ -4150,7 +4175,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         nav_philosophy: isAr ? 'الفلسفة' : 'Philosophy',
         nav_journey: isAr ? 'رحلة العميل' : 'Client Journey',
         nav_expertise: isAr ? 'الخدمات' : 'Expertise',
-        nav_spaces: isAr ? 'المعرض البصري' : 'Selected Spaces',
+        nav_spaces: isAr ? 'الدراسات' : 'Studies',
         nav_consultation: isAr ? 'استشارة خاصة' : 'Consultation'
       };
       Object.entries(navMap).forEach(([key, text]) => {
@@ -4242,12 +4267,14 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       } finally {
         const preloader = document.getElementById('orca-preloader');
         if (preloader) {
+          let seen = false; try { seen = sessionStorage.getItem('orca_splash') === '1'; sessionStorage.setItem('orca_splash', '1'); } catch (e) {}
+          const hold = (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 500 : 2600;
           setTimeout(function () {
             preloader.style.opacity = '0';
             setTimeout(function () {
               preloader.classList.add('hidden');
             }, 650);
-          }, 550);
+          }, hold);
         }
       }
     });
@@ -4256,6 +4283,10 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       document.querySelectorAll('[data-contact-disabled="email"]').forEach(function(a){if(C.email){a.href='mailto:'+C.email;a.textContent=C.email;}});
       document.querySelectorAll('[data-contact-disabled="whatsapp"]').forEach(function(a){if(C.whatsapp){a.href='https://wa.me/'+String(C.whatsapp).replace(/\D/g,'');a.textContent='+'+String(C.whatsapp).replace(/\D/g,'');}});
     });})();
+</script>
+<script>
+(function(){var ids=['preloader-emblem','gate-emblem','hero-emblem-frame','header-emblem','footer-emblem'];
+document.addEventListener('DOMContentLoaded',function(){ids.forEach(function(id){var e=document.getElementById(id);if(e){e.classList.add('lg-anim');e.style.setProperty('--logo','url(assets/orca-logo.png)');}});});})();
 </script>
 <script src="assets/dx-data.js"></script>
 <script src="assets/dx.js"></script>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Character">
+<defs>
+<radialGradient id="bg" cx="70%" cy="20%" r="95%"><stop offset="0" stop-color="#201910"/><stop offset=".55" stop-color="#0F0D0A"/><stop offset="1" stop-color="#0A0A0B"/></radialGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#DFC48D" stroke-opacity=".05" stroke-width="1"/></pattern>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#DFC48D" stroke-opacity=".38" stroke-width="1"/></pattern>
+<pattern id="stone" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#DFC48D" fill-opacity=".35"/><circle cx="7" cy="7" r=".6" fill="#DFC48D" fill-opacity=".3"/></pattern>
+<linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D898" stop-opacity=".34"/><stop offset="1" stop-color="#C79B4E" stop-opacity=".08"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E7C4"/><stop offset=".5" stop-color="#C8A664"/><stop offset="1" stop-color="#8F6E34"/></linearGradient>
+
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/><rect width="800" height="600" fill="url(#grid)"/>
+<rect x="18" y="18" width="764" height="564" fill="none" stroke="#DFC48D" stroke-opacity=".32"/>
+<rect x="24" y="24" width="752" height="552" fill="none" stroke="#DFC48D" stroke-opacity=".12"/>
+<circle cx="346" cy="300" r="18" fill="none" stroke="#DFC48D" stroke-opacity="0.65"/><circle cx="352" cy="300" r="36" fill="none" stroke="#DFC48D" stroke-opacity="0.61"/><circle cx="358" cy="300" r="54" fill="none" stroke="#DFC48D" stroke-opacity="0.56"/><circle cx="364" cy="300" r="72" fill="none" stroke="#DFC48D" stroke-opacity="0.52"/><circle cx="370" cy="300" r="90" fill="none" stroke="#DFC48D" stroke-opacity="0.47"/><circle cx="376" cy="300" r="108" fill="none" stroke="#DFC48D" stroke-opacity="0.43"/><circle cx="382" cy="300" r="126" fill="none" stroke="#DFC48D" stroke-opacity="0.38"/><circle cx="388" cy="300" r="144" fill="none" stroke="#DFC48D" stroke-opacity="0.34"/><circle cx="394" cy="300" r="162" fill="none" stroke="#DFC48D" stroke-opacity="0.29"/><circle cx="400" cy="300" r="180" fill="none" stroke="#DFC48D" stroke-opacity="0.25"/><circle cx="406" cy="300" r="198" fill="none" stroke="#DFC48D" stroke-opacity="0.20"/><text x="48.0" y="66.0" font-family="ui-monospace,Menlo,Consolas,'Courier New',monospace" font-size="11" fill="#DFC48D" fill-opacity="0.85" text-anchor="start" letter-spacing="1">LENS 01 · CHARACTER</text><text x="48.0" y="82.0" font-family="ui-monospace,Menlo,Consolas,'Courier New',monospace" font-size="9" fill="#DFC48D" fill-opacity="0.45" text-anchor="start" letter-spacing="1">A DRAWING OF HOW YOU LIVE</text>
+<g font-family="ui-monospace,Menlo,Consolas,'Courier New',monospace" fill="#DFC48D" font-size="10" letter-spacing="1.5">
+<line x1="550" y1="548" x2="776" y2="548" stroke="#DFC48D" stroke-opacity=".35"/>
+<text x="560" y="564" fill-opacity=".85">ORCA D&amp;B · C-01</text>
+<text x="560" y="576" fill-opacity=".5" font-size="9">CHARACTER</text>
+<text x="740" y="564" fill-opacity=".7" text-anchor="end">CONCEPT</text>
+</g></svg>

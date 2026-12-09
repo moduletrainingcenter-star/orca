@@ -57,6 +57,27 @@
     place: { type: 'text', optional: true, en: 'Name a place — a hotel, a home, a building — where you felt most completely yourself. What was it?', ar: 'اذكر مكانًا — فندقًا أو بيتًا أو مبنى — شعرت فيه بأنك أنت تمامًا. ما هو؟' },
     childhood: { type: 'text', optional: true, en: 'Is there a space from your past that still stays with you? What remains of it?', ar: 'هل هناك مكان من ماضيك ما زال عالقًا فيك؟ ماذا بقي منه؟' },
     never: { type: 'text', optional: true, en: 'What could you never live with?', ar: 'ما الذي لا يمكن أن تعيش معه أبدًا؟' },
+    l_o1: { type: 'scale', likert: true, dim: 'O', rev: 0, en: "I am drawn to unusual ideas, art and unfamiliar places.", ar: "تجذبني الأفكار غير المألوفة والفن والأماكن الجديدة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_e2: { type: 'scale', likert: true, dim: 'E', rev: 1, en: "In large groups I tend to stay quiet and reserved.", ar: "في المجموعات الكبيرة أميل إلى الصمت والتحفظ.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_c1: { type: 'scale', likert: true, dim: 'C', rev: 0, en: "I plan carefully and finish what I start.", ar: "أخطط بعناية وأُنهي ما أبدأ.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_a2: { type: 'scale', likert: true, dim: 'A', rev: 1, en: "I can be critical and quick to find fault.", ar: "قد أكون ناقدًا وأسرع في ملاحظة العيوب.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_n1: { type: 'scale', likert: true, dim: 'S', rev: 0, en: "I stay calm and steady under pressure.", ar: "أبقى هادئًا وثابتًا تحت الضغط.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_o2: { type: 'scale', likert: true, dim: 'O', rev: 1, en: "I prefer what is familiar and proven to what is new.", ar: "أفضّل المألوف المجرَّب على الجديد.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_e1: { type: 'scale', likert: true, dim: 'E', rev: 0, en: "An evening with many people leaves me energised.", ar: "أمسية بين كثير من الناس تمنحني طاقة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_c2: { type: 'scale', likert: true, dim: 'C', rev: 1, en: "I can be disorganised and leave things to the last moment.", ar: "قد أكون غير منظّم وأترك الأمور إلى اللحظة الأخيرة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_a1: { type: 'scale', likert: true, dim: 'A', rev: 0, en: "I trust people easily and enjoy helping them.", ar: "أثق بالناس بسهولة وأستمتع بمساعدتهم.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_n2: { type: 'scale', likert: true, dim: 'S', rev: 1, en: "I worry a lot and become tense easily.", ar: "أقلق كثيرًا وأتوتر بسهولة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_p1: { type: 'scale', likert: true, dim: 'SOL', rev: 0, en: "I need regular time completely alone, behind a closed door.", ar: "أحتاج وقتًا منتظمًا بمفردي تمامًا خلف باب مغلق.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_p2: { type: 'scale', likert: true, dim: 'RES', rev: 0, en: "I prefer that visitors know very little about my personal life.", ar: "أفضّل أن يعرف الزوار القليل عن حياتي الشخصية.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_p3: { type: 'scale', likert: true, dim: 'INT', rev: 0, en: "I am happiest in a small circle of close people rather than a crowd.", ar: "أكون أسعد في دائرة صغيرة من المقرّبين لا بين الحشود.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_p4: { type: 'scale', likert: true, dim: 'ANO', rev: 0, en: "I like that nobody can see into my home or recognise me from the street.", ar: "يرتاح بالي حين لا يستطيع أحد الاطلاع على بيتي أو التعرف عليّ من الشارع.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_pa1: { type: 'scale', likert: true, dim: 'ATT', rev: 0, en: "Home is the place where I feel most completely myself.", ar: "البيت هو المكان الذي أشعر فيه بأنني أنا تمامًا.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_s1: { type: 'scale', likert: true, dim: 'SEN', rev: 0, en: "Bright light, strong smells or noise change my mood quickly.", ar: "الضوء الساطع أو الروائح القوية أو الضجيج يغيّر مزاجي بسرعة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_s2: { type: 'scale', likert: true, dim: 'SEN', rev: 0, en: "I notice small details in a room that others miss.", ar: "ألاحظ تفاصيل صغيرة في الغرفة لا يلاحظها غيري.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_s3: { type: 'scale', likert: true, dim: 'SEN', rev: 0, en: "After a busy or noisy day I need quiet to recover.", ar: "بعد يوم مزدحم أو صاخب أحتاج إلى الهدوء لأستعيد توازني.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_r1: { type: 'scale', likert: true, dim: 'RST', rev: 0, en: "Looking at greenery or water makes me feel restored.", ar: "النظر إلى الخضرة أو الماء يعيد إليّ توازني.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_r2: { type: 'scale', likert: true, dim: 'RST', rev: 0, en: "I feel best in spaces that are coherent, ordered and legible.", ar: "أرتاح أكثر في الفراغات المتسقة والمنظمة والواضحة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    l_r3: { type: 'scale', likert: true, dim: 'RST', rev: 0, en: "Being away from everyday demands, in a special place, restores me.", ar: "الابتعاد عن مشاغل اليوم إلى مكان مميز يعيد إليّ نشاطي.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
     ptype: { type: 'single', en: 'What are we creating?', ar: 'ماذا سنصنع معًا؟', opts: [
       o('villa', 'Private residence / villa', 'مسكن خاص / فيلا'), o('penthouse', 'Penthouse / apartment', 'بنتهاوس / شقة'), o('renovation', 'Renovation of a cherished home', 'تجديد بيت عزيز'),
       o('hospitality', 'Boutique / private hospitality', 'ضيافة خاصة / بوتيك'), o('other', 'Something else', 'شيء آخر')] },
@@ -87,33 +108,51 @@
     { ch: 1, title: { en: 'How you are wired', ar: 'كيف تُشكَّل' }, qs: ['recharge', 'words'] },
     { ch: 1, title: { en: 'How you perceive', ar: 'كيف ترى العالم' }, qs: ['entry', 'decide'] },
     { ch: 1, title: { en: 'Your inner atmosphere', ar: 'أجواؤك الداخلية' }, qs: ['mood', 'rhythm'] },
-    { ch: 2, title: { en: 'Who lives here', ar: 'من يسكن هنا' }, qs: ['household', 'work'] },
-    { ch: 2, title: { en: 'Hospitality and privacy', ar: 'الضيافة والخصوصية' }, qs: ['hosting', 'privacy', 'zones'] },
-    { ch: 2, title: { en: 'Rituals', ar: 'الطقوس' }, qs: ['rituals', 'tuesday'] },
-    { ch: 3, title: { en: 'Atmospheres', ar: 'الأجواء' }, qs: ['atmos', 'atmos_never'] },
-    { ch: 3, title: { en: 'Material and light', ar: 'الخامة والضوء' }, qs: ['materials', 'light'] },
-    { ch: 3, title: { en: 'Design language', ar: 'اللغة التصميمية' }, qs: ['era', 'ornament'] },
-    { ch: 3, title: { en: 'Memory and instinct', ar: 'الذاكرة والحدس' }, qs: ['place', 'childhood', 'never'] },
-    { ch: 4, title: { en: 'The project', ar: 'المشروع' }, qs: ['ptype', 'location', 'area', 'stage'] },
-    { ch: 4, title: { en: 'Scope and timing', ar: 'النطاق والتوقيت' }, qs: ['disciplines', 'timeline', 'budget'] },
-    { ch: 4, title: { en: 'How we work together', ar: 'كيف نعمل معًا' }, qs: ['deciders', 'involve', 'comm'] },
-    { ch: 4, title: { en: 'Expectations', ar: 'التوقعات' }, qs: ['fears', 'success', 'failure'] },
-    { ch: 5, title: { en: 'Our first meeting', ar: 'لقاؤنا الأول' }, contact: true, qs: [] }
+    { ch: 2, title: { en: "Your nature · I", ar: "طبيعتك · ١" }, note: { en: 'The statements below are adapted from established models in personality and environmental psychology (Big Five, privacy regulation, attention restoration, sensory sensitivity). They are a design-brief tool, not a clinical test. There are no right answers. Answer by instinct.', ar: 'العبارات التالية مأخوذة بتصرّف من نماذج راسخة في علم نفس الشخصية وعلم النفس البيئي (العوامل الخمسة، تنظيم الخصوصية، استعادة الانتباه، الحساسية الحسية). هي أداة لإعداد برنامج التصميم وليست اختبارًا سريريًا. لا توجد إجابات صحيحة، أجب بما تشعر به أولًا.' }, qs: ['l_o1', 'l_e2', 'l_c1', 'l_a2', 'l_n1'] },
+    { ch: 2, title: { en: "Your nature · II", ar: "طبيعتك · ٢" }, qs: ['l_o2', 'l_e1', 'l_c2', 'l_a1', 'l_n2'] },
+    { ch: 2, title: { en: "Privacy and company", ar: "الخصوصية والصحبة" }, qs: ['l_p1', 'l_p2', 'l_p3', 'l_p4', 'l_pa1'] },
+    { ch: 2, title: { en: "Senses and restoration", ar: "الحواس والاستشفاء" }, qs: ['l_s1', 'l_s2', 'l_s3', 'l_r1', 'l_r2', 'l_r3'] },
+    { ch: 3, title: { en: 'Who lives here', ar: 'من يسكن هنا' }, qs: ['household', 'work'] },
+    { ch: 3, title: { en: 'Hospitality and privacy', ar: 'الضيافة والخصوصية' }, qs: ['hosting', 'privacy', 'zones'] },
+    { ch: 3, title: { en: 'Rituals', ar: 'الطقوس' }, qs: ['rituals', 'tuesday'] },
+    { ch: 4, title: { en: 'Atmospheres', ar: 'الأجواء' }, qs: ['atmos', 'atmos_never'] },
+    { ch: 4, title: { en: 'Material and light', ar: 'الخامة والضوء' }, qs: ['materials', 'light'] },
+    { ch: 4, title: { en: 'Design language', ar: 'اللغة التصميمية' }, qs: ['era', 'ornament'] },
+    { ch: 4, title: { en: 'Memory and instinct', ar: 'الذاكرة والحدس' }, qs: ['place', 'childhood', 'never'] },
+    { ch: 5, title: { en: 'The project', ar: 'المشروع' }, qs: ['ptype', 'location', 'area', 'stage'] },
+    { ch: 5, title: { en: 'Scope and timing', ar: 'النطاق والتوقيت' }, qs: ['disciplines', 'timeline', 'budget'] },
+    { ch: 5, title: { en: 'How we work together', ar: 'كيف نعمل معًا' }, qs: ['deciders', 'involve', 'comm'] },
+    { ch: 5, title: { en: 'Expectations', ar: 'التوقعات' }, qs: ['fears', 'success', 'failure'] },
+    { ch: 6, title: { en: 'Our first meeting', ar: 'لقاؤنا الأول' }, contact: true, qs: [] }
   ];
-  var CHAPTERS = { 1: { en: 'Character', ar: 'الشخصية' }, 2: { en: 'Life', ar: 'نمط الحياة' }, 3: { en: 'Taste', ar: 'الذوق' }, 4: { en: 'Project', ar: 'المشروع' }, 5: { en: 'Meeting', ar: 'اللقاء' } };
+  var CHAPTERS = { 1: { en: 'Character', ar: 'الشخصية' }, 2: { en: 'Inner profile', ar: 'البروفايل النفسي' }, 3: { en: 'Life', ar: 'نمط الحياة' }, 4: { en: 'Taste', ar: 'الذوق' }, 5: { en: 'Project', ar: 'المشروع' }, 6: { en: 'Meeting', ar: 'اللقاء' } };
 
   function pick(l, o2) { return o2 ? (o2[l] || o2.en) : ''; }
   function scale01(v) { v = +v; return v ? Math.round((v - 1) / 6 * 100) : null; }
   function avg(a) { a = a.filter(function (x) { return x !== null && x !== undefined; }); return a.length ? Math.round(a.reduce(function (s, x) { return s + x; }, 0) / a.length) : 50; }
   function arr(x) { return Array.isArray(x) ? x : (x ? [x] : []); }
 
+
+  var PSY_DIMS = { O: ['Openness', 'الانفتاح على الجديد'], C: ['Conscientiousness', 'الدقة والانضباط'], E: ['Sociability', 'الميل الاجتماعي'], A: ['Warmth & trust', 'الدفء والثقة'], S: ['Emotional steadiness', 'الثبات الانفعالي'],
+    SOL: ['Need for solitude', 'الحاجة إلى الخلوة'], RES: ['Reserve', 'التحفظ'], INT: ['Intimate circle', 'الدائرة الحميمة'], ANO: ['Anonymity', 'الاحتجاب'], ATT: ['Attachment to home', 'التعلق بالبيت'], SEN: ['Sensory sensitivity', 'الحساسية الحسية'], RST: ['Restoration through place', 'الاستشفاء بالمكان'] };
+  function psyScores(a) {
+    var acc = {}, out = {};
+    Object.keys(Q).forEach(function (id) {
+      var q = Q[id]; if (!q.likert) return; var v = +a[id]; if (!v) return;
+      if (q.rev) v = 8 - v; (acc[q.dim] = acc[q.dim] || []).push(v);
+    });
+    Object.keys(acc).forEach(function (k) { out[k] = Math.round((acc[k].reduce(function (s, x) { return s + x; }, 0) / acc[k].length - 1) / 6 * 100); });
+    return out;
+  }
+
   function compute(a) {
     a = a || {};
     var rechargeSerene = { silence: 90, circle: 70, nature: 78, social: 25 }[a.recharge];
     var hostingPriv = { rare: 92, family: 72, monthly: 42, grand: 18 }[a.hosting];
+    var psy = psyScores(a);
     var d = {
-      serene: avg([a.mood ? 100 - scale01(a.mood) : null, rechargeSerene === undefined ? null : rechargeSerene]),
-      priv: avg([scale01(a.privacy), hostingPriv === undefined ? null : hostingPriv]),
+      serene: avg([a.mood ? 100 - scale01(a.mood) : null, rechargeSerene === undefined ? null : rechargeSerene, psy.SEN !== undefined ? psy.SEN : null]),
+      priv: avg([scale01(a.privacy), hostingPriv === undefined ? null : hostingPriv, psy.SOL !== undefined ? psy.SOL : null, psy.RES !== undefined ? psy.RES : null, psy.ANO !== undefined ? psy.ANO : null]),
       cont: avg([scale01(a.era)]),
       pure: avg([scale01(a.ornament)]),
       co: avg([scale01(a.involve)])
@@ -124,7 +163,7 @@
     };
     var best = 'visionary', bv = 60;
     Object.keys(sc).forEach(function (k) { if (sc[k] > bv) { bv = sc[k]; best = k; } });
-    return { dims: d, archetype: best, atmos: arr(a.atmos), avoid: arr(a.atmos_never)[0] || null, materials: arr(a.materials), light: a.light || null };
+    return { dims: d, psy: psy, archetype: best, atmos: arr(a.atmos), avoid: arr(a.atmos_never)[0] || null, materials: arr(a.materials), light: a.light || null };
   }
 
   var ARCH = {
@@ -180,6 +219,17 @@
     if (a.work === 'daily' || a.work === 'clients') ag.push(T('Plan a dedicated work wing with acoustic separation.', 'خطّط لجناح عمل مخصص بعزل صوتي.'));
     if (a.budget === 'fixed') ag.push(T('Anchor scope to the firm budget early and show phased options.', 'اربط النطاق بالميزانية الثابتة مبكرًا واعرض خيارات مرحلية.'));
     if (a.budget === 'discuss') ag.push(T('Hold the investment conversation privately, one-to-one, in a second meeting.', 'اجعل نقاش الاستثمار خاصًّا وجهًا لوجه في اجتماع ثانٍ.'));
+
+    var ps = p.psy || psyScores(a), has = function (k) { return ps[k] !== undefined; };
+    if (has('SEN') && ps.SEN >= 70) ag.push(T('High sensory sensitivity: lead with acoustic isolation, glare-free lighting and low-odour materials; let the client test samples in person.', 'حساسية حسية عالية: ابدأ بالعزل الصوتي والإضاءة الخالية من الوهج والخامات قليلة الرائحة، ودع العميل يجرّب العينات بنفسه.'));
+    if (has('C') && ps.C >= 70) ag.push(T('Detail-oriented and structured: bring drawings with schedules and clear approval points; avoid vague options.', 'دقيق ومنظّم: أحضر رسومات مع جداول ونقاط اعتماد واضحة وتجنّب الخيارات الغامضة.'));
+    if (has('C') && ps.C <= 35) ag.push(T('Prefers to be guided: reduce each decision to two or three curated options.', 'يفضّل أن يُرشَد: اختزل كل قرار في خيارين أو ثلاثة منتقاة.'));
+    if (has('O') && ps.O >= 70) ag.push(T('Open to bold ideas: include one deliberately unexpected proposal.', 'منفتح على الأفكار الجريئة: أدرج اقتراحًا واحدًا غير متوقع عن قصد.'));
+    if (has('O') && ps.O <= 35) ag.push(T('Prefers proven solutions: reference tested materials and typologies before innovating.', 'يفضّل الحلول المجرَّبة: استند إلى خامات ونماذج مختبرة قبل الابتكار.'));
+    if (has('S') && ps.S <= 35) ag.push(T('Pressure may heighten tension: give predictable communication and early notice of any change.', 'قد يزيد الضغط من توتره: وفّر تواصلًا متوقعًا وإنذارًا مبكرًا بأي تغيير.'));
+    if (has('SOL') && ps.SOL >= 70) ag.push(T('High need for solitude: plan a true retreat room with a door, not an open corner.', 'حاجة عالية إلى الخلوة: خطّط لغرفة ملاذ حقيقية بباب لا ركنًا مفتوحًا.'));
+    if (has('E') && ps.E >= 70 && (a.hosting === 'monthly' || a.hosting === 'grand')) ag.push(T('Socially energised host: give gathering spaces generosity and a clear service route.', 'مضيف يستمد طاقته من الناس: امنح فراغات التجمع سخاءً ومسارًا واضحًا للخدمة.'));
+    if (has('RST') && ps.RST >= 70) ag.push(T('Restoration through place: protect views of greenery or water and a daily threshold to the outdoors.', 'يستشفي بالمكان: احمِ إطلالات الخضرة أو الماء وعتبة يومية إلى الخارج.'));
     fears.forEach(function (f) { if (FEAR_TALK[f]) ag.push((L === 'ar' ? 'هاجس: ' : 'Concern: ') + FEAR_TALK[f][L]); });
     agr.push(T('Scope of services' + (disc.length ? ': ' + disc.map(function (x) { return label('disciplines', x, 'en'); }).join(', ') : ''), 'نطاق الخدمات' + (disc.length ? ': ' + disc.map(function (x) { return label('disciplines', x, 'ar'); }).join('، ') : '')));
     agr.push(T('Fee structure and payment milestones', 'هيكل الأتعاب ومراحل الدفع'));
@@ -205,5 +255,5 @@
       refs: [a.place, a.childhood, a.tuesday].filter(Boolean), never: a.never || '' };
   }
 
-  root.DX = { Q: Q, SCREENS: SCREENS, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
+  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
 })(window);

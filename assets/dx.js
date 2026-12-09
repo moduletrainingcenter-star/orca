@@ -4,6 +4,22 @@
   var KEY = 'orca_dx_v1', D = window.DX, el = null, S = { step: 0, a: {}, c: {}, sent: false }, busy = false;
   var N = D.SCREENS.length;
 
+  var music = { a: null, want: true, vol: 0.2, fade: null };
+  try { music.want = localStorage.getItem('orca_music') !== 'off'; } catch (e) {}
+  function musicInit() {
+    if (music.a) return;
+    var a = new Audio('assets/calm-canon.mp3'); a.loop = true; a.preload = 'auto'; a.volume = 0; music.a = a;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) a.pause(); else if (el && el.classList.contains('open') && music.want) musicPlay(); });
+  }
+  function musicFade(to, ms, done) {
+    var a = music.a; if (!a) return; clearInterval(music.fade); var from = a.volume, t0 = Date.now();
+    music.fade = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(music.fade); if (done) done(); } }, 50);
+  }
+  function musicPlay() { musicInit(); if (!music.want) return; var pr = music.a.play(); if (pr && pr.then) pr.then(function () { musicFade(music.vol, 3500); }).catch(function () {}); }
+  function musicStop() { if (!music.a) return; musicFade(0, 1200, function () { music.a.pause(); }); }
+  function musicToggle() { music.want = !music.want; try { localStorage.setItem('orca_music', music.want ? 'on' : 'off'); } catch (e) {} if (music.want) musicPlay(); else musicStop(); musicBtn(); }
+  function musicBtn() { var b = el && el.querySelector('#dxMusic'); if (!b) return; b.setAttribute('aria-pressed', music.want); b.setAttribute('aria-label', music.want ? T('Mute music', 'إيقاف الموسيقى') : T('Play music', 'تشغيل الموسيقى')); b.innerHTML = music.want ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'; }
+
   function lang() { try { return (typeof currentLang !== 'undefined' && currentLang === 'ar') ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function T(en, ar) { return lang() === 'ar' ? ar : en; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -14,9 +30,10 @@
   function build() {
     if (el) return;
     el = document.createElement('div'); el.className = 'dx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'ORCA Private Discovery');
-    el.innerHTML = '<div class="dx-top"><div class="dx-brand"><img src="assets/orca-mark.png" alt="ORCA"></div><div class="dx-prog"><small id="dxPl"></small><div class="dx-bar"><i id="dxPb"></i></div></div><button type="button" class="dx-x" id="dxClose"></button></div><div class="dx-main" id="dxMain"><div class="dx-wrap" id="dxBody"></div></div><div class="dx-foot" id="dxFoot"></div>';
+    el.innerHTML = '<div class="dx-top"><div class="dx-brand"><img src="assets/orca-mark.png" alt="ORCA"></div><button type="button" class="dx-music" id="dxMusic"></button><div class="dx-prog"><small id="dxPl"></small><div class="dx-bar"><i id="dxPb"></i></div></div><button type="button" class="dx-x" id="dxClose"></button></div><div class="dx-main" id="dxMain"><div class="dx-wrap" id="dxBody"></div></div><div class="dx-foot" id="dxFoot"></div>';
     document.body.appendChild(el);
     el.addEventListener('click', onClick);
+    el.querySelector('#dxMusic').addEventListener('click', musicToggle);
     el.addEventListener('input', onInput);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('open')) close(); });
   }
@@ -24,9 +41,9 @@
   function open() {
     build(); load();
     if (S.sent) { S.step = N + 1; }
-    el.classList.add('open'); document.body.style.overflow = 'hidden'; render();
+    el.classList.add('open'); document.body.style.overflow = 'hidden'; render(); musicBtn(); musicPlay();
   }
-  function close() { save(); el.classList.remove('open'); document.body.style.overflow = ''; }
+  function close() { save(); el.classList.remove('open'); document.body.style.overflow = ''; musicStop(); }
 
   function qHtml(id) {
     var q = D.Q[id], l = lang(), v = S.a[id], t = D.pick(l, q), out = '<div class="dx-q" data-q="' + id + '">';
@@ -75,8 +92,15 @@
 
   function resultHtml() {
     var l = lang(), p = D.compute(S.a), A = D.ARCH[p.archetype], b = D.brief({ answers: S.a, profile: p, nda_first: S.c.nda }, l);
-    var h = '<p class="dx-ch">' + T('Your Private Profile', 'ملفك الخاص') + '</p><h1>' + esc(D.pick(l, A)) + '</h1><p class="lead">' + esc(l === 'ar' ? A.d_ar : A.d_en) + '</p>';
+    var first = String((S.c && S.c.name) || '').trim().split(/\s+/)[0] || '';
+    var h = '<div class="dx-thanks"><span class="dx-orn"></span><p class="dx-ch">' + T('A note from ORCA', 'رسالة من ORCA') + '</p><h1>' + (first ? T('Thank you, ' + esc(first) + '.', 'شكرًا لك يا ' + esc(first) + '.') : T('Thank you.', 'شكرًا لك.')) + '</h1>' +
+      '<p>' + T('You have just given us something rare: your time and your honesty. There were no right answers here, and what you shared tells us more about how you wish to live than any brochure could.', 'لقد منحتنا شيئًا نادرًا: وقتك وصدقك. لم تكن هناك إجابات صحيحة، وما شاركتنا به يخبرنا عن الطريقة التي تتمنى أن تعيش بها أكثر مما يخبرنا به أي كتيّب.') + '</p>' +
+      '<p>' + T('A senior principal will read your answers personally, and we will meet you with your own story in hand. Until then, take a slow breath. The most beautiful homes begin exactly like this: with a quiet conversation.', 'سيقرأ إجاباتك مسؤول أول بنفسه، وسنلقاك ومعنا قصتك أنت. وإلى ذلك الحين، خذ نفَسًا هادئًا؛ فأجمل البيوت تبدأ هكذا تمامًا: بحوار هادئ.') + '</p>' +
+      '<p class="dx-sign">' + T('With warm regards,<br>ORCA Design &amp; Build', 'مع خالص مودّتنا،<br>ORCA للتصميم والتنفيذ') + '</p></div>' +
+      '<p class="dx-ch">' + T('Your Private Profile', 'ملفك الخاص') + '</p><h1>' + esc(D.pick(l, A)) + '</h1><p class="lead">' + esc(l === 'ar' ? A.d_ar : A.d_en) + '</p>';
     h += '<div class="dx-arch">' + D.SPECTRA.map(function (s) { var val = p.dims[s.k]; return '<div class="dx-spec"><div class="row"><span>' + esc(D.pick(l, s.l)) + '</span><span>' + esc(D.pick(l, s.r)) + '</span></div><div class="tr"><i style="inset-inline-start:' + val + '%"></i></div></div>'; }).join('') + '</div>';
+    var ps = p.psy || {}, show = ['O', 'C', 'E', 'A', 'SOL', 'SEN', 'RST'].filter(function (k) { return ps[k] !== undefined; });
+    if (show.length) h += '<p class="dx-ch" style="margin-top:22px">' + T('Your inner profile', 'بروفايلك النفسي') + '</p><div class="dx-arch">' + show.map(function (k) { var m = D.PSY_DIMS[k]; return '<div class="dx-spec"><div class="row"><span>' + esc(l === 'ar' ? m[1] : m[0]) + '</span><span>' + ps[k] + '</span></div><div class="tr"><i style="inset-inline-start:' + ps[k] + '%"></i></div></div>'; }).join('') + '</div><p class="dx-note" style="text-align:start">' + T('Indicative scores from a short self-report, used only to prepare our conversation. This is a design tool, not a clinical assessment.', 'درجات استرشادية من استبيان ذاتي قصير، تُستخدم فقط لإعداد حوارنا. هذه أداة تصميمية وليست تقييمًا سريريًا.') + '</p>';
     if (b.atmos.length) h += '<p class="dx-ch">' + T('Your atmosphere', 'أجواؤك') + '</p><div class="dx-pals">' + b.atmos.map(function (a) { return '<div class="dx-pal"><div class="strip">' + a.pal.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><p>' + esc(D.pick(l, a)) + '</p></div>'; }).join('') + '</div>';
     if (b.keywords.length) h += '<p class="lead" style="margin-top:14px">' + esc(b.keywords.slice(0, 8).join(' · ')) + '</p>';
     h += '<div class="dx-pillars"><div><b>' + T('1 · Private review', '١ · مراجعة خاصة') + '</b>' + T('A senior principal reads your answers personally.', 'يقرأ إجاباتك مسؤول أول بنفسه.') + '</div><div><b>' + T('2 · Your first meeting', '٢ · لقاؤك الأول') + '</b>' + T('We prepare the conversation around you — not a generic presentation.', 'نُعدّ الحوار حولك أنت، لا عرضًا عامًّا.') + '</div><div><b>' + T('3 · Your mood board', '٣ · لوحة إلهامك') + '</b>' + T('Built from your own choices, validated with you before any drawing.', 'تُبنى من اختياراتك وتُعتمد معك قبل أي رسم.') + '</div></div>';
@@ -89,7 +113,7 @@
   function render() {
     if (!el) return; var l = lang(), body = el.querySelector('#dxBody'), foot = el.querySelector('#dxFoot');
     el.setAttribute('dir', document.documentElement.dir || 'ltr');
-    el.querySelector('#dxClose').textContent = T('Save & close', 'حفظ وإغلاق');
+    el.querySelector('#dxClose').textContent = T('Save & close', 'حفظ وإغلاق'); musicBtn();
     var pct = S.step === 0 ? 0 : Math.round(Math.min(S.step, N) / N * 100); if (S.step > N) pct = 100;
     el.querySelector('#dxPb').style.width = pct + '%';
     var sc = D.SCREENS[S.step - 1];
@@ -97,12 +121,12 @@
     var h = '', f = '', arrow = '<span class="dx-arrow">→</span>';
     if (S.step === 0) {
       var resume = answered() > 0;
-      h = '<p class="dx-ch">' + T('By invitation of your curiosity', 'دعوة خاصة لفضولك') + '</p><h1>' + T('A conversation, <span class="gold">before any drawing.</span>', 'حوار قبل <span class="gold">أي رسم.</span>') + '</h1><p class="lead">' + T('Great homes are not designed from a brief — they are composed from a person. The next ten minutes help us understand how you live, what you feel, and what you could never compromise on.', 'البيوت العظيمة لا تُصمَّم من برنامج جاف، بل تُصاغ من إنسان. الدقائق العشر القادمة تساعدنا على فهم كيف تعيش، وما الذي تشعر به، وما لا يمكنك التنازل عنه.') + '</p>' +
-        '<div class="dx-pillars"><div><b>' + T('Private', 'سري') + '</b>' + T('Seen only by ORCA’s principals.', 'لا يراه إلا مسؤولو ORCA.') + '</div><div><b>' + T('Unhurried', 'بلا استعجال') + '</b>' + T('Saved as you go — return any time.', 'يُحفظ تلقائيًّا — عُد متى شئت.') + '</div><div><b>' + T('Yours to skip', 'لك حرية التخطي') + '</b>' + T('Every personal question is optional.', 'كل سؤال شخصي اختياري.') + '</div></div>';
+      h = '<p class="dx-ch">' + T('By invitation of your curiosity', 'دعوة خاصة لفضولك') + '</p><h1>' + T('A conversation, <span class="gold">before any drawing.</span>', 'حوار قبل <span class="gold">أي رسم.</span>') + '</h1><p class="lead">' + T('Great homes are not designed from a brief — they are composed from a person. The next twelve minutes help us understand how you live, what you feel, and what you could never compromise on.', 'البيوت العظيمة لا تُصمَّم من برنامج جاف، بل تُصاغ من إنسان. الدقائق الاثنتا عشرة القادمة تساعدنا على فهم كيف تعيش، وما الذي تشعر به، وما لا يمكنك التنازل عنه.') + '</p>' +
+        '<div class="dx-pillars"><div><b>' + T('Private', 'سري') + '</b>' + T('Seen only by ORCA’s principals.', 'لا يراه إلا مسؤولو ORCA.') + '</div><div><b>' + T('Unhurried', 'بلا استعجال') + '</b>' + T('Saved as you go — return any time.', 'يُحفظ تلقائيًّا — عُد متى شئت.') + '</div><div><b>' + T('Yours to skip', 'لك حرية التخطي') + '</b>' + T('Every personal question is optional.', 'كل سؤال شخصي اختياري.') + '</div></div><p class="dx-note" style="text-align:start;margin-top:14px">' + T('Calm music — Pachelbel’s Canon in D, in our own quiet arrangement — accompanies the questions. You can mute it any time from the top bar.', 'تصاحب الأسئلة موسيقى هادئة — كانون في ريه الكبير لباخلبل، بتوزيعنا الهادئ. يمكنك إيقافها في أي وقت من الشريط العلوي.') + '</p>';
       f = '<span></span><button type="button" class="dx-btn pri" data-act="next">' + (resume ? T('Continue where I left off', 'أكمل من حيث توقفت') : T('Begin', 'ابدأ')) + ' ' + arrow + '</button>';
       if (resume) f = '<button type="button" class="dx-btn" data-act="restart">' + T('Start over', 'ابدأ من جديد') + '</button>' + f.replace('<span></span>', '');
     } else if (S.step <= N) {
-      h = '<p class="dx-ch">' + T('Chapter ', 'الفصل ') + sc.ch + ' · ' + esc(D.pick(l, D.CHAPTERS[sc.ch])) + '</p><h2>' + esc(D.pick(l, sc.title)) + '</h2>';
+      h = '<p class="dx-ch">' + T('Chapter ', 'الفصل ') + sc.ch + ' · ' + esc(D.pick(l, D.CHAPTERS[sc.ch])) + '</p><h2>' + esc(D.pick(l, sc.title)) + '</h2>' + (sc.note ? '<p class="dx-method">' + esc(D.pick(l, sc.note)) + '</p>' : '');
       h += sc.contact ? '<p class="lead">' + T('Tell us how to reach you. A senior principal will contact you personally to arrange a private first meeting.', 'أخبرنا كيف نصل إليك. سيتواصل معك مسؤول أول شخصيًّا لترتيب لقاء أول خاص.') + '</p>' + contactHtml() : sc.qs.map(qHtml).join('');
       f = '<button type="button" class="dx-btn" data-act="back">' + T('Back', 'السابق') + '</button><button type="button" class="dx-btn pri" id="dxNext" data-act="' + (sc.contact ? 'submit' : 'next') + '">' + (sc.contact ? T('Submit privately', 'إرسال بسرية') : T('Continue', 'متابعة')) + ' ' + arrow + '</button>';
     } else { h = resultHtml(); f = '<span></span><button type="button" class="dx-btn pri" data-act="finish">' + T('Return to site', 'العودة إلى الموقع') + '</button>'; }
@@ -170,7 +194,7 @@
     var box = document.getElementById('dxCta');
     if (!box) { box = document.createElement('div'); box.id = 'dxCta'; box.className = 'dx-cta-card'; host.insertBefore(box, card); card.style.display = 'none'; card.id = card.id || 'dxQuick'; }
     var shown = card.style.display !== 'none';
-    box.innerHTML = '<h3>' + T('Begin your Private Discovery', 'ابدأ استكشافك الخاص') + '</h3><p>' + T('Ten unhurried minutes. Thoughtful questions about how you live, what you feel and what you could never compromise on — so our first meeting begins with you, not with a brochure.', 'عشر دقائق بلا استعجال. أسئلة متأنية عن كيف تعيش وما تشعر به وما لا تتنازل عنه، لنبدأ لقاءنا الأول بك أنت لا بكتيّب.') + '</p><button type="button" class="dx-btn pri" data-dx-open>' + T('Begin', 'ابدأ') + ' <span class="dx-arrow">→</span></button><div style="margin-top:16px"><a href="#" id="dxQuickT" style="color:#DFC48D;font-size:12px;text-decoration:underline">' + (shown ? T('Hide the quick inquiry', 'إخفاء الاستفسار السريع') : T('Prefer a short note? Quick inquiry', 'تفضّل رسالة قصيرة؟ استفسار سريع')) + '</a></div>';
+    box.innerHTML = '<h3>' + T('Begin your Private Discovery', 'ابدأ استكشافك الخاص') + '</h3><p>' + T('Twelve unhurried minutes. Thoughtful questions about how you live, what you feel and what you could never compromise on — so our first meeting begins with you, not with a brochure.', 'اثنتا عشرة دقيقة بلا استعجال. أسئلة متأنية عن كيف تعيش وما تشعر به وما لا تتنازل عنه، لنبدأ لقاءنا الأول بك أنت لا بكتيّب.') + '</p><button type="button" class="dx-btn pri" data-dx-open>' + T('Begin', 'ابدأ') + ' <span class="dx-arrow">→</span></button><div style="margin-top:16px"><a href="#" id="dxQuickT" style="color:#DFC48D;font-size:12px;text-decoration:underline">' + (shown ? T('Hide the quick inquiry', 'إخفاء الاستفسار السريع') : T('Prefer a short note? Quick inquiry', 'تفضّل رسالة قصيرة؟ استفسار سريع')) + '</a></div>';
     box.querySelector('#dxQuickT').onclick = function (e) { e.preventDefault(); card.style.display = card.style.display === 'none' ? '' : 'none'; ctaInit(); };
   }
   document.addEventListener('DOMContentLoaded', ctaInit); if (document.readyState !== 'loading') ctaInit();

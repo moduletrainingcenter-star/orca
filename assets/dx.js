@@ -129,7 +129,7 @@
       h = '<p class="dx-ch">' + T('Chapter ', 'الفصل ') + sc.ch + ' · ' + esc(D.pick(l, D.CHAPTERS[sc.ch])) + '</p><h2>' + esc(D.pick(l, sc.title)) + '</h2>' + (sc.note ? '<p class="dx-method">' + esc(D.pick(l, sc.note)) + '</p>' : '');
       h += sc.contact ? '<p class="lead">' + T('Tell us how to reach you. A senior principal will contact you personally to arrange a private first meeting.', 'أخبرنا كيف نصل إليك. سيتواصل معك مسؤول أول شخصيًّا لترتيب لقاء أول خاص.') + '</p>' + contactHtml() : sc.qs.map(qHtml).join('');
       f = '<button type="button" class="dx-btn" data-act="back">' + T('Back', 'السابق') + '</button><button type="button" class="dx-btn pri" id="dxNext" data-act="' + (sc.contact ? 'submit' : 'next') + '">' + (sc.contact ? T('Submit privately', 'إرسال بسرية') : T('Continue', 'متابعة')) + ' ' + arrow + '</button>';
-    } else { h = resultHtml(); f = '<span></span><button type="button" class="dx-btn pri" data-act="finish">' + T('Return to site', 'العودة إلى الموقع') + '</button>'; }
+    } else { h = resultHtml(); f = '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="dx-btn" data-act="edit">' + T('Review & edit my answers', 'مراجعة إجاباتي وتعديلها') + '</button><button type="button" class="dx-btn" data-act="restart">' + T('Start a new one', 'بدء استكشاف جديد') + '</button></div><button type="button" class="dx-btn pri" data-act="finish">' + T('Return to site', 'العودة إلى الموقع') + '</button>'; }
     body.innerHTML = h; foot.innerHTML = f; el.querySelector('#dxMain').scrollTop = 0;
   }
 
@@ -152,6 +152,7 @@
     if (act === 'next') { S.step = Math.min(S.step + 1, N); save(); render(); }
     else if (act === 'back') { S.step = Math.max(S.step - 1, 0); save(); render(); }
     else if (act === 'restart') { S = { step: 1, a: {}, c: {}, sent: false }; save(); render(); }
+    else if (act === 'edit') { S.sent = false; S.step = 1; save(); render(); }
     else if (act === 'submit') submit();
     else if (act === 'download') download();
     else if (act === 'finish') { close(); }

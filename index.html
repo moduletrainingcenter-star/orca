@@ -4268,7 +4268,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         const preloader = document.getElementById('orca-preloader');
         if (preloader) {
           let seen = false; try { seen = sessionStorage.getItem('orca_splash') === '1'; sessionStorage.setItem('orca_splash', '1'); } catch (e) {}
-          const hold = (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 500 : 2600;
+          const hold = (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 500 : 3600;
           setTimeout(function () {
             preloader.style.opacity = '0';
             setTimeout(function () {
@@ -4288,6 +4288,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
 (function(){var ids=['preloader-emblem','gate-emblem','hero-emblem-frame','header-emblem','footer-emblem'];
 document.addEventListener('DOMContentLoaded',function(){ids.forEach(function(id){var e=document.getElementById(id);if(e){e.classList.add('lg-anim');e.style.setProperty('--logo','url(assets/orca-logo.png)');}});});})();
 </script>
+<script src="assets/intro.js?v=20261211"></script>
 <script src="assets/dx-data.js?v=20261211"></script>
 <script src="assets/dx.js?v=20261211"></script>
 <script src="assets/gate.js?v=20261211"></script>

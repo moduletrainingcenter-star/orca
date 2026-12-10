@@ -29,6 +29,7 @@ window.ORCA_CONTACT = {
   formEndpoint: ""      // optional: Formspree/Web3Forms URL; inquiry is POSTed as JSON
 };
 </script>
+<script src="assets/site.js?v=20261212"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ArchitecturalService","name":"ORCA DESIGN & BUILD","description":"Bespoke architecture, interiors and lifestyle design for private clients."}</script>
 
 <!-- Tailwind CSS -->
@@ -2375,7 +2376,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
   }
 }
 </style>
-  <link rel="stylesheet" href="assets/dx.css?v=20261211" />
+  <link rel="stylesheet" href="assets/dx.css?v=20261212" />
 </head>
 <body class="bg-obsidian text-ivory selection:bg-antiqueGold/30 selection:text-ivory antialiased">
 
@@ -3708,7 +3709,34 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       return `<button type="button" onclick="toggleStudyInterest('${item.id}', event)" aria-pressed="${on}" class="study-btn ${on ? 'on' : ''} ${full ? 'full' : ''}">${label}</button>`;
     }
 
+    const __ORIG_STUDY = {};
+    function applyStudyOverrides() {
+      const c = (window.ORCA_CFG || {}).studies || {};
+      SELECTED_SPACES_ITEMS.forEach(it => {
+        if (!__ORIG_STUDY[it.id]) __ORIG_STUDY[it.id] = JSON.parse(JSON.stringify(it));
+        const o = c[it.id] || {}, b = __ORIG_STUDY[it.id];
+        ['titleEn', 'titleAr', 'noteEn', 'noteAr', 'image'].forEach(k => { it[k] = (o[k] && String(o[k]).trim()) ? o[k] : b[k]; });
+        it.hidden = !!o.hidden;
+      });
+    }
+    function escHtml(s) { return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+    function applyTextOverrides() {
+      const t = (window.ORCA_CFG || {}).texts || {}, ar = currentLang === 'ar';
+      Object.keys(t).forEach(id => {
+        const el = document.getElementById(id); if (!el || !t[id]) return;
+        const v = ar ? t[id].ar : t[id].en;
+        if (v && String(v).trim()) el.innerHTML = escHtml(v).replace(/\*(.+?)\*/g, '<span class="gold-foil-text">$1</span>');
+      });
+    }
+    function applyHeroOverride() {
+      const m = (window.ORCA_CFG || {}).media || {};
+      const img = document.querySelector('#hero-parallax-layer img');
+      if (img && m.hero) img.src = m.hero;
+    }
+    document.addEventListener('orca:cfg', function () { try { renderSpaces(); applyTextOverrides(); applyHeroOverride(); } catch (e) {} });
+
     function renderSpaces() {
+      applyStudyOverrides();
       const filtersEl = document.getElementById('spaces-filters');
       const gridEl = document.getElementById('spaces-grid');
       if (!filtersEl || !gridEl) return;
@@ -3732,9 +3760,10 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         `;
       }).join('');
 
+      const visibleItems = SELECTED_SPACES_ITEMS.filter(item => !item.hidden);
       const filtered = activeSpaceCategory === 'all'
-        ? SELECTED_SPACES_ITEMS
-        : SELECTED_SPACES_ITEMS.filter(item => item.category === activeSpaceCategory);
+        ? visibleItems
+        : visibleItems.filter(item => item.category === activeSpaceCategory);
 
       gridEl.innerHTML = filtered.map(item => {
         const title = ar ? item.titleAr : item.titleEn;
@@ -3762,7 +3791,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       const n = studyInterests().length, bar = document.getElementById('spaces-bar');
       if (bar) {
         bar.innerHTML = n
-          ? `<span>${ar ? `اخترت ${n} من ${SELECTED_SPACES_ITEMS.length} دراسات، وستُضاف إلى ملفك الخاص.` : `${n} of ${SELECTED_SPACES_ITEMS.length} studies selected. They will be added to your private brief.`}</span><a href="#consultation" class="study-go">${ar ? 'تابع إلى الحوار الخاص' : 'Continue to your private dialogue'}</a>`
+          ? `<span>${ar ? `اخترت ${n} من ${visibleItems.length} دراسات، وستُضاف إلى ملفك الخاص.` : `${n} of ${visibleItems.length} studies selected. They will be added to your private brief.`}</span><a href="#consultation" class="study-go">${ar ? 'تابع إلى الحوار الخاص' : 'Continue to your private dialogue'}</a>`
           : `<span>${ar ? 'اختر الدراسات الأقرب إليك، لنبدأ منها في أول لقاء.' : 'Mark the studies closest to you, and we begin there at the first meeting.'}</span>`;
       }
     }
@@ -4245,6 +4274,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
       }
     });
 
+    window.addEventListener('load', function () { const tl0 = window.toggleLanguage; if (typeof tl0 === 'function') window.toggleLanguage = function () { const r = tl0.apply(this, arguments); try { applyTextOverrides(); } catch (e) {} return r; }; });
     document.addEventListener('DOMContentLoaded', function () {
       try {
         const yr = document.getElementById('copyright-year');
@@ -4258,6 +4288,8 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         renderWizardServiceChecks();
         updateWizardUI();
         initScrollMotion();
+        applyTextOverrides();
+        applyHeroOverride();
 
         if (window.location.hash === '#404') {
           show404View();
@@ -4269,28 +4301,28 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         if (preloader) {
           let seen = false; try { seen = sessionStorage.getItem('orca_splash') === '1'; sessionStorage.setItem('orca_splash', '1'); } catch (e) {}
           const hold = (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 500 : 3600;
-          setTimeout(function () {
+          (window.__orcaEnter || Promise.resolve()).then(function () { setTimeout(function () {
             preloader.style.opacity = '0';
             setTimeout(function () {
               preloader.classList.add('hidden');
             }, 650);
-          }, hold);
+          }, hold); });
         }
       }
     });
   
-    (function(){var C=window.ORCA_CONTACT||{};document.addEventListener('DOMContentLoaded',function(){
+    (function(){function run(){var C=window.ORCA_CONTACT||{};
       document.querySelectorAll('[data-contact-disabled="email"]').forEach(function(a){if(C.email){a.href='mailto:'+C.email;a.textContent=C.email;}});
       document.querySelectorAll('[data-contact-disabled="whatsapp"]').forEach(function(a){if(C.whatsapp){a.href='https://wa.me/'+String(C.whatsapp).replace(/\D/g,'');a.textContent='+'+String(C.whatsapp).replace(/\D/g,'');}});
-    });})();
+    }document.addEventListener('DOMContentLoaded',run);document.addEventListener('orca:cfg',run);})();
 </script>
 <script>
 (function(){var ids=['preloader-emblem','gate-emblem','hero-emblem-frame','header-emblem','footer-emblem'];
 document.addEventListener('DOMContentLoaded',function(){ids.forEach(function(id){var e=document.getElementById(id);if(e){e.classList.add('lg-anim');e.style.setProperty('--logo','url(assets/orca-logo.png)');}});});})();
 </script>
-<script src="assets/intro.js?v=20261211"></script>
-<script src="assets/dx-data.js?v=20261211"></script>
-<script src="assets/dx.js?v=20261211"></script>
-<script src="assets/gate.js?v=20261211"></script>
+<script src="assets/intro.js?v=20261212"></script>
+<script src="assets/dx-data.js?v=20261212"></script>
+<script src="assets/dx.js?v=20261212"></script>
+<script src="assets/gate.js?v=20261212"></script>
 </body>
 </html>

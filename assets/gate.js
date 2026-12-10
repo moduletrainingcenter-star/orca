@@ -61,8 +61,9 @@
     }).catch(function () { err.textContent = T('Connection problem. Please try again.', 'مشكلة في الاتصال. حاول مرة أخرى.'); });
   }
 
-  if (A.inviteRequired !== false && typeof origEnter === 'function') {
+  if (typeof origEnter === 'function') {
     window.enterVipExperience = function (langChoice) {
+      if (A.inviteRequired === false) { return origEnter.apply(this, arguments); }
       if (langChoice && langChoice !== lang()) { try { toggleLanguage(); } catch (e) {} }
       if (state.ok && (new URLSearchParams(location.search).get('invite') || sessionStorage.getItem('orca_inv_s'))) { try { sessionStorage.setItem('orca_inv_s', '1'); } catch (e) {} origEnter(); welcomeInHero(); return; }
       if (state.ok) { try { sessionStorage.setItem('orca_inv_s', '1'); } catch (e) {} origEnter(); welcomeInHero(); return; }

@@ -1,29 +1,30 @@
-/* ORCA logo intro sting: plays only during the opening logo splash. If the browser blocks autoplay, a tap during the splash starts it; after the splash it never plays. */
+/* ORCA opening: a quiet "Enter" screen, then the logo reveal with its intro sound (a tap guarantees the browser allows audio). */
 (function () {
   var pref = 'on'; try { pref = localStorage.getItem('orca_music') || 'on'; } catch (e) {}
   var seen = false; try { seen = sessionStorage.getItem('orca_sting') === '1'; } catch (e) {}
-  if (pref === 'off' || seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var pre = document.getElementById('orca-preloader'); if (!pre) return;
+  var pre = document.getElementById('orca-preloader');
+  if (!pre || seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function audioCfg() { return (window.ORCA_CFG && window.ORCA_CFG.audio) || {}; }
+  if (audioCfg().intro === false) return;
   var a = new Audio('assets/intro-sting.mp3'); a.preload = 'auto'; a.volume = 0.75;
-  var started = false, over = false, hint = null, evs = ['pointerdown', 'keydown', 'touchstart', 'click'];
+  var useEnter = audioCfg().enterScreen !== false, done = false, btn = null, resolve = null;
   function mark() { try { sessionStorage.setItem('orca_sting', '1'); } catch (e) {} }
-  function disarm() { evs.forEach(function (n) { removeEventListener(n, onGesture, true); }); if (hint) { hint.remove(); hint = null; } }
-  function start() {
-    if (started || over) return; started = true;
-    var p = a.play();
-    if (p && p.then) p.then(function () { mark(); disarm(); }).catch(function () { started = false; showHint(); });
+  function release() { if (done) return; done = true; pre.classList.remove('pre-wait'); if (btn) { btn.classList.add('out'); var b = btn; setTimeout(function () { b.remove(); }, 600); } if (resolve) resolve(); }
+  if (!useEnter) {
+    if (pref !== 'off') { var p = a.play(); if (p && p.then) p.then(mark).catch(function () {}); }
+    return;
   }
-  function onGesture() { start(); }
-  function showHint() {
-    if (hint || over || started) return;
-    var ar = document.documentElement.dir === 'rtl';
-    hint = document.createElement('div'); hint.textContent = ar ? 'المس الشاشة لتشغيل الصوت' : 'Tap for sound';
-    hint.style.cssText = 'position:absolute;left:0;right:0;bottom:7%;text-align:center;font:500 11px system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:rgba(223,196,141,.6);animation:lgReveal 1.2s ease 1.2s both;pointer-events:none';
-    pre.appendChild(hint);
-  }
-  evs.forEach(function (n) { addEventListener(n, onGesture, true); });
-  start();
-  // the sting belongs to the splash only
-  setTimeout(function () { over = true; disarm(); }, 3700);
-  setTimeout(function () { if (!a.paused) { var v = a.volume, k = setInterval(function () { v -= 0.08; if (v <= 0) { clearInterval(k); a.pause(); } else a.volume = v; }, 60); } }, 4400);
+  pre.classList.add('pre-wait');
+  window.__orcaEnter = new Promise(function (res) { resolve = res; });
+  var ar = document.documentElement.dir === 'rtl';
+  btn = document.createElement('button'); btn.type = 'button'; btn.className = 'orca-enter';
+  btn.innerHTML = '<img src="assets/orca-mark.png" alt="" aria-hidden="true"><span class="en">ENTER</span><span class="ar">ادخل</span>';
+  btn.setAttribute('aria-label', 'Enter ORCA · ادخل');
+  btn.addEventListener('click', function () {
+    if (pref !== 'off') { var p = a.play(); if (p && p.then) p.then(mark).catch(function () {}); }
+    release();
+  });
+  pre.appendChild(btn); setTimeout(function () { try { btn.focus({ preventScroll: true }); } catch (e) {} }, 50);
+  // if the admin turns the intro off while the screen is waiting, let the visitor straight in
+  document.addEventListener('orca:cfg', function () { var c = audioCfg(); if (c.intro === false || c.enterScreen === false) release(); });
 })();

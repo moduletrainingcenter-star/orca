@@ -15,10 +15,11 @@
     var a = music.a; if (!a) return; clearInterval(music.fade); var from = a.volume, t0 = Date.now();
     music.fade = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(music.fade); if (done) done(); } }, 50);
   }
-  function musicPlay() { musicInit(); if (!music.want) return; var pr = music.a.play(); if (pr && pr.then) pr.then(function () { musicFade(music.vol, 3500); }).catch(function () {}); }
+  function musicOff() { var c = window.ORCA_CFG && window.ORCA_CFG.audio; return !!(c && c.music === false); }
+  function musicPlay() { if (musicOff()) return; musicInit(); if (!music.want) return; var pr = music.a.play(); if (pr && pr.then) pr.then(function () { musicFade(music.vol, 3500); }).catch(function () {}); }
   function musicStop() { if (!music.a) return; musicFade(0, 1200, function () { music.a.pause(); }); }
   function musicToggle() { music.want = !music.want; try { localStorage.setItem('orca_music', music.want ? 'on' : 'off'); } catch (e) {} if (music.want) musicPlay(); else musicStop(); musicBtn(); }
-  function musicBtn() { var b = el && el.querySelector('#dxMusic'); if (!b) return; b.setAttribute('aria-pressed', music.want); b.setAttribute('aria-label', music.want ? T('Mute music', 'إيقاف الموسيقى') : T('Play music', 'تشغيل الموسيقى')); b.innerHTML = music.want ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'; }
+  function musicBtn() { var b = el && el.querySelector('#dxMusic'); if (!b) return; b.style.display = musicOff() ? 'none' : ''; b.setAttribute('aria-pressed', music.want); b.setAttribute('aria-label', music.want ? T('Mute music', 'إيقاف الموسيقى') : T('Play music', 'تشغيل الموسيقى')); b.innerHTML = music.want ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'; }
 
   function lang() { try { return (typeof currentLang !== 'undefined' && currentLang === 'ar') ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function T(en, ar) { return lang() === 'ar' ? ar : en; }

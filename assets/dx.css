@@ -156,3 +156,16 @@ html[dir=rtl] .dx-method{font-size:13.5px}
 @keyframes hFill{to{opacity:.28}}
 @keyframes hBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.045)}50%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.dx-heart .h-line{animation:none;stroke-dashoffset:0}.dx-heart .h-fill{animation:none;opacity:.28}}
+
+/* ===== opening "Enter" screen ===== */
+#orca-preloader.pre-wait .loader-mark,#orca-preloader.pre-wait .loader-mark *{animation-play-state:paused!important}
+.orca-enter{position:absolute;inset:0;margin:auto;width:220px;height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:transparent;border:0;cursor:pointer;color:#DFC48D;animation:lgReveal 1.4s cubic-bezier(.22,.8,.2,1) .2s both;transition:opacity .5s ease,transform .5s ease}
+.orca-enter:before{content:"";position:absolute;inset:34px;border:1px solid rgba(223,196,141,.45);border-radius:50%;transition:inset .5s ease,border-color .5s ease,box-shadow .5s ease}
+.orca-enter:after{content:"";position:absolute;inset:34px;border-radius:50%;border:1px solid rgba(223,196,141,.35);animation:enterPulse 2.8s ease-out infinite}
+.orca-enter:hover:before,.orca-enter:focus-visible:before{inset:26px;border-color:#DFC48D;box-shadow:0 0 38px rgba(223,196,141,.25)}
+.orca-enter img{width:46px;height:auto;opacity:.9;position:relative}
+.orca-enter span{position:relative;font:500 11px/1 system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;padding-inline-start:.42em}
+.orca-enter .ar{font:500 14px 'Tajawal',system-ui,sans-serif;letter-spacing:0;opacity:.75;padding:0}
+.orca-enter.out{opacity:0;transform:scale(1.15);pointer-events:none}
+@keyframes enterPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orca-enter,.orca-enter:after{animation:none}}

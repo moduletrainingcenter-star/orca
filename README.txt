@@ -3,4 +3,4 @@ ORCA DESIGN & BUILD — website
 2) Deploy: drag this whole folder to https://app.netlify.com/drop (or Cloudflare Pages / Vercel).
 3) Replace assets/img-*.webp with higher-resolution photos when available.
 
-MUSIC: assets/calm-canon.mp3 is our own synthesized arrangement of Pachelbel's Canon in D (public-domain composition). It is not a commercial recording.
+MUSIC: assets/calm-lounge.mp3 is an original track we synthesized in a soft lounge style. It is not a commercial recording and not a store playlist.

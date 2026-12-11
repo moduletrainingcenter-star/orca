@@ -2377,6 +2377,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
 }
 </style>
   <link rel="stylesheet" href="assets/dx.css?v=20261212" />
+  <link rel="stylesheet" href="assets/apartment.css?v=20261212" />
 </head>
 <body class="bg-obsidian text-ivory selection:bg-antiqueGold/30 selection:text-ivory antialiased">
 
@@ -2448,6 +2449,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         <a href="#philosophy" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_philosophy">Philosophy</a>
         <a href="#journey" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_journey">Client Journey</a>
         <a href="#expertise" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_expertise">Expertise</a>
+        <a href="#residence" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_residence">Residence</a>
         <a href="#spaces" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_spaces">Studies</a>
         <a href="#consultation" onclick="exit404Mode()" class="hover:text-champagne transition-colors" data-i18n="nav_consultation">Consultation</a>
       </nav>
@@ -2482,6 +2484,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         <a href="#philosophy" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_philosophy">Philosophy</a>
         <a href="#journey" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_journey">Client Journey</a>
         <a href="#expertise" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_expertise">Expertise</a>
+        <a href="#residence" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_residence">Residence</a>
         <a href="#spaces" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_spaces">Studies</a>
         <a href="#consultation" onclick="closeMobileMenu()" class="py-1 hover:text-champagne" data-i18n="nav_consultation">Consultation</a>
       </div>
@@ -2652,6 +2655,8 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
     </section>
 
     <!-- 7. SELECTED SPACES (Interactive Categorized Gallery + Design Direction Disclaimer + Lightbox) -->
+    <section id="residence" aria-label="Residence"></section>
+
     <section id="spaces" class="relative py-24 sm:py-32 bg-obsidian border-t border-stoneLine">
       <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-el">
@@ -4205,6 +4210,7 @@ html[dir=rtl] #hero-headline{font-size:clamp(40px,11vw,76px)}
         nav_journey: isAr ? 'رحلة العميل' : 'Client Journey',
         nav_expertise: isAr ? 'الخدمات' : 'Expertise',
         nav_spaces: isAr ? 'الدراسات' : 'Studies',
+        nav_residence: isAr ? 'المسكن' : 'Residence',
         nav_consultation: isAr ? 'استشارة خاصة' : 'Consultation'
       };
       Object.entries(navMap).forEach(([key, text]) => {
@@ -4323,6 +4329,7 @@ document.addEventListener('DOMContentLoaded',function(){ids.forEach(function(id)
 <script src="assets/intro.js?v=20261212"></script>
 <script src="assets/dx-data.js?v=20261212"></script>
 <script src="assets/dx.js?v=20261212"></script>
+<script src="assets/apartment.js?v=20261212"></script>
 <script src="assets/gate.js?v=20261212"></script>
 </body>
 </html>

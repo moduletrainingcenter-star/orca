@@ -1,8 +1,9 @@
 /* ORCA Private Discovery — client-facing flow */
 (function () {
   var DB = { url: 'https://kcrcjiytnjwilrcubkuh.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjcmNqaXl0bmp3aWxyY3Via3VoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMjgwOTcsImV4cCI6MjExMTYwNDA5N30.FIkxGj67ei3S4jdwi_M02TxuD5OudFOJi5aVU7IPr7s' };
-  var KEY = 'orca_dx_v1', D = window.DX, el = null, S = { step: 0, a: {}, c: {}, sent: false }, busy = false;
-  var N = D.SCREENS.length;
+  var KEY = 'orca_dx_v1', D = window.DX, el = null, S = { step: 0, a: {}, c: {}, sent: false, mode: 'express' }, busy = false;
+  function SC() { return S.mode === 'deep' ? D.SCREENS : D.SCREENS_X; }
+  function NN() { return SC().length; }
 
   var music = { a: null, want: true, vol: 0.2, fade: null };
   try { music.want = localStorage.getItem('orca_music') !== 'off'; } catch (e) {}
@@ -24,8 +25,8 @@
   function lang() { try { return (typeof currentLang !== 'undefined' && currentLang === 'ar') ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function T(en, ar) { return lang() === 'ar' ? ar : en; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ step: S.step, a: S.a, c: S.c, sent: S.sent })); } catch (e) {} }
-  function load() { try { var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r) { S.step = r.step || 0; S.a = r.a || {}; S.c = r.c || {}; S.sent = !!r.sent; } } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ step: S.step, a: S.a, c: S.c, sent: S.sent, mode: S.mode })); } catch (e) {} }
+  function load() { try { var r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r) { S.step = r.step || 0; S.a = r.a || {}; S.c = r.c || {}; S.sent = !!r.sent; S.mode = r.mode || (((r.step || 0) > 0 || r.sent) ? 'deep' : 'express'); } } catch (e) {} }
   function answered() { return Object.keys(S.a).filter(function (k) { var v = S.a[k]; return v && (!Array.isArray(v) || v.length); }).length; }
 
   function build() {
@@ -41,7 +42,7 @@
 
   function open() {
     build(); load();
-    if (S.sent) { S.step = N + 1; }
+    if (S.sent) { S.step = NN() + 1; }
     el.classList.add('open'); document.body.style.overflow = 'hidden'; render(); musicBtn(); musicPlay();
   }
   function close() { save(); el.classList.remove('open'); document.body.style.overflow = ''; musicStop(); }
@@ -57,12 +58,20 @@
         out += '<button type="button" class="dx-opt" data-pick="' + id + '" data-v="' + o.v + '" aria-pressed="' + on + '">' + esc(D.pick(l, o)) + '</button>';
       });
       out += '</div>';
+    } else if (q.type === 'pair') {
+      out += '<div class="dx-pair" role="group" aria-labelledby="ql-' + id + '">';
+      q.opts.forEach(function (o) { out += '<button type="button" class="dx-opt" data-pick="' + id + '" data-v="' + o.v + '" aria-pressed="' + (v === o.v) + '" style="--bg:' + o.bg + '"><b>' + esc(D.pick(l, o)) + '</b></button>'; });
+      out += '</div>';
     } else if (q.type === 'swatch') {
       out += '<div class="dx-sw" role="group" aria-labelledby="ql-' + id + '">';
       D.ATMOS.forEach(function (a) {
         var on = (Array.isArray(v) ? v : (v ? [v] : [])).indexOf(a.v) > -1;
         out += '<button type="button" class="dx-opt" data-pick="' + id + '" data-v="' + a.v + '" aria-pressed="' + on + '"><div class="strip">' + a.pal.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><div class="meta"><b>' + esc(D.pick(l, a)) + '</b><span>' + esc((l === 'ar' ? a.moodAr : a.mood).join(' · ')) + '</span></div></button>';
       });
+      out += '</div>';
+    } else if (q.type === 'scale' && q.likert && S.mode !== 'deep') {
+      out += '<div class="dx-lk" role="radiogroup" aria-labelledby="ql-' + id + '">';
+      [[1, 'Not me', 'لا يشبهني'], [4, 'Sometimes', 'أحيانًا'], [7, 'Very me', 'يشبهني تمامًا']].forEach(function (x) { out += '<button type="button" class="dx-opt" data-scale="' + id + '" data-v="' + x[0] + '" aria-pressed="' + (+v === x[0]) + '">' + esc(l === 'ar' ? x[2] : x[1]) + '</button>'; });
       out += '</div>';
     } else if (q.type === 'scale') {
       out += '<div class="dx-scale"><div class="ends"><span>' + esc(D.pick(l, q.left)) + '</span><span>' + esc(D.pick(l, q.right)) + '</span></div><div class="pts" role="radiogroup" aria-labelledby="ql-' + id + '">';
@@ -99,6 +108,12 @@
       '<p>' + T('A senior principal will read your answers personally, and we will meet you with your own story in hand. Until then, take a slow breath. The most beautiful homes begin exactly like this: with a quiet conversation.', 'سيقرأ إجاباتك مسؤول أول بنفسه، وسنلقاك ومعنا قصتك أنت. وإلى ذلك الحين، خذ نفَسًا هادئًا؛ فأجمل البيوت تبدأ هكذا تمامًا: بحوار هادئ.') + '</p>' +
       '<p class="dx-sign">' + T('With warm regards,<br>ORCA Design &amp; Build', 'مع خالص مودّتنا،<br>ORCA للتصميم والتنفيذ') + '</p></div>' +
       '<p class="dx-ch">' + T('Your Private Profile', 'ملفك الخاص') + '</p><h1>' + esc(D.pick(l, A)) + '</h1><p class="lead">' + esc(l === 'ar' ? A.d_ar : A.d_en) + '</p>';
+    var pt = D.portrait({ answers: S.a, profile: p }, l);
+    if (pt.lines.length || pt.needs.length || pt.words) {
+      h += '<div class="dx-portrait"><p class="dx-ch">' + T('How we read you', 'كيف نقرأك') + '</p>' + (pt.words ? '<p class="lead">' + esc(pt.words) + '</p>' : '') + pt.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+      if (pt.needs.length) h += '<p class="dx-ch" style="margin-top:20px">' + T('What your home should do for you', 'ما يجب أن يقدّمه بيتك لك') + '</p><ul class="dx-needs">' + pt.needs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      h += '<p class="dx-note" style="text-align:start">' + T('This reading comes from your own answers. It is a starting point for our conversation, not a verdict.', 'هذه القراءة مبنية على إجاباتك أنت، وهي نقطة بداية لحوارنا لا حكم عليك.') + '</p></div>';
+    }
     h += '<div class="dx-arch">' + D.SPECTRA.map(function (s) { var val = p.dims[s.k]; return '<div class="dx-spec"><div class="row"><span>' + esc(D.pick(l, s.l)) + '</span><span>' + esc(D.pick(l, s.r)) + '</span></div><div class="tr"><i style="inset-inline-start:' + val + '%"></i></div></div>'; }).join('') + '</div>';
     var ps = p.psy || {}, show = ['O', 'C', 'E', 'A', 'SOL', 'SEN', 'RST'].filter(function (k) { return ps[k] !== undefined; });
     if (show.length) h += '<p class="dx-ch" style="margin-top:22px">' + T('Your inner profile', 'بروفايلك النفسي') + '</p><div class="dx-arch">' + show.map(function (k) { var m = D.PSY_DIMS[k]; return '<div class="dx-spec"><div class="row"><span>' + esc(l === 'ar' ? m[1] : m[0]) + '</span><span>' + ps[k] + '</span></div><div class="tr"><i style="inset-inline-start:' + ps[k] + '%"></i></div></div>'; }).join('') + '</div><p class="dx-note" style="text-align:start">' + T('Indicative scores from a short self-report, used only to prepare our conversation. This is a design tool, not a clinical assessment.', 'درجات استرشادية من استبيان ذاتي قصير، تُستخدم فقط لإعداد حوارنا. هذه أداة تصميمية وليست تقييمًا سريريًا.') + '</p>';
@@ -115,22 +130,22 @@
     if (!el) return; var l = lang(), body = el.querySelector('#dxBody'), foot = el.querySelector('#dxFoot');
     el.setAttribute('dir', document.documentElement.dir || 'ltr');
     el.querySelector('#dxClose').textContent = T('Save & close', 'حفظ وإغلاق'); musicBtn();
-    var pct = S.step === 0 ? 0 : Math.round(Math.min(S.step, N) / N * 100); if (S.step > N) pct = 100;
+    var pct = S.step === 0 ? 0 : Math.round(Math.min(S.step, NN()) / NN() * 100); if (S.step > NN()) pct = 100;
     el.querySelector('#dxPb').style.width = pct + '%';
-    var sc = D.SCREENS[S.step - 1];
-    el.querySelector('#dxPl').textContent = S.step === 0 ? T('Private Discovery', 'الاستكشاف الخاص') : (S.step > N ? T('Complete', 'اكتمل') : D.pick(l, D.CHAPTERS[sc.ch]) + ' · ' + S.step + '/' + N);
+    var sc = SC()[S.step - 1];
+    el.querySelector('#dxPl').textContent = S.step === 0 ? T('Private Discovery', 'الاستكشاف الخاص') : (S.step > NN() ? T('Complete', 'اكتمل') : (S.mode === 'deep' ? D.pick(l, D.CHAPTERS[sc.ch]) + ' · ' + S.step + '/' + NN() : (function () { var m = Math.max(1, Math.ceil((NN() - S.step + 1) * .3)); return S.step === NN() ? T('Last step', 'الخطوة الأخيرة') : T('Step ' + S.step + ' of ' + NN() + ' · about ' + m + ' min left', 'الخطوة ' + S.step + ' من ' + NN() + ' · باقي نحو ' + m + ' د'); })()));
     var h = '', f = '', arrow = '<span class="dx-arrow">→</span>';
     if (S.step === 0) {
       var resume = answered() > 0;
-      h = '<p class="dx-ch">' + T('By invitation of your curiosity', 'دعوة خاصة لفضولك') + '</p><h1>' + T('A conversation, <span class="gold">before any drawing.</span>', 'حوار قبل <span class="gold">أي رسم.</span>') + '</h1><p class="lead">' + T('Great homes are not designed from a brief — they are composed from a person. The next twelve minutes help us understand how you live, what you feel, and what you could never compromise on.', 'البيوت العظيمة لا تُصمَّم من برنامج جاف، بل تُصاغ من إنسان. الدقائق الاثنتا عشرة القادمة تساعدنا على فهم كيف تعيش، وما الذي تشعر به، وما لا يمكنك التنازل عنه.') + '</p>' +
+      h = '<p class="dx-ch">' + T('By invitation of your curiosity', 'دعوة خاصة لفضولك') + '</p><h1>' + T('A conversation, <span class="gold">before any drawing.</span>', 'حوار قبل <span class="gold">أي رسم.</span>') + '</h1><p class="lead">' + T('Great homes are not designed from a brief — they are composed from a person. A few thoughtful questions help us understand how you live, what you feel, and what you could never compromise on. Choose the pace that suits you.', 'البيوت العظيمة لا تُصمَّم من برنامج جاف، بل تُصاغ من إنسان. بضعة أسئلة متأنية تساعدنا على فهم كيف تعيش، وما الذي تشعر به، وما لا يمكنك التنازل عنه. اختر الإيقاع الذي يناسبك.') + '</p>' +
         '<div class="dx-pillars"><div><b>' + T('Private', 'سري') + '</b>' + T('Seen only by ORCA’s principals.', 'لا يراه إلا مسؤولو ORCA.') + '</div><div><b>' + T('Unhurried', 'بلا استعجال') + '</b>' + T('Saved as you go — return any time.', 'يُحفظ تلقائيًّا — عُد متى شئت.') + '</div><div><b>' + T('Yours to skip', 'لك حرية التخطي') + '</b>' + T('Every personal question is optional.', 'كل سؤال شخصي اختياري.') + '</div></div><p class="dx-note" style="text-align:start;margin-top:14px">' + T('A soft, refined lounge track accompanies the questions. You can mute it any time from the top bar.', 'تصاحب الأسئلة موسيقى لاونج هادئة وراقية. يمكنك إيقافها في أي وقت من الشريط العلوي.') + '</p>';
-      f = '<span></span><button type="button" class="dx-btn pri" data-act="next">' + (resume ? T('Continue where I left off', 'أكمل من حيث توقفت') : T('Begin', 'ابدأ')) + ' ' + arrow + '</button>';
-      if (resume) f = '<button type="button" class="dx-btn" data-act="restart">' + T('Start over', 'ابدأ من جديد') + '</button>' + f.replace('<span></span>', '');
-    } else if (S.step <= N) {
-      h = '<p class="dx-ch">' + T('Chapter ', 'الفصل ') + sc.ch + ' · ' + esc(D.pick(l, D.CHAPTERS[sc.ch])) + '</p><h2>' + esc(D.pick(l, sc.title)) + '</h2>' + (sc.note ? '<p class="dx-method">' + esc(D.pick(l, sc.note)) + '</p>' : '');
+      if (resume) f = '<button type="button" class="dx-btn" data-act="restart">' + T('Start over', 'ابدأ من جديد') + '</button><button type="button" class="dx-btn pri" data-act="next">' + T('Continue where I left off', 'أكمل من حيث توقفت') + ' ' + arrow + '</button>';
+      else f = '<button type="button" class="dx-btn" data-act="start-deep">' + T('In-depth · about 12 min', 'معمّق · نحو 12 دقيقة') + '</button><button type="button" class="dx-btn pri" data-act="start-express">' + T('Express · about 2 min', 'سريع · نحو دقيقتين') + ' ' + arrow + '</button>';
+    } else if (S.step <= NN()) {
+      h = '<p class="dx-ch">' + (S.mode === 'deep' ? T('Chapter ', 'الفصل ') + sc.ch + ' · ' + esc(D.pick(l, D.CHAPTERS[sc.ch])) : T('Step ', 'الخطوة ') + S.step + T(' of ', ' من ') + NN()) + '</p><h2>' + esc(D.pick(l, sc.title)) + '</h2>' + (sc.note ? '<p class="dx-method">' + esc(D.pick(l, sc.note)) + '</p>' : '');
       h += sc.contact ? '<p class="lead">' + T('Tell us how to reach you. A senior principal will contact you personally to arrange a private first meeting.', 'أخبرنا كيف نصل إليك. سيتواصل معك مسؤول أول شخصيًّا لترتيب لقاء أول خاص.') + '</p>' + contactHtml() : sc.qs.map(qHtml).join('');
       f = '<button type="button" class="dx-btn" data-act="back">' + T('Back', 'السابق') + '</button><button type="button" class="dx-btn pri" id="dxNext" data-act="' + (sc.contact ? 'submit' : 'next') + '">' + (sc.contact ? T('Submit privately', 'إرسال بسرية') : T('Continue', 'متابعة')) + ' ' + arrow + '</button>';
-    } else { h = resultHtml(); f = '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="dx-btn" data-act="edit">' + T('Review & edit my answers', 'مراجعة إجاباتي وتعديلها') + '</button><button type="button" class="dx-btn" data-act="restart">' + T('Start a new one', 'بدء استكشاف جديد') + '</button></div><button type="button" class="dx-btn pri" data-act="finish">' + T('Return to site', 'العودة إلى الموقع') + '</button>'; }
+    } else { h = resultHtml(); f = '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (S.mode !== 'deep' ? '<button type="button" class="dx-btn" data-act="deeper">' + T('Add more depth (optional)', 'أضف المزيد من العمق (اختياري)') + '</button>' : '') + '<button type="button" class="dx-btn" data-act="edit">' + T('Review & edit my answers', 'مراجعة إجاباتي وتعديلها') + '</button><button type="button" class="dx-btn" data-act="restart">' + T('Start a new one', 'بدء استكشاف جديد') + '</button></div><button type="button" class="dx-btn pri" data-act="finish">' + T('Return to site', 'العودة إلى الموقع') + '</button>'; }
     body.innerHTML = h; foot.innerHTML = f; el.querySelector('#dxMain').scrollTop = 0;
   }
 
@@ -139,7 +154,7 @@
     if (t.id === 'dxClose') return close();
     if (t.dataset.pick) {
       var id = t.dataset.pick, q = D.Q[id], v = t.dataset.v;
-      if (q.type === 'single' || (q.type === 'swatch' && q.max === 1)) S.a[id] = S.a[id] === v ? '' : v;
+      if (q.type === 'single' || q.type === 'pair' || (q.type === 'swatch' && q.max === 1)) S.a[id] = S.a[id] === v ? '' : v;
       else { var cur = Array.isArray(S.a[id]) ? S.a[id].slice() : (S.a[id] ? [S.a[id]] : []), ix = cur.indexOf(v); if (ix > -1) cur.splice(ix, 1); else if (!q.max || cur.length < q.max) cur.push(v); S.a[id] = cur; }
       if (id === 'atmos' && S.a.atmos_never && (S.a.atmos || []).indexOf(S.a.atmos_never) > -1) S.a.atmos_never = '';
       if (id === 'atmos_never' && S.a.atmos_never) S.a.atmos = (S.a.atmos || []).filter(function (x) { return x !== S.a.atmos_never; });
@@ -150,9 +165,12 @@
     if (t.dataset.scale) { S.a[t.dataset.scale] = String(S.a[t.dataset.scale]) === t.dataset.v ? '' : t.dataset.v; save(); return refreshGroup(t.closest('.dx-q'), t.dataset.scale); }
     if (t.dataset.c) { S.c[t.dataset.c] = S.c[t.dataset.c] === t.dataset.v ? '' : t.dataset.v; save(); var g = t.parentNode; [].forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === S.c[t.dataset.c]); }); return; }
     var act = t.dataset.act;
-    if (act === 'next') { S.step = Math.min(S.step + 1, N); save(); render(); }
+    if (act === 'next') { S.step = Math.min(S.step + 1, NN()); save(); render(); }
     else if (act === 'back') { S.step = Math.max(S.step - 1, 0); save(); render(); }
-    else if (act === 'restart') { S = { step: 1, a: {}, c: {}, sent: false }; save(); render(); }
+    else if (act === 'start-express') { S.mode = 'express'; S.step = 1; save(); render(); }
+    else if (act === 'start-deep') { S.mode = 'deep'; S.step = 1; save(); render(); }
+    else if (act === 'deeper') { S.mode = 'deep'; S.sent = false; S.step = 1; save(); render(); }
+    else if (act === 'restart') { S = { step: 1, a: {}, c: {}, sent: false, mode: S.mode }; save(); render(); }
     else if (act === 'edit') { S.sent = false; S.step = 1; save(); render(); }
     else if (act === 'submit') submit();
     else if (act === 'download') download();
@@ -171,7 +189,7 @@
 
   function download() {
     var l = lang(), p = D.compute(S.a), lines = ['ORCA DESIGN & BUILD — ' + T('Private Profile', 'الملف الخاص'), '', D.pick(l, D.ARCH[p.archetype]), ''];
-    D.SCREENS.forEach(function (s) { s.qs.forEach(function (id) { var v = D.label(id, S.a[id], l); if (v) lines.push(D.pick(l, D.Q[id]) + '\n  → ' + v + '\n'); }); });
+    SC().forEach(function (s) { s.qs.forEach(function (id) { var v = D.label(id, S.a[id], l); if (v) lines.push(D.pick(l, D.Q[id]) + '\n  → ' + v + '\n'); }); });
     var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ORCA-Private-Profile.txt'; document.body.appendChild(a); a.click(); a.remove();
   }
 
@@ -182,10 +200,10 @@
     if (!(c.phone || '').trim() && !(c.email || '').trim()) { err.textContent = T('Please provide a phone number or email.', 'من فضلك اكتب رقم هاتف أو بريدًا إلكترونيًّا.'); return; }
     if (!c.consent) { err.textContent = T('Please confirm your consent to continue.', 'من فضلك أكّد موافقتك للمتابعة.'); return; }
     busy = true; btn.disabled = true; err.textContent = T('Sending privately…', 'جارٍ الإرسال بسرية…');
-    var clean = {}; Object.keys(S.a).forEach(function (k) { var v = S.a[k]; if (v && (!Array.isArray(v) || v.length)) clean[k] = v; });
+    var clean = {}; Object.keys(S.a).forEach(function (k) { var v = S.a[k]; if (v && (!Array.isArray(v) || v.length)) clean[k] = v; }); clean._mode = S.mode;
     var row = { lang: lang(), name: c.name.trim(), phone: (c.phone || '').trim() || null, email: (c.email || '').trim() || null, channel: c.channel || null, meeting_format: c.mformat || null, meeting_window: (c.mwindow || '').trim() || null, nda_first: !!c.nda, consent: true, invite_label: (window.orcaInviteLabel && window.orcaInviteLabel()) || null, answers: Object.assign({}, clean, { _studies: (window.orcaStudyInterests && window.orcaStudyInterests()) || [] }), profile: D.compute(clean) };
     fetch(DB.url + '/rest/v1/orca_discovery', { method: 'POST', headers: { apikey: DB.key, Authorization: 'Bearer ' + DB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; S.step = N + 1; save(); busy = false; render(); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; S.step = NN() + 1; save(); busy = false; render(); })
       .catch(function () { busy = false; btn.disabled = false; err.innerHTML = esc(T('We could not send this just now. Your answers are saved on this device — please try again, or download them.', 'تعذّر الإرسال الآن. إجاباتك محفوظة على هذا الجهاز — حاول مجددًا أو حمّلها.')) + ' <a href="#" id="dxDl" style="color:#DFC48D">' + T('Download', 'تحميل') + '</a>'; var d = el.querySelector('#dxDl'); if (d) d.onclick = function (ev) { ev.preventDefault(); download(); }; });
   }
 
@@ -196,7 +214,7 @@
     var box = document.getElementById('dxCta');
     if (!box) { box = document.createElement('div'); box.id = 'dxCta'; box.className = 'dx-cta-card'; host.insertBefore(box, card); card.style.display = 'none'; card.id = card.id || 'dxQuick'; }
     var shown = card.style.display !== 'none';
-    box.innerHTML = '<h3>' + T('Begin your Private Discovery', 'ابدأ استكشافك الخاص') + '</h3><p>' + T('Twelve unhurried minutes. Thoughtful questions about how you live, what you feel and what you could never compromise on — so our first meeting begins with you, not with a brochure.', 'اثنتا عشرة دقيقة بلا استعجال. أسئلة متأنية عن كيف تعيش وما تشعر به وما لا تتنازل عنه، لنبدأ لقاءنا الأول بك أنت لا بكتيّب.') + '</p><button type="button" class="dx-btn pri" data-dx-open>' + T('Begin', 'ابدأ') + ' <span class="dx-arrow">→</span></button><div style="margin-top:16px"><a href="#" id="dxQuickT" style="color:#DFC48D;font-size:12px;text-decoration:underline">' + (shown ? T('Hide the quick inquiry', 'إخفاء الاستفسار السريع') : T('Prefer a short note? Quick inquiry', 'تفضّل رسالة قصيرة؟ استفسار سريع')) + '</a></div>';
+    box.innerHTML = '<h3>' + T('Begin your Private Discovery', 'ابدأ استكشافك الخاص') + '</h3><p>' + T('Two minutes, or take your time. Thoughtful questions about how you live, what you feel and what you could never compromise on — so our first meeting begins with you, not with a brochure.', 'دقيقتان فقط، أو خذ وقتك كما تشاء. أسئلة متأنية عن كيف تعيش وما تشعر به وما لا تتنازل عنه، لنبدأ لقاءنا الأول بك أنت لا بكتيّب.') + '</p><button type="button" class="dx-btn pri" data-dx-open>' + T('Begin', 'ابدأ') + ' <span class="dx-arrow">→</span></button><div style="margin-top:16px"><a href="#" id="dxQuickT" style="color:#DFC48D;font-size:12px;text-decoration:underline">' + (shown ? T('Hide the quick inquiry', 'إخفاء الاستفسار السريع') : T('Prefer a short note? Quick inquiry', 'تفضّل رسالة قصيرة؟ استفسار سريع')) + '</a></div>';
     box.querySelector('#dxQuickT').onclick = function (e) { e.preventDefault(); card.style.display = card.style.display === 'none' ? '' : 'none'; ctaInit(); };
   }
   document.addEventListener('DOMContentLoaded', ctaInit); if (document.readyState !== 'loading') ctaInit();

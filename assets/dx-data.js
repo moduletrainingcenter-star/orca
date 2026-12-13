@@ -78,6 +78,15 @@
     l_r1: { type: 'scale', likert: true, dim: 'RST', rev: 0, en: "Looking at greenery or water makes me feel restored.", ar: "النظر إلى الخضرة أو الماء يعيد إليّ توازني.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
     l_r2: { type: 'scale', likert: true, dim: 'RST', rev: 0, en: "I feel best in spaces that are coherent, ordered and legible.", ar: "أرتاح أكثر في الفراغات المتسقة والمنظمة والواضحة.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
     l_r3: { type: 'scale', likert: true, dim: 'RST', rev: 0, en: "Being away from everyday demands, in a special place, restores me.", ar: "الابتعاد عن مشاغل اليوم إلى مكان مميز يعيد إليّ نشاطي.", left: { en: 'Strongly disagree', ar: 'لا أوافق إطلاقًا' }, right: { en: 'Strongly agree', ar: 'أوافق تمامًا' } },
+    scene: { type: 'single', en: 'Friday evening. You open your front door. What do you most want to find?', ar: 'مساء الجمعة. تفتح باب بيتك. ما أكثر ما تتمنى أن تجده؟', opts: [
+      o('silence', 'A home that is utterly still', 'بيتًا ساكنًا تمامًا'), o('glow', 'Warm light and the scent of cooking', 'ضوءًا دافئًا ورائحة طبخ'),
+      o('voices', 'Friends already laughing inside', 'أصدقاء يضحكون في الداخل'), o('view', 'The whole horizon waiting for you', 'الأفق كله في انتظارك')] },
+    p_calm: { type: 'pair', en: 'Which feels more like home?', ar: 'أيهما أقرب إلى بيتك؟', opts: [
+      { v: 'still', en: 'Still and hushed', ar: 'ساكن وهادئ', bg: 'linear-gradient(160deg,#E9E1D3,#9C8D74)' }, { v: 'lively', en: 'Alive and animated', ar: 'نابض بالحياة', bg: 'linear-gradient(160deg,#C57B57,#3B1D14)' }] },
+    p_era: { type: 'pair', en: 'And which language speaks to you?', ar: 'وأي لغة تخاطبك؟', opts: [
+      { v: 'heritage', en: 'Rooted in heritage', ar: 'متجذّرة في التراث', bg: 'linear-gradient(160deg,#B08D57,#4A3322)' }, { v: 'modern', en: 'Clean and contemporary', ar: 'نظيفة ومعاصرة', bg: 'linear-gradient(160deg,#D8DADC,#3A3F45)' }] },
+    p_rich: { type: 'pair', en: 'How rich should a room feel?', ar: 'كم يكون الغنى في الغرفة؟', opts: [
+      { v: 'layered', en: 'Layered and collected', ar: 'طبقات ومقتنيات', bg: 'linear-gradient(160deg,#9A4B55,#3A1E24)' }, { v: 'pure', en: 'Pure and restrained', ar: 'نقية ومتحفظة', bg: 'linear-gradient(160deg,#FAFAF8,#A9A59B)' }] },
     ptype: { type: 'single', en: 'What are we creating?', ar: 'ماذا سنصنع معًا؟', opts: [
       o('villa', 'Private residence / villa', 'مسكن خاص / فيلا'), o('penthouse', 'Penthouse / apartment', 'بنتهاوس / شقة'), o('renovation', 'Renovation of a cherished home', 'تجديد بيت عزيز'),
       o('hospitality', 'Boutique / private hospitality', 'ضيافة خاصة / بوتيك'), o('other', 'Something else', 'شيء آخر')] },
@@ -118,12 +127,25 @@
     { ch: 4, title: { en: 'Atmospheres', ar: 'الأجواء' }, qs: ['atmos', 'atmos_never'] },
     { ch: 4, title: { en: 'Material and light', ar: 'الخامة والضوء' }, qs: ['materials', 'light'] },
     { ch: 4, title: { en: 'Design language', ar: 'اللغة التصميمية' }, qs: ['era', 'ornament'] },
+    { ch: 4, title: { en: 'This or that', ar: 'هذا أم ذاك' }, qs: ['p_calm', 'p_era', 'p_rich'] },
     { ch: 4, title: { en: 'Memory and instinct', ar: 'الذاكرة والحدس' }, qs: ['place', 'childhood', 'never'] },
     { ch: 5, title: { en: 'The project', ar: 'المشروع' }, qs: ['ptype', 'location', 'area', 'stage'] },
     { ch: 5, title: { en: 'Scope and timing', ar: 'النطاق والتوقيت' }, qs: ['disciplines', 'timeline', 'budget'] },
     { ch: 5, title: { en: 'How we work together', ar: 'كيف نعمل معًا' }, qs: ['deciders', 'involve', 'comm'] },
     { ch: 5, title: { en: 'Expectations', ar: 'التوقعات' }, qs: ['fears', 'success', 'failure'] },
     { ch: 6, title: { en: 'Our first meeting', ar: 'لقاؤنا الأول' }, contact: true, qs: [] }
+  ];
+
+  var SCREENS_X = [
+    { title: { en: 'First impressions', ar: 'انطباعات أولى' }, qs: ['scene', 'words'] },
+    { title: { en: 'A quick self-portrait', ar: 'بورتريه سريع لك' }, note: { en: 'Quick, instinctive answers. Adapted from established personality and environmental-psychology models; not a clinical test.', ar: 'إجابات سريعة وعفوية، مستوحاة من نماذج معروفة في علم نفس الشخصية والبيئة، وليست اختبارًا سريريًا.' }, qs: ['l_o1', 'l_c1', 'l_e1', 'l_a1'] },
+    { title: { en: 'A little more about you', ar: 'المزيد عنك' }, qs: ['l_n1', 'l_p1', 'l_s3', 'l_r1'] },
+    { title: { en: 'The atmospheres you love', ar: 'الأجواء التي تحبها' }, qs: ['atmos'] },
+    { title: { en: 'This or that', ar: 'هذا أم ذاك' }, qs: ['light', 'p_calm', 'p_era', 'p_rich'] },
+    { title: { en: 'Life at home', ar: 'الحياة في البيت' }, qs: ['hosting', 'privacy'] },
+    { title: { en: 'The project', ar: 'المشروع' }, qs: ['ptype', 'timeline', 'budget'] },
+    { title: { en: 'What matters most', ar: 'ما يهمك أكثر' }, qs: ['fears', 'success'] },
+    { title: { en: 'Our first meeting', ar: 'لقاؤنا الأول' }, contact: true, qs: [] }
   ];
   var CHAPTERS = { 1: { en: 'Character', ar: 'الشخصية' }, 2: { en: 'Inner profile', ar: 'البروفايل النفسي' }, 3: { en: 'Life', ar: 'نمط الحياة' }, 4: { en: 'Taste', ar: 'الذوق' }, 5: { en: 'Project', ar: 'المشروع' }, 6: { en: 'Meeting', ar: 'اللقاء' } };
 
@@ -148,13 +170,16 @@
   function compute(a) {
     a = a || {};
     var rechargeSerene = { silence: 90, circle: 70, nature: 78, social: 25 }[a.recharge];
+    var nz = function (x) { return x === undefined ? null : x; };
+    var sceneSerene = { silence: 90, glow: 62, voices: 20, view: 58 }[a.scene], scenePriv = { silence: 88, glow: 60, voices: 18, view: 52 }[a.scene];
+    var pairCalm = { still: 88, lively: 18 }[a.p_calm], pairEra = { heritage: 22, modern: 80 }[a.p_era], pairRich = { layered: 22, pure: 80 }[a.p_rich];
     var hostingPriv = { rare: 92, family: 72, monthly: 42, grand: 18 }[a.hosting];
     var psy = psyScores(a);
     var d = {
-      serene: avg([a.mood ? 100 - scale01(a.mood) : null, rechargeSerene === undefined ? null : rechargeSerene, psy.SEN !== undefined ? psy.SEN : null]),
-      priv: avg([scale01(a.privacy), hostingPriv === undefined ? null : hostingPriv, psy.SOL !== undefined ? psy.SOL : null, psy.RES !== undefined ? psy.RES : null, psy.ANO !== undefined ? psy.ANO : null]),
-      cont: avg([scale01(a.era)]),
-      pure: avg([scale01(a.ornament)]),
+      serene: avg([a.mood ? 100 - scale01(a.mood) : null, rechargeSerene === undefined ? null : rechargeSerene, nz(sceneSerene), nz(pairCalm), psy.SEN !== undefined ? psy.SEN : null]),
+      priv: avg([scale01(a.privacy), hostingPriv === undefined ? null : hostingPriv, nz(scenePriv), psy.SOL !== undefined ? psy.SOL : null, psy.RES !== undefined ? psy.RES : null, psy.ANO !== undefined ? psy.ANO : null]),
+      cont: avg([scale01(a.era), nz(pairEra)]),
+      pure: avg([scale01(a.ornament), nz(pairRich)]),
       co: avg([scale01(a.involve)])
     };
     var sc = {
@@ -202,6 +227,47 @@
     notme: { en: 'Validate the mood board with the client before any drawing is developed.', ar: 'اعتمد لوحة الإلهام مع العميل قبل تطوير أي رسم.' },
     contractor: { en: 'Clarify who selects and manages contractors and how performance is guaranteed.', ar: 'وضّح من يختار المقاولين ويديرهم وكيف يُضمن أداؤهم.' }
   };
+
+
+  var TL = {
+    O_hi: ['You are drawn to the unfamiliar. You see beauty where others see the ordinary, and you would rather a home surprise you than repeat itself.', 'تنجذب إلى غير المألوف. ترى الجمال حيث يرى غيرك العادي، وتفضّل بيتًا يفاجئك على بيتٍ يكرّر نفسه.'],
+    O_lo: ['You trust what has proven itself. Timeless things, made well, matter more to you than the novelty of the moment.', 'تثق بما أثبت جدارته. الأشياء الخالدة المتقنة أهم عندك من جِدّة اللحظة.'],
+    C_hi: ['You think in details and finish what you begin. You notice the junction that is slightly off, and you feel it when it is finally right.', 'تفكّر بالتفاصيل وتُنهي ما تبدأ. تلاحظ الوصلة التي تنحرف قليلًا، وتشعر بالارتياح حين تُضبط أخيرًا.'],
+    C_lo: ['You live by feel, not by checklist. You want a home that stays easy and forgiving of your rhythm.', 'تعيش بالإحساس لا بقوائم المهام. تريد بيتًا يبقى سهلًا ومتسامحًا مع إيقاعك.'],
+    E_hi: ['People give you energy. A home, for you, fills easily and gracefully with the people you love.', 'الناس يمنحونك الطاقة. البيت عندك يمتلئ بسهولة ورقيّ بمن تحب.'],
+    E_lo: ['You recharge in quiet and in a small circle. Your home is where you come back to yourself.', 'تستعيد طاقتك في الهدوء وبين دائرة صغيرة. بيتك هو المكان الذي تعود فيه إلى نفسك.'],
+    A_hi: ['You are warm and trusting, and you take quiet pleasure in making others comfortable.', 'أنت دافئ وتثق بالناس، وتجد متعة هادئة في أن تجعل من حولك مرتاحين.'],
+    A_lo: ['You have a discerning eye and high standards. You do not settle for good enough.', 'لديك عين ناقدة ومعايير عالية. لا تقبل بما هو جيد بما يكفي.'],
+    S_hi: ['You stay steady under pressure, and people lean on your calm.', 'تبقى ثابتًا تحت الضغط، ويستند الآخرون إلى هدوئك.'],
+    S_lo: ['You feel the weight of things deeply, so a home that cushions you from the world matters a great deal.', 'تشعر بثقل الأمور بعمق، لذلك يعني لك البيت الذي يحميك من العالم الكثير.'],
+    SOL_hi: ['You need real solitude: a door that closes and a space that asks nothing of you.', 'تحتاج إلى خلوة حقيقية: باب يُغلق ومساحة لا تطلب منك شيئًا.'],
+    SEN_hi: ['You perceive a room with all your senses. Light, sound and scent shape your mood, so they have to be exactly right.', 'تدرك الغرفة بكل حواسك. الضوء والصوت والرائحة تصنع مزاجك، لذا لا بد أن تكون مضبوطة تمامًا.'],
+    RST_hi: ['Greenery, water and a sense of retreat restore you.', 'الخضرة والماء والإحساس بالملاذ يعيدون إليك توازنك.'],
+    ATT_hi: ['Home is where you feel most completely yourself.', 'البيت هو المكان الذي تشعر فيه بأنك أنت تمامًا.']
+  };
+  function portrait(rec, lang) {
+    var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), d = p.dims, ps = p.psy || {}, ix = lang === 'ar' ? 1 : 0, c = [], needs = [];
+    ['O', 'C', 'E', 'A', 'S', 'SOL', 'SEN', 'RST', 'ATT'].forEach(function (k) {
+      var v = ps[k]; if (v === undefined) return;
+      if (v >= 65 && TL[k + '_hi']) c.push({ dev: v - 50, t: TL[k + '_hi'][ix] });
+      else if (v <= 35 && TL[k + '_lo']) c.push({ dev: 50 - v, t: TL[k + '_lo'][ix] });
+    });
+    c.sort(function (x, y) { return y.dev - x.dev; });
+    var lines = c.slice(0, 3).map(function (x) { return x.t; });
+    var N2 = function (en, ar) { needs.push(ix ? ar : en); };
+    if (d.priv >= 65) N2('A true threshold between the public and the private parts of life.', 'عتبة حقيقية بين الجانب العام والجانب الخاص من الحياة.');
+    if (d.serene >= 65) N2('Quiet materials and layered, indirect light.', 'خامات هادئة وإضاءة متدرجة غير مباشرة.');
+    else if (d.serene <= 35) N2('Confident light and bold contrast.', 'ضوء واثق وتباين جريء.');
+    if (a.hosting === 'grand' || a.hosting === 'monthly' || (ps.E !== undefined && ps.E >= 65)) N2('Generous gathering space with a graceful service route.', 'مساحة استقبال سخية بمسار خدمة أنيق.');
+    if (ps.SOL !== undefined && ps.SOL >= 65) N2('A retreat room that is truly yours.', 'غرفة ملاذ هي لك وحدك.');
+    if (ps.SEN !== undefined && ps.SEN >= 65) N2('Acoustic care and glare-free lighting.', 'عناية بالعزل الصوتي وإضاءة بلا وهج.');
+    if (ps.RST !== undefined && ps.RST >= 65) N2('Daily views of greenery or water.', 'إطلالات يومية على الخضرة أو الماء.');
+    if (d.cont <= 40) N2('Craft, memory and a sense of layered richness.', 'حرفة وذاكرة وإحساس بثراء متعدد الطبقات.');
+    else if (d.cont >= 60 && d.pure >= 60) N2('Restraint: fewer things, chosen better.', 'اقتصاد في التفاصيل: أشياء أقل، مختارة بعناية.');
+    var w = (Array.isArray(a.words) ? a.words : []).map(function (x) { var t = label('words', x, lang); return ix ? t : String(t).toLowerCase(); }).filter(Boolean), words = '';
+    if (w.length) words = ix ? 'سيصفك أقرب الناس إليك بأنك ' + w.join(' و') + '.' : 'Those closest to you would describe you as ' + w.slice(0, -1).join(', ') + (w.length > 1 ? ' and ' : '') + w[w.length - 1] + '.';
+    return { words: words, lines: lines, needs: needs.slice(0, 4) };
+  }
 
   function brief(rec, lang) {
     var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), d = p.dims, L = lang || 'en';
@@ -255,5 +321,5 @@
       refs: [a.place, a.childhood, a.tuesday].filter(Boolean), never: a.never || '' };
   }
 
-  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
+  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, SCREENS_X: SCREENS_X, portrait: portrait, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
 })(window);

@@ -52,10 +52,11 @@
     var sub = q.max && q.type !== 'scale' ? '<div class="sub">' + T('Choose up to ' + q.max, 'اختر حتى ' + q.max) + '</div>' : (q.optional ? '<div class="sub">' + T('Optional — skip if you prefer to discuss in person', 'اختياري — يمكنك تخطيه وفتحه في اللقاء') + '</div>' : '');
     out += '<span class="ql" id="ql-' + id + '">' + esc(t) + '</span>' + sub;
     if (q.type === 'single' || q.type === 'multi') {
-      out += '<div class="' + (q.opts.length > 7 || q.type === 'multi' && q.opts.every(function (o) { return o.en.length < 18; }) ? 'dx-chips' : 'dx-opts') + '" role="group" aria-labelledby="ql-' + id + '">';
-      q.opts.forEach(function (o) {
+      var art = window.DXART && window.DXART[id];
+      out += '<div class="' + (art ? 'dx-cards' : (q.opts.length > 7 || q.type === 'multi' && q.opts.every(function (o) { return o.en.length < 18; }) ? 'dx-chips' : 'dx-opts')) + '" role="group" aria-labelledby="ql-' + id + '">';
+      q.opts.forEach(function (o, oi) {
         var on = q.type === 'multi' ? (v || []).indexOf(o.v) > -1 : v === o.v;
-        out += '<button type="button" class="dx-opt" data-pick="' + id + '" data-v="' + o.v + '" aria-pressed="' + on + '">' + esc(D.pick(l, o)) + '</button>';
+        out += '<button type="button" class="dx-opt' + (art ? ' dx-card' : '') + '" data-pick="' + id + '" data-v="' + o.v + '" aria-pressed="' + on + '">' + (art && art[oi] ? '<span class="art">' + art[oi] + '</span><b>' + esc(D.pick(l, o)) + '</b>' : esc(D.pick(l, o))) + '</button>';
       });
       out += '</div>';
     } else if (q.type === 'pair') {
@@ -81,6 +82,10 @@
       out += '<textarea data-text="' + id + '" maxlength="600" aria-labelledby="ql-' + id + '">' + esc(v || '') + '</textarea>';
     } else if (q.type === 'line') {
       out += '<input type="text" data-text="' + id + '" maxlength="120" aria-labelledby="ql-' + id + '" value="' + esc(v || '') + '">';
+    }
+    if (q.type === 'single' || q.type === 'multi' || q.type === 'pair' || q.type === 'swatch') {
+      var ov = S.a[id + '__other'] || '';
+      out += '<div class="dx-other' + (ov ? ' open' : '') + '"><button type="button" class="dx-oth-b" data-other="' + id + '" aria-expanded="' + (!!ov) + '">+ ' + T('Add your own answer', 'أضف إجابتك الخاصة') + '</button><input type="text" data-text="' + id + '__other" maxlength="200" placeholder="' + T('Write it in your own words…', 'اكتبها بكلماتك…') + '" aria-label="' + T('Your own answer', 'إجابتك الخاصة') + '" value="' + esc(ov) + '"></div>';
     }
     return out + '</div>';
   }
@@ -150,8 +155,9 @@
   }
 
   function onClick(e) {
-    var t = e.target.closest('[data-pick],[data-scale],[data-act],[data-c],#dxClose'); if (!t) return;
+    var t = e.target.closest('[data-pick],[data-scale],[data-act],[data-c],[data-other],#dxClose'); if (!t) return;
     if (t.id === 'dxClose') return close();
+    if (t.dataset.other) { var bx = t.parentNode; bx.classList.toggle('open'); t.setAttribute('aria-expanded', bx.classList.contains('open')); var ip = bx.querySelector('input'); if (bx.classList.contains('open') && ip) ip.focus(); return; }
     if (t.dataset.pick) {
       var id = t.dataset.pick, q = D.Q[id], v = t.dataset.v;
       if (q.type === 'single' || q.type === 'pair' || (q.type === 'swatch' && q.max === 1)) S.a[id] = S.a[id] === v ? '' : v;
@@ -189,7 +195,7 @@
 
   function download() {
     var l = lang(), p = D.compute(S.a), lines = ['ORCA DESIGN & BUILD — ' + T('Private Profile', 'الملف الخاص'), '', D.pick(l, D.ARCH[p.archetype]), ''];
-    SC().forEach(function (s) { s.qs.forEach(function (id) { var v = D.label(id, S.a[id], l); if (v) lines.push(D.pick(l, D.Q[id]) + '\n  → ' + v + '\n'); }); });
+    SC().forEach(function (s) { s.qs.forEach(function (id) { var v = D.label(id, S.a[id], l); if (S.a[id + '__other']) v = (v ? v + ' · ' : '') + S.a[id + '__other']; if (v) lines.push(D.pick(l, D.Q[id]) + '\n  → ' + v + '\n'); }); });
     var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ORCA-Private-Profile.txt'; document.body.appendChild(a); a.click(); a.remove();
   }
 

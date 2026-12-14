@@ -191,3 +191,21 @@ html[dir=rtl] .dx-pair .dx-opt b{font-family:"Tajawal",sans-serif;font-size:17px
 .dx-foot{flex-wrap:wrap}
 .dx-foot .dx-btn{white-space:nowrap;flex-shrink:0}
 @media(max-width:560px){.dx-foot>div{width:100%}.dx-foot .dx-btn.pri[data-act=finish]{width:100%;justify-content:center}}
+
+/* illustrated answer cards + own-answer field */
+.dx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dx-card{padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;text-align:start;border-radius:16px}
+.dx-card .art{display:block;aspect-ratio:3/2;overflow:hidden}
+.dx-card .art svg{display:block;width:100%;height:100%}
+.dx-card b{display:block;padding:11px 12px 12px;font:600 13.5px/1.35 "Plus Jakarta Sans",sans-serif;color:#EDE4D2}
+html[dir=rtl] .dx-card b{font-family:"Tajawal",sans-serif;font-size:15.5px}
+.dx-card[aria-pressed=true]{border-color:#DFC48D;box-shadow:0 0 0 2px rgba(223,196,141,.4);background:rgba(223,196,141,.12)}
+.dx-card[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;background:#DFC48D;color:#0A0A0B;display:grid;place-items:center;font-size:13px;font-weight:700}
+.dx-card{position:relative;transition:transform .25s,border-color .25s}
+.dx-card:hover{transform:translateY(-2px)}
+.dx-other{margin-top:12px}
+.dx-oth-b{background:none;border:0;color:#DFC48D;font:600 12.5px/1 "Plus Jakarta Sans",sans-serif;cursor:pointer;padding:10px 2px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+html[dir=rtl] .dx-oth-b{font-family:"Tajawal",sans-serif;font-size:15px}
+.dx-other input{display:none;width:100%;margin-top:4px}
+.dx-other.open input{display:block}
+@media(max-width:420px){.dx-cards{grid-template-columns:repeat(2,1fr);gap:10px}.dx-card b{font-size:12.5px;padding:9px 10px 10px}}

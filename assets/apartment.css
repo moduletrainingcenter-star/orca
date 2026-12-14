@@ -70,3 +70,6 @@ html[dir=rtl] .res-pal small,html[dir=rtl] .res-pal span{font-family:"Tajawal",s
  .res-pal{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.res-cover,.res-swatch,.res-enter{transition:none}.res-sum{animation:none}}
+
+.res-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
+.res-cover,.res-top,.res-panel,.res-sum{z-index:2}

@@ -77,12 +77,12 @@
   function opt(cat, id) { var l = OPT[cat]; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return l[0]; }
   function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   function mixc(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
-  var ev = 0;
+  var ev = 0, shadowList = [], collect = false;
   function C(c, f) {
     var r = c[0] * f, g = c[1] * f, b = c[2] * f;
     if (ev > 0.001) {
-      r = r * (1 - .46 * ev) + 10 * ev; g = g * (1 - .5 * ev) + 12 * ev; b = b * (1 - .36 * ev) + 30 * ev;
-      r *= 1 + .07 * ev;
+      r = r * (1 - .38 * ev) + 18 * ev; g = g * (1 - .46 * ev) + 12 * ev; b = b * (1 - .5 * ev) + 16 * ev;
+      r *= 1 + .1 * ev; g *= 1 + .03 * ev;
     }
     return 'rgb(' + Math.max(0, Math.min(255, r | 0)) + ',' + Math.max(0, Math.min(255, g | 0)) + ',' + Math.max(0, Math.min(255, b | 0)) + ')';
   }
@@ -107,9 +107,11 @@
   function poly(pts, fill, ex) { return '<polygon points="' + pts.map(pp).join(' ') + '" fill="' + fill + '" stroke="' + fill + '" stroke-width=".5" stroke-linejoin="round"' + (ex || '') + '/>'; }
   function B(x, y, z, w, d, h, c, o) {
     o = o || {}; var fT = o.t || 1, fL = o.l || .8, fR = o.r || .62;
+    if (collect && z === 0 && h >= .3) shadowList.push([x, y, w, d, h]);
     return poly([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], C(c, fL)) +
       poly([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]], C(c, fR)) +
-      poly([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], C(c, fT));
+      poly([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], C(c, fT)) +
+      (h >= .1 ? LN([x, y + d, z + h], [x + w, y + d, z + h], 'rgba(255,255,255,.24)', .8) + LN([x + w, y + d, z + h], [x + w, y, z + h], 'rgba(255,255,255,.14)', .8) + LN([x, y + d, z], [x + w, y + d, z], 'rgba(0,0,0,.18)', .8) : '');
   }
   function CY(cx, cy, z, r, h, c) {
     var a = P(cx, cy, z), b = P(cx, cy, z + h), rx = 1.2247 * r * S, ry = .7071 * r * S;
@@ -177,6 +179,7 @@
 
   /* ---------- furniture per room ---------- */
   var glows = [];
+  function grain(x, y, z, w, d) { var s = '', i; for (i = 1; i < 6; i++) s += LN([x + .08, y + d * i / 6, z], [x + w - .08, y + d * i / 6 + (i % 2 ? .03 : -.03), z], 'rgba(0,0,0,.11)', .6); return s; }
   function U(k, s) { return { k: k, s: s }; }
   function glow(x, y, z, r) { glows.push([x, y, z, r]); }
 
@@ -193,7 +196,7 @@
       it.push(U(p[0] + 1.2 + p[1] + 1.2, B(p[0], p[1], 0, 1.2, 1.2, .35, F) + B(p[0] + .8, p[1], .35, .4, 1.2, .8, F) + B(p[0], p[1], .35, 1.0, .25, .4, F) + B(p[0], p[1] + .95, .35, 1.0, .25, .4, F) + B(p[0] + .15, p[1] + .25, .35, .65, .7, .15, mixc(F, WHITE, .12))));
     });
     // coffee table
-    it.push(U(4.4 + 3.8, B(3.0, 2.3, 0, 1.4, 1.5, .08, DARK) + B(3.0, 2.3, .08, 1.4, 1.5, .34, W) + B(3.1, 2.4, .42, .35, .35, .06, A)));
+    it.push(U(4.4 + 3.8, B(3.0, 2.3, 0, 1.4, 1.5, .08, DARK) + B(3.0, 2.3, .08, 1.4, 1.5, .34, W) + grain(3.0, 2.3, .42, 1.4, 1.5) + B(3.1, 2.4, .42, .35, .35, .06, A)));
     // console + art + lamp
     it.push(U(6.2 + 1.0, B(3.2, .24, 0, 3.0, .6, .62, W) + CY(4.0, .55, .62, .22, .28, mixc(A, WHITE, .2)) + B(5.2, .35, .62, .5, .3, .08, A)));
     it.push(U(7.8 + 1.4, CY(7.4, .8, 0, .32, .42, [120, 88, 62]) + CY(7.4, .8, .42, .08, .8, GREEN2) + EL(7.4, .8, 1.3, .55, GREEN, 1) + EL(7.4, .8, 1.6, .38, GREEN2, 1)));
@@ -204,7 +207,7 @@
   function dining(c) {
     var it = [], F = c.fabric, W = c.wood, A = c.accent;
     it.push(U(-1, B(9.1, .9, 0, 4.0, 3.2, .03, mixc(F, A, .25), { l: .9, r: .8 })));
-    it.push(U(12.6 + 3.4, B(9.6, 1.5, .0, .15, .15, .72, W) + B(12.45, 1.5, 0, .15, .15, .72, W) + B(9.6, 3.2, 0, .15, .15, .72, W) + B(12.45, 3.2, 0, .15, .15, .72, W) + B(9.4, 1.35, .72, 3.35, 2.1, .08, W)));
+    it.push(U(12.6 + 3.4, B(9.6, 1.5, .0, .15, .15, .72, W) + B(12.45, 1.5, 0, .15, .15, .72, W) + B(9.6, 3.2, 0, .15, .15, .72, W) + B(12.45, 3.2, 0, .15, .15, .72, W) + B(9.4, 1.35, .72, 3.35, 2.1, .08, W) + grain(9.4, 1.35, .8, 3.35, 2.1)));
     [10.3, 11.3, 12.3].forEach(function (x) { it.push(U(x + .5 + 1.1, B(x, .75, 0, .55, .55, .5, F) + B(x, .75, .5, .55, .1, .45, F))); });
     [10.3, 11.3, 12.3].forEach(function (x) { it.push(U(x + .55 + 3.95, B(x, 3.5, 0, .55, .55, .5, F) + B(x, 4.0, .5, .55, .1, .45, F))); });
     it.push(U(13.2 + 2.2, B(12.9, 1.4, .0, .55, .55, .5, F) + B(13.4, 1.4, .5, .1, .55, .45, F)));
@@ -265,23 +268,47 @@
     '<linearGradient id="resGD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2f0"/><stop offset="1" stop-color="#f5efe2"/></linearGradient>' +
     '<linearGradient id="resGE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1630"/><stop offset=".6" stop-color="#2d2b4a"/><stop offset="1" stop-color="#7a5a52"/></linearGradient>' +
     '<radialGradient id="resGlow"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".85"/><stop offset=".45" stop-color="#ffb866" stop-opacity=".28"/><stop offset="1" stop-color="#ffb866" stop-opacity="0"/></radialGradient>' +
+    '<filter id="resBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>' +
+    '<filter id="resBlur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>' +
+    '<linearGradient id="resSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></linearGradient>' +
+    '<linearGradient id="resWallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>' +
     '</defs>';
 
   function render() {
     ev = disp.ev; glows = [];
     var o = [DEFS];
+    shadowList = []; collect = true;
+    var items = [];
+    ROOMS.forEach(function (r) { BUILD[r.id](disp.rooms[r.id]).forEach(function (i) { items.push(i); }); });
+    collect = false;
     // plinth
     o.push(B(0, 0, -.4, 14, 10, .4, [34, 30, 26], { l: .9, r: .7 }));
     ROOMS.forEach(function (r) { o.push(floorSvg(r)); });
-    // sun patches
-    o.push(poly([[2.4, .3, 0], [6.8, .3, 0], [7.9, 3.5, 0], [3.5, 3.5, 0]], 'rgba(255,244,214,' + (.2 * (1 - ev)).toFixed(3) + ')'));
-    o.push(poly([[9.4, .3, 0], [12.8, .3, 0], [13.8, 3.2, 0], [10.4, 3.2, 0]], 'rgba(255,244,214,' + (.18 * (1 - ev)).toFixed(3) + ')'));
+    // floor sheen, contact shadows, wall occlusion, sun
+    ROOMS.forEach(function (r) {
+      var op = disp.rooms[r.id].fpat === 'marble' ? .7 : disp.rooms[r.id].fpat === 'tile' ? .4 : .28;
+      o.push(poly([[r.x, r.y, 0], [r.x + r.w, r.y, 0], [r.x + r.w, r.y + r.d, 0], [r.x, r.y + r.d, 0]], 'url(#resSheen)', ' opacity="' + op + '" pointer-events="none"'));
+    });
+    var shA = (.34 * (1 - .3 * ev)).toFixed(3), sh = '<g filter="url(#resBlur)">';
+    shadowList.forEach(function (q) {
+      var x = q[0], y = q[1], w = q[2], d = q[3], a = Math.min(1.1, q[4] * .5), b = Math.min(.8, q[4] * .35);
+      sh += poly([[x, y, 0], [x + w, y, 0], [x + w + a, y + b, 0], [x + w + a, y + d + b, 0], [x + a, y + d + b, 0], [x, y + d, 0]], 'rgba(0,0,0,' + shA + ')');
+    });
+    o.push(sh + '</g>');
+    o.push('<g filter="url(#resBlur2)">' +
+      poly([[.22, .22, 0], [14, .22, 0], [14, .85, 0], [.22, .85, 0]], 'rgba(0,0,0,.22)') + poly([[.22, .22, 0], [.85, .22, 0], [.85, 10, 0], [.22, 10, 0]], 'rgba(0,0,0,.22)') + '</g>');
+    o.push('<g filter="url(#resBlur2)">' +
+      poly([[2.4, .3, 0], [6.8, .3, 0], [7.9, 3.5, 0], [3.5, 3.5, 0]], 'rgba(255,244,214,' + (.26 * (1 - ev)).toFixed(3) + ')') +
+      poly([[9.4, .3, 0], [12.8, .3, 0], [13.8, 3.2, 0], [10.4, 3.2, 0]], 'rgba(255,244,214,' + (.24 * (1 - ev)).toFixed(3) + ')') + '</g>');
     // outer back walls
     var wl = wallC('living'), wd = wallC('dining'), wm = wallC('master');
     o.push(B(0, 0, 0, 8, .22, H, wl, { l: .92, r: .7, t: 1.08 }));
     o.push(B(8, 0, 0, 6, .22, H, wd, { l: .92, r: .7, t: 1.08 }));
     o.push(B(0, .22, 0, .22, 5.78, H, wl, { l: .92, r: .7, t: 1.08 }));
     o.push(B(0, 6, 0, .22, 4, H, wm, { l: .92, r: .7, t: 1.08 }));
+    var tw = .22;
+    o.push(poly([[0, tw, 0], [14, tw, 0], [14, tw, H], [0, tw, H]], 'url(#resWallG)', ' pointer-events="none"') + poly([[tw, .22, 0], [tw, 10, 0], [tw, 10, H], [tw, .22, H]], 'url(#resWallG)', ' pointer-events="none"'));
+    o.push(poly([[0, tw, 0], [14, tw, 0], [14, tw, .14], [0, tw, .14]], C(WHITE, .88)) + poly([[tw, .22, 0], [tw, 10, 0], [tw, 10, .14], [tw, .22, .14]], C(WHITE, .7)));
     o.push(winY0(2.0, 6.8, .7, 2.6, disp.rooms.living.fabric));
     o.push(winY0(9.3, 12.8, .8, 2.55, disp.rooms.dining.fabric));
     o.push(winX0(6.5, 9.5, 1.45, 2.7, disp.rooms.master.fabric));
@@ -290,8 +317,6 @@
     o.push(poly([[.23, 1.7, 1.5], [.23, 4.3, 1.5], [.23, 4.3, 2.45], [.23, 1.7, 2.45]], C([40, 34, 28], .9)) + poly([[.24, 1.8, 1.6], [.24, 4.2, 1.6], [.24, 4.2, 2.35], [.24, 1.8, 2.35]], C(mixc(WHITE, ac, .28), .9)) +
       poly([[.25, 2.1, 1.7], [.25, 3.5, 1.7], [.25, 3.1, 2.2], [.25, 2.3, 2.25]], C(ac, .85)) + LN([.25, 2.0, 1.95], [.25, 4.0, 2.1], C([40, 34, 28], 1), 1.4));
     // items
-    var items = [];
-    ROOMS.forEach(function (r) { BUILD[r.id](disp.rooms[r.id]).forEach(function (i) { items.push(i); }); });
     PARTS.forEach(function (p) {
       var w = wallC(p[4]);
       items.push(U(p[0] + p[2] + p[1] + p[3] - .01, B(p[0], p[1], 0, p[2], p[3], PH, w, { l: .9, r: .7, t: 1.1 })));

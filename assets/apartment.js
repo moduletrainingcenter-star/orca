@@ -416,7 +416,7 @@
       T('Step inside a model residence. Move between the rooms, change the walls, floors and fabrics, and watch the light turn from day to evening. Every choice is a glimpse of your taste.', 'ادخل إلى مسكنٍ نموذجي. تنقّل بين الغرف، وبدّل ألوان الجدران والأرضيات والأقمشة، وشاهد الضوء ينتقل من النهار إلى المساء. كل اختيار هو لمحة من ذوقك.') + '</p>';
     document.getElementById('resCover').innerHTML = '<div class="res-cover-in"><button type="button" class="res-enter" id="resEnter"><span>' + T('Enter the residence', 'ادخل المسكن') + '</span></button><small>' + T('Design study · illustrative model', 'دراسة تصميمية · نموذج توضيحي') + '</small></div>';
     svg.setAttribute('aria-label', T('Interactive model apartment', 'شقة نموذجية تفاعلية'));
-    renderTop(); renderPanel(); renderSum();
+    renderTop(); renderPanel(); renderSum(); if (window.__seedNote) window.__seedNote();
   }
   function renderTop() {
     var h = '<div class="res-chips">' + '<button type="button" data-room="all" class="' + (selRoom === 'all' ? 'on' : '') + '">' + T('Overview', 'نظرة عامة') + '</button>';
@@ -507,7 +507,57 @@
     else visible = true;
   }
 
-  build(); renderText(); render(); setVB(fitView('all', .06)); bind(); startIdle();
+  /* ---------- seed from the guest's discovery answers ---------- */
+  var TASTE = {
+    limestone:  { wall: 'ivory', floor: 'limestone', fabric: 'sand', wood: 'oak', accent: 'gold' },
+    walnut:     { wall: 'champagne', floor: 'walnut', fabric: 'camel', wood: 'walnut', accent: 'gold' },
+    charcoal:   { wall: 'charcoal', floor: 'slate', fabric: 'slate', wood: 'ebony', accent: 'gold' },
+    terracotta: { wall: 'terracotta', floor: 'travertine', fabric: 'camel', wood: 'walnut', accent: 'rust' },
+    forest:     { wall: 'olive', floor: 'oak', fabric: 'emerald', wood: 'smoked', accent: 'teal' },
+    marble:     { wall: 'ivory', floor: 'marble', fabric: 'ivory', wood: 'ash', accent: 'gold' },
+    midnight:   { wall: 'navy', floor: 'slate', fabric: 'slate', wood: 'ebony', accent: 'ink' },
+    gallery:    { wall: 'greige', floor: 'marble', fabric: 'ivory', wood: 'ash', accent: 'ink' }
+  };
+  function readAnswers() {
+    try { var st = JSON.parse(localStorage.getItem('orca_dx_v1') || 'null'); return st && st.a ? st.a : null; } catch (e) { return null; }
+  }
+  function validOpt(cat, id) { return OPT[cat].some(function (x) { return x.id === id; }); }
+  function seedFromDiscovery(force) {
+    var a = readAnswers(); if (!a) return false;
+    var at = Array.isArray(a.atmos) ? a.atmos.filter(function (x) { return TASTE[x]; }) : (TASTE[a.atmos] ? [a.atmos] : []);
+    if (!at.length) return false;
+    if (!force) { try { if (localStorage.getItem('orca_apt')) return false; } catch (e) {} }
+    var order = { living: 0, dining: 0, kitchen: 0, master: 1, bath: 2 };
+    ROOMS.forEach(function (r) {
+      var t = TASTE[at[Math.min(order[r.id] || 0, at.length - 1)]], o = {};
+      Object.keys(DEF).forEach(function (k) { o[k] = validOpt(k, t[k]) ? t[k] : DEF[k]; });
+      if (a.p_rich === 'pure' && r.id !== 'master' && validOpt('wall', 'ivory') && o.wall !== 'navy' && o.wall !== 'charcoal') o.wall = 'ivory';
+      state.sel[r.id] = o;
+    });
+    state.ev = (a.light === 'lowlit' || a.light === 'golden') ? 1 : 0;
+    state.seeded = true; persist();
+    try { localStorage.setItem('orca_apt_seeded', '1'); } catch (e) {}
+    return true;
+  }
+  window.__seedNote = function () { seededNote(); };
+  function seededNote() {
+    var h = document.getElementById('resHead'); if (!h) return;
+    var old = h.querySelector('.res-seeded'); if (old) old.remove();
+    if (!state.seeded) return;
+    var d = document.createElement('div'); d.className = 'res-seeded';
+    d.innerHTML = '<span></span>' + T('Pre-styled from your answers: the home we imagine for you. Change anything you like.', 'جُهّز من إجاباتك: البيت الذي نتخيله لك. غيّر فيه ما تشاء.');
+    h.appendChild(d);
+  }
+  window.addEventListener('orca:discovery', function () {
+    if (seedFromDiscovery(true)) {
+      ROOMS.forEach(function (r) { disp.rooms[r.id] = targetOf(state.sel[r.id]); });
+      renderText(); tween(state.ev, null, 900); seededNote();
+    }
+  });
+  try { if (localStorage.getItem('orca_apt_seeded') === '1' && !localStorage.getItem('orca_apt')) localStorage.removeItem('orca_apt_seeded'); } catch (e) {}
+  seedFromDiscovery(false);
+
+  build(); renderText(); render(); setVB(fitView('all', .06)); bind(); startIdle(); seededNote();
   window.orcaApartment = function () {
     var L = state.sel.living, o = {}; ROOMS.forEach(function (r) { o[r.id] = Object.assign({}, state.sel[r.id]); });
     return { rooms: o, evening: !!state.ev };

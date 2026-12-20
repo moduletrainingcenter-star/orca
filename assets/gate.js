@@ -8,6 +8,7 @@
   function T(en, ar) { return lang() === 'ar' ? ar : en; }
   function load() { try { var r = JSON.parse(localStorage.getItem(SK) || 'null'); if (r && r.ok) { state.ok = true; state.label = r.label || ''; } } catch (e) {} }
   function save() { try { localStorage.setItem(SK, JSON.stringify({ ok: state.ok, label: state.label })); } catch (e) {} }
+  function fire() { try { window.dispatchEvent(new Event('orca:entered')); } catch (e) {} }
   window.orcaInviteLabel = function () { return state.label || ''; };
 
   function redeem(code) {
@@ -56,7 +57,7 @@
     if (code.length < 8) { err.textContent = T('Please enter the full code.', 'من فضلك أدخل الكود كاملًا.'); return; }
     err.textContent = T('Verifying…', 'جارٍ التحقق…');
     redeem(code).then(function (r) {
-      if (r && r.ok) { state.ok = true; state.label = r.label || ''; save(); panel.style.display = 'none'; origEnter(); welcomeInHero(); }
+      if (r && r.ok) { state.ok = true; state.label = r.label || ''; save(); panel.style.display = 'none'; origEnter(); welcomeInHero(); fire(); }
       else err.textContent = T('This code is not valid, has expired, or has reached its limit.', 'هذا الكود غير صالح أو منتهي أو استُنفد عدد مرات استخدامه.');
     }).catch(function () { err.textContent = T('Connection problem. Please try again.', 'مشكلة في الاتصال. حاول مرة أخرى.'); });
   }
@@ -65,8 +66,8 @@
     window.enterVipExperience = function (langChoice) {
       if (A.inviteRequired === false) { return origEnter.apply(this, arguments); }
       if (langChoice && langChoice !== lang()) { try { toggleLanguage(); } catch (e) {} }
-      if (state.ok && (new URLSearchParams(location.search).get('invite') || sessionStorage.getItem('orca_inv_s'))) { try { sessionStorage.setItem('orca_inv_s', '1'); } catch (e) {} origEnter(); welcomeInHero(); return; }
-      if (state.ok) { try { sessionStorage.setItem('orca_inv_s', '1'); } catch (e) {} origEnter(); welcomeInHero(); return; }
+      if (state.ok && (new URLSearchParams(location.search).get('invite') || sessionStorage.getItem('orca_inv_s'))) { try { sessionStorage.setItem('orca_inv_s', '1'); } catch (e) {} origEnter(); welcomeInHero(); fire(); return; }
+      if (state.ok) { try { sessionStorage.setItem('orca_inv_s', '1'); } catch (e) {} origEnter(); welcomeInHero(); fire(); return; }
       showCode();
     };
     load();

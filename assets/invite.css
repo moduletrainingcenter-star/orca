@@ -1,0 +1,51 @@
+
+/* ORCA sealed invitation */
+html.env-lock{overflow:hidden}
+.env{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .9s ease;color:#EDE6D8;font-family:'Cormorant Garamond','Amiri',serif}
+.env.in{opacity:1}.env.bye{opacity:0;pointer-events:none}
+.env-bg{position:absolute;inset:0;background:radial-gradient(900px 600px at 50% 40%,#1b1712 0%,#0A0A0B 70%)}
+.env-skip{position:absolute;top:18px;inset-inline-end:18px;background:none;border:1px solid rgba(223,196,141,.3);color:rgba(237,230,216,.7);padding:8px 16px;border-radius:99px;font:600 12px 'Plus Jakarta Sans','Tajawal',sans-serif;letter-spacing:.08em;cursor:pointer;z-index:3}
+.env-skip:hover{border-color:#DFC48D;color:#DFC48D}
+.env-stage{position:relative;z-index:2;width:min(92vw,520px);max-height:100svh;text-align:center;padding:20px 0;display:flex;flex-direction:column;align-items:center}
+.env-pre{font:600 11px 'Plus Jakarta Sans','Tajawal',sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#C8A664;transition:opacity .8s}
+[dir=rtl] .env-pre{letter-spacing:.04em;font-size:13px}
+.env-name{font-size:clamp(30px,8vw,46px);line-height:1.15;margin:10px 0 26px;color:#F3EBDC;font-style:italic;transition:opacity .8s}
+[dir=rtl] .env-name{font-style:normal}
+.env-wrap{position:relative;width:min(86vw,420px);aspect-ratio:1.5;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.env-back,.env-front{position:absolute;inset:0;border-radius:6px}
+.env-back{background:linear-gradient(160deg,#2a231a,#171310);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px rgba(223,196,141,.25)}
+.env-front{clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);background:linear-gradient(165deg,#3a3024,#201a14);z-index:4;box-shadow:inset 0 0 0 1px rgba(223,196,141,.22)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:60%;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#4a3d2c,#2f261c);transform-origin:top center;transition:transform .9s cubic-bezier(.5,0,.2,1),z-index 0s .45s;z-index:5;box-shadow:inset 0 0 0 1px rgba(223,196,141,.25)}
+.env.flap .env-flap{transform:rotateX(180deg);z-index:1}
+.env-letter{position:absolute;left:5%;right:5%;top:6%;bottom:6%;background:linear-gradient(180deg,#F3EBDC,#E4D9C3);color:#2a2218;border-radius:3px;z-index:3;transition:transform 1.3s cubic-bezier(.2,.7,.2,1);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.env.out .env-letter{transform:translateY(-62%);z-index:6}
+.env-lt{padding:20px 22px;opacity:0;transition:opacity 1s .4s;text-align:start}
+.env.out .env-lt{opacity:1}
+.env-mark{width:34px;height:auto;display:block;margin:0 auto 10px;opacity:.9}
+.env-to{font-size:19px;margin:0 0 8px}.env-to em{color:#8a6a2f}
+.env-p{font-size:15px;line-height:1.5;margin:0 0 7px}
+.env-sig{width:110px;height:28px;stroke:#8a6a2f;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420}
+.env.read .env-sig{animation:envsig 2.2s .2s ease forwards}
+@keyframes envsig{to{stroke-dashoffset:0}}
+.env-sg{font:700 10px 'Plus Jakarta Sans','Tajawal',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:2px 0 10px;color:#6b5420}
+[dir=rtl] .env-sg{letter-spacing:.02em;font-size:12px}
+.env-go{display:none;border:0;background:linear-gradient(135deg,#DFC48D,#C8A664);color:#1a140c;font:700 12px 'Plus Jakarta Sans','Tajawal',sans-serif;letter-spacing:.14em;padding:10px 26px;border-radius:99px;cursor:pointer}
+.env.read .env-go{display:inline-block}
+.env-seal{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:0;z-index:7;cursor:pointer;background:radial-gradient(circle at 35% 30%,#e9d39f,#b58b3e 55%,#7d5a22);box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 -3px 6px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.35);animation:envpulse 2.6s ease-in-out infinite;transition:transform .5s,opacity .5s}
+.env-seal img{width:30px;height:auto;filter:brightness(.25) sepia(.6);opacity:.75}
+.env-seal:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@keyframes envpulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 0 0 rgba(223,196,141,.45),inset 0 -3px 6px rgba(0,0,0,.35)}50%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 0 14px rgba(223,196,141,0),inset 0 -3px 6px rgba(0,0,0,.35)}}
+.env.opened .env-seal{animation:none;transform:scale(1.25) rotate(12deg);opacity:0}
+.env-hint{margin-top:22px;font:500 12px 'Plus Jakarta Sans','Tajawal',sans-serif;letter-spacing:.18em;color:rgba(237,230,216,.6);transition:opacity .6s}
+[dir=rtl] .env-hint{letter-spacing:.02em;font-size:14px}
+.env.read .env-pre,.env.read .env-name{opacity:.0}
+.env.read .env-wrap{transform:translateY(70px) scale(1.08)}
+.env.read .env-back,.env.read .env-front,.env.read .env-flap{opacity:.0;transition:opacity 1s}
+.env.read .env-letter{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:min(88vw,400px);margin:-30px auto 0}
+.env.read .env-wrap{aspect-ratio:auto;width:auto;transform:none}
+@media (max-width:480px){.env-p{font-size:14px}.env-lt{padding:16px 18px}}
+@media (prefers-reduced-motion:reduce){.env,.env-wrap,.env-letter,.env-flap,.env-seal{transition:none!important;animation:none!important}.env-sig{stroke-dashoffset:0;animation:none!important}}
+/* residence seeded note */
+.res-seeded{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:8px 16px;border:1px solid rgba(223,196,141,.3);border-radius:99px;font:500 13px 'Plus Jakarta Sans','Tajawal',sans-serif;color:#DFC48D;background:rgba(223,196,141,.06)}
+.res-seeded span{width:7px;height:7px;border-radius:50%;background:#DFC48D;box-shadow:0 0 10px #DFC48D}
+[dir=rtl] .env-to em{font-style:normal}

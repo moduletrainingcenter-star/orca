@@ -209,7 +209,7 @@
     var clean = {}; Object.keys(S.a).forEach(function (k) { var v = S.a[k]; if (v && (!Array.isArray(v) || v.length)) clean[k] = v; }); clean._mode = S.mode;
     var row = { lang: lang(), name: c.name.trim(), phone: (c.phone || '').trim() || null, email: (c.email || '').trim() || null, channel: c.channel || null, meeting_format: c.mformat || null, meeting_window: (c.mwindow || '').trim() || null, nda_first: !!c.nda, consent: true, invite_label: (window.orcaInviteLabel && window.orcaInviteLabel()) || null, answers: Object.assign({}, clean, { _studies: (window.orcaStudyInterests && window.orcaStudyInterests()) || [] }), profile: D.compute(clean) };
     fetch(DB.url + '/rest/v1/orca_discovery', { method: 'POST', headers: { apikey: DB.key, Authorization: 'Bearer ' + DB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; S.step = NN() + 1; save(); busy = false; render(); })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); S.sent = true; S.step = NN() + 1; save(); busy = false; render(); try { window.dispatchEvent(new Event('orca:discovery')); } catch (e) {} })
       .catch(function () { busy = false; btn.disabled = false; err.innerHTML = esc(T('We could not send this just now. Your answers are saved on this device — please try again, or download them.', 'تعذّر الإرسال الآن. إجاباتك محفوظة على هذا الجهاز — حاول مجددًا أو حمّلها.')) + ' <a href="#" id="dxDl" style="color:#DFC48D">' + T('Download', 'تحميل') + '</a>'; var d = el.querySelector('#dxDl'); if (d) d.onclick = function (ev) { ev.preventDefault(); download(); }; });
   }
 

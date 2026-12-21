@@ -171,7 +171,7 @@
       h += sc.contact ? '<p class="lead">' + T('Tell us how to reach you. A senior principal will contact you personally to arrange a private first meeting.', 'أخبرنا كيف نصل إليك. سيتواصل معك مسؤول أول شخصيًّا لترتيب لقاء أول خاص.') + '</p>' + contactHtml() : sc.qs.map(qHtml).join('');
       f = '<button type="button" class="dx-btn" data-act="back">' + T('Back', 'السابق') + '</button><button type="button" class="dx-btn pri" id="dxNext" data-act="' + (sc.contact ? 'submit' : 'next') + '">' + (sc.contact ? T('Submit privately', 'إرسال بسرية') : T('Continue', 'متابعة')) + ' ' + arrow + '</button>';
     } else { h = resultHtml(); f = '<div style="display:flex;gap:10px;flex-wrap:wrap">' + (S.mode !== 'deep' ? '<button type="button" class="dx-btn" data-act="deeper">' + T('Add more depth (optional)', 'أضف المزيد من العمق (اختياري)') + '</button>' : '') + '<button type="button" class="dx-btn" data-act="edit">' + T('Review & edit my answers', 'مراجعة إجاباتي وتعديلها') + '</button><button type="button" class="dx-btn" data-act="restart">' + T('Start a new one', 'بدء استكشاف جديد') + '</button></div><button type="button" class="dx-btn pri" data-act="finish">' + T('Return to site', 'العودة إلى الموقع') + '</button>'; }
-    body.innerHTML = h; foot.innerHTML = f; el.querySelector('#dxMain').scrollTop = 0; if (window.DXICON && DXICON.draw) DXICON.draw(body);
+    body.innerHTML = h; foot.innerHTML = f; el.querySelector('#dxMain').scrollTop = 0;
   }
 
   function onClick(e) {

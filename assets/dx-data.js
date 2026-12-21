@@ -245,6 +245,22 @@
     RST_hi: ['Greenery, water and a sense of retreat restore you.', 'الخضرة والماء والإحساس بالملاذ يعيدون إليك توازنك.'],
     ATT_hi: ['Home is where you feel most completely yourself.', 'البيت هو المكان الذي تشعر فيه بأنك أنت تمامًا.']
   };
+  function letter(rec, lang, first) {
+    var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), ar = lang === 'ar', out = [];
+    var nm = String(first || '').trim();
+    out.push(ar ? (nm ? 'عزيزي ' + nm + '،' : 'عزيزي ضيفنا،') : (nm ? 'Dear ' + nm + ',' : 'Dear guest,'));
+    var sc = a.scene ? label('scene', a.scene, lang) : '';
+    if (sc) out.push(ar ? 'أخبرتنا أنك حين تفتح بابك مساء الجمعة تتمنى أن تجد «' + sc + '». أمنية دقيقة ونادرة، ومنها سنبدأ.' : 'You told us that, opening your door on a Friday evening, you hope to find “' + String(sc).toLowerCase() + '”. It is a precise and rare wish, and it is where we will begin.');
+    var pt = portrait({ answers: a, profile: p }, lang);
+    if (pt.words) out.push(pt.words);
+    var at = (Array.isArray(a.atmos) ? a.atmos : (a.atmos ? [a.atmos] : [])).map(function (v) { var x = ATMOS.filter(function (y) { return y.v === v; })[0]; return x ? pick(lang, x) : ''; }).filter(Boolean).slice(0, 2);
+    var lg = a.light ? label('light', a.light, lang) : '';
+    if (at.length) out.push(ar ? 'تعود عينك إلى ' + at.join(' و') + (lg ? '، في ضوء «' + lg + '»' : '') + '. وبين أيدينا يصير هذا خامات ونِسبًا وطريقة يدخل بها النهار إلى بيتك.' : 'Your eye keeps returning to ' + at.join(' and ') + (lg ? ', held in “' + String(lg).toLowerCase() + '” light' : '') + '. In our hands that becomes materials, proportions and a way of letting the day into your home.');
+    var A = ARCH[p.archetype];
+    if (A) out.push((ar ? 'نقرأك: ' + pick(lang, A) + '. ' : 'We read you as ' + pick(lang, A) + '. ') + (pt.lines[0] || ''));
+    out.push(ar ? 'لا شيء هنا حكمٌ عليك. إنها الجملة الأولى في حديث يشرّفنا أن نكمله وجهًا لوجه، بالإيقاع الذي يناسبك.' : 'Nothing here is a verdict. It is the first sentence of a conversation we would be honoured to continue in person, at a pace that is yours.');
+    return out;
+  }
   function portrait(rec, lang) {
     var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), d = p.dims, ps = p.psy || {}, ix = lang === 'ar' ? 1 : 0, c = [], needs = [];
     ['O', 'C', 'E', 'A', 'S', 'SOL', 'SEN', 'RST', 'ATT'].forEach(function (k) {
@@ -321,5 +337,5 @@
       refs: [a.place, a.childhood, a.tuesday].filter(Boolean), never: a.never || '' };
   }
 
-  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, SCREENS_X: SCREENS_X, portrait: portrait, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
+  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, SCREENS_X: SCREENS_X, portrait: portrait, letter: letter, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
 })(window);

@@ -209,3 +209,75 @@ html[dir=rtl] .dx-oth-b{font-family:"Tajawal",sans-serif;font-size:15px}
 .dx-other input{display:none;width:100%;margin-top:4px}
 .dx-other.open input{display:block}
 @media(max-width:420px){.dx-cards{grid-template-columns:repeat(2,1fr);gap:10px}.dx-card b{font-size:12.5px;padding:9px 10px 10px}}
+
+/* ===== animated icons + mood tiles ===== */
+.dxi{width:100%;height:100%;display:block;overflow:visible;color:#DFC48D}
+.dxi *{transform-box:fill-box;transform-origin:center}
+.dx-hic{display:inline-flex;width:54px;height:54px;margin-inline-end:14px;vertical-align:middle;padding:9px;border:1px solid rgba(223,196,141,.3);border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(223,196,141,.14),transparent 70%)}
+.ic-draw{stroke-dasharray:200;stroke-dashoffset:200;animation:icdraw 3.6s ease-in-out infinite}
+@keyframes icdraw{0%{stroke-dashoffset:200}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-200}}
+.ic-look{animation:iclook 4.2s ease-in-out infinite}
+@keyframes iclook{0%,100%{transform:translateX(0)}30%{transform:translateX(5px)}60%{transform:translateX(-5px)}}
+.ic-twinkle{animation:ictw 2.6s ease-in-out infinite}
+@keyframes ictw{0%,100%{opacity:.25}50%{opacity:1}}
+.ic-orbit{animation:icspin 9s linear infinite;transform-origin:50% 50%}
+.ic-spin{animation:icspin 14s linear infinite}.ic-spin.slow{animation-duration:22s}
+@keyframes icspin{to{transform:rotate(360deg)}}
+.ic-float{animation:icfl 3.4s ease-in-out infinite}
+@keyframes icfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.ic-beat{animation:icbeat 1.8s ease-in-out infinite;transform-origin:50% 55%}
+@keyframes icbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.08)}28%{transform:scale(1)}42%{transform:scale(1.05)}}
+.ic-pulse-line{stroke-dasharray:90;stroke-dashoffset:90;animation:icpl 2.4s linear infinite}
+@keyframes icpl{to{stroke-dashoffset:-90}}
+.ic-fan{transform-origin:50% 100%;animation:icfan 4s ease-in-out infinite}
+.ic-fan.f1{--r:-14deg}.ic-fan.f3{--r:14deg}.ic-fan.f2{--r:0deg;animation-delay:.15s}
+@keyframes icfan{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--r))}}
+.ic-breath{animation:icbr 3s ease-in-out infinite}
+@keyframes icbr{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+.ic-glow{animation:icgl 3.2s ease-in-out infinite;fill:currentColor;fill-opacity:.05}.ic-glow.g2{animation-delay:1.1s}
+@keyframes icgl{0%,100%{fill-opacity:.05}50%{fill-opacity:.55}}
+.ic-needle{animation:icnd 5s ease-in-out infinite}
+@keyframes icnd{0%{transform:rotate(-40deg)}30%{transform:rotate(25deg)}55%{transform:rotate(-12deg)}75%{transform:rotate(8deg)}100%{transform:rotate(-40deg)}}
+.ic-check{stroke-dasharray:60;stroke-dashoffset:60;animation:icck 3s ease-in-out infinite}
+@keyframes icck{0%{stroke-dashoffset:60}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:60}}
+.ic-flap{transform-origin:50% 0;animation:icflap 4s ease-in-out infinite}
+@keyframes icflap{0%,100%{transform:scaleY(1)}40%,70%{transform:scaleY(-.9) translateY(4px)}}
+.ic-rip{animation:icrip 3.2s ease-out infinite;opacity:0}.ic-rip.r2{animation-delay:1.05s}.ic-rip.r3{animation-delay:2.1s}
+@keyframes icrip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.ic-bob{animation:icbob 2.4s ease-in-out infinite}.ic-bob.b2{animation-delay:.4s}.ic-bob.b3{animation-delay:.8s}
+@keyframes icbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ic-door{transform-origin:100% 50%;animation:icdoor 4.4s ease-in-out infinite}
+@keyframes icdoor{0%,12%{transform:scaleX(.18)}45%,70%{transform:scaleX(1)}100%{transform:scaleX(.18)}}
+.ic-bar{transform-origin:50% 50%;animation:icbar 2.8s ease-in-out infinite}
+.ic-bar.b2{animation-delay:.2s}.ic-bar.b3{animation-delay:.4s}.ic-bar.b4{animation-delay:.6s}.ic-bar.b5{animation-delay:.8s}.ic-bar.b6{animation-delay:1s}
+@keyframes icbar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.25)}}
+.ic-sway{transform-origin:50% 100%;animation:icsw 4s ease-in-out infinite}
+@keyframes icsw{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+.ic-water{animation:icwt 3s linear infinite}
+@keyframes icwt{to{transform:translateX(-8px)}}
+.ic-gate{animation:icgt 4.4s ease-in-out infinite}.ic-gate.l{transform-origin:0% 50%}.ic-gate.r{transform-origin:100% 50%}
+@keyframes icgt{0%,100%{transform:scaleX(.35)}45%,70%{transform:scaleX(1)}}
+
+.dx-mood{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid rgba(223,196,141,.2);border-radius:20px;background:linear-gradient(160deg,rgba(223,196,141,.06),rgba(255,255,255,.01));transition:border-color .3s,background .3s}
+.dx-mood:has([aria-pressed=true]){border-color:rgba(223,196,141,.55);background:linear-gradient(160deg,rgba(223,196,141,.12),rgba(255,255,255,.015))}
+.dx-mi{flex:0 0 76px;height:76px;padding:10px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(223,196,141,.18),transparent 72%)}
+.dx-mt{flex:1;min-width:0}.dx-mt .ql{display:block;margin-bottom:12px}
+.dx-orbs{display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
+.dx-orb{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:4px 2px;cursor:pointer;color:rgba(237,230,216,.6);font:500 12px 'Plus Jakarta Sans','Tajawal',sans-serif;min-height:44px}
+.dx-orb i{display:block;border-radius:50%;border:1.5px solid rgba(223,196,141,.5);background:transparent;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+.dx-orb[data-v="1"] i{width:16px;height:16px}.dx-orb[data-v="4"] i{width:26px;height:26px}.dx-orb[data-v="7"] i{width:38px;height:38px}
+.dx-orb:hover i{border-color:#DFC48D}
+.dx-orb[aria-pressed=true]{color:#DFC48D}
+.dx-orb[aria-pressed=true] i{background:radial-gradient(circle at 35% 30%,#F7E7C4,#C8A664);border-color:#DFC48D;box-shadow:0 0 18px rgba(223,196,141,.55);transform:scale(1.08)}
+.dx-orb:focus-visible{outline:2px solid #DFC48D;outline-offset:3px;border-radius:12px}
+@media(max-width:480px){.dx-mood{flex-direction:column;align-items:stretch;text-align:center}.dx-mi{align-self:center}.dx-hic{width:46px;height:46px;margin-inline-end:10px}}
+
+/* ===== personal letter ===== */
+.dx-letter{max-width:560px;margin:6px auto 4px;text-align:start}
+.dx-letter p{margin:0 0 14px;font-size:17px;line-height:2;color:#EDE6D8;opacity:0;transform:translateY(8px);animation:dxlt .9s ease forwards}
+.dx-letter p.dx-lfirst{font-size:20px;color:#DFC48D;font-style:italic}
+[dir=rtl] .dx-letter p.dx-lfirst{font-style:normal}
+@keyframes dxlt{to{opacity:1;transform:none}}
+.dx-lrule{display:block;width:120px;height:1px;margin:4px auto 18px;background:linear-gradient(90deg,transparent,#DFC48D,transparent);transform:scaleX(0);animation:dxrule 1.4s .2s ease forwards}
+@keyframes dxrule{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.dxi *,.dxi{animation:none!important}.ic-draw,.ic-check,.ic-pulse-line{stroke-dashoffset:0!important}.ic-rip{opacity:.4}.dx-letter p{animation:none;opacity:1;transform:none}.dx-lrule{animation:none;transform:none}}

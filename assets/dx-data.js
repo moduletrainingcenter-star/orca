@@ -261,6 +261,39 @@
     out.push(ar ? 'لا شيء هنا حكمٌ عليك. إنها الجملة الأولى في حديث يشرّفنا أن نكمله وجهًا لوجه، بالإيقاع الذي يناسبك.' : 'Nothing here is a verdict. It is the first sentence of a conversation we would be honoured to continue in person, at a pace that is yours.');
     return out;
   }
+  /* Design pack for external AI tools (images / 3D). English, privacy-safe: no name or contact details. */
+  function aiPack(rec) {
+    var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), b = brief({ answers: a, profile: p }, 'en'), pt = portrait({ answers: a, profile: p }, 'en'), d = p.dims, ps = p.psy || {};
+    var A = ARCH[p.archetype], has = function (k, t) { return ps[k] !== undefined && ps[k] >= (t || 65); };
+    var atm = b.atmos || [];
+    var pal = atm.map(function (x) { return x.en + ' (' + x.pal.join(' ') + ')'; }).join('; ');
+    var allHex = []; atm.forEach(function (x) { x.pal.forEach(function (c) { if (allHex.indexOf(c) < 0) allHex.push(c); }); });
+    var mats = (Array.isArray(a.materials) ? a.materials : (a.materials ? [a.materials] : [])).map(function (v) { return label('materials', v, 'en'); }).filter(Boolean);
+    var LIGHT = { diffused: ['soft diffused daylight, glare-free, gentle shadows', '5000K daylight, large soft sources'], golden: ['warm golden-hour light raking across surfaces', '2700-3000K, low sun angle'], contrast: ['dramatic directional light with deep, confident shadows', 'hard key light, high contrast ratio'], lowlit: ['low layered evening light, pools of lamp light, dark edges', '2200-2700K, multiple small warm sources'] }[a.light] || ['balanced natural light', '3500-4000K'];
+    var ERA = { heritage: 'timeless, crafted, with a quiet heritage character', modern: 'contemporary and architectural, clean geometry' }[a.p_era] || '';
+    var RICH = { layered: 'richly layered textures, collected objects and depth', pure: 'restrained and minimal: few exceptional pieces, generous empty space' }[a.p_rich] || '';
+    var CALM = { still: 'deeply calm and hushed', lively: 'lively, animated and warm' }[a.p_calm] || '';
+    var SCENE = { silence: 'a home that is utterly still', glow: 'warm light and the scent of cooking', voices: 'friends already laughing inside', view: 'a wide horizon waiting at the door' }[a.scene] || '';
+    var words = (Array.isArray(a.words) ? a.words : []).map(function (x) { return label('words', x, 'en'); }).filter(Boolean).map(function (x) { return String(x).toLowerCase(); });
+    var needs = pt.needs.slice(0); if (has('SOL')) needs.push('a true retreat room with a solid door'); if (has('RST')) needs.push('views of greenery or water from the main rooms');
+    var feel = [CALM, ERA, RICH].filter(Boolean).join('; ');
+    var style = 'Interior of a private luxury residence. Mood: ' + (atm.length ? atm.map(function (x) { return x.mood.join(', '); }).join('; ') : 'serene, refined') + '. Palette: ' + (pal || 'warm neutrals') + '. ' + (mats.length ? 'Materials: ' + mats.join(', ') + '. ' : '') + 'Lighting: ' + LIGHT[0] + '. ' + (feel ? 'Character: ' + feel + '. ' : '') + 'Architectural photography, natural textures, true-to-life proportions, no people.';
+    var avoid = [b.avoid ? b.avoid.en : '', b.never || ''].filter(Boolean).join('; ');
+    var neg = 'clutter, cartoon, oversaturated colours, cheap plastic, stock-photo staging, text, watermarks, distorted perspective' + (avoid ? ', ' + avoid : '');
+    var rooms = [
+      ['Living and reception', 'A generous living room where the guest arrives. ' + (has('E') || a.hosting === 'monthly' || a.hosting === 'grand' ? 'Seating arranged for gathering, with an easy service route. ' : 'An intimate seating group for few people. ') + (SCENE ? 'Feeling on arrival: ' + SCENE + '.' : '')],
+      ['Retreat bedroom', 'A bedroom as sanctuary: ' + (has('SEN') ? 'acoustically soft surfaces, glare-free dimmable lighting, ' : '') + 'layered natural textiles, a quiet reading corner' + (has('RST') ? ', a window framing greenery or water' : '') + '.'],
+      ['Entry threshold', 'The entry sequence as a calm threshold between public and private life' + (d.priv >= 65 ? ': screened, indirect, a moment to leave the world outside' : ': open and welcoming') + '.'],
+      ['Bath and spa', 'A bathroom as a private spa: stone and warm light, deliberate stillness, a single sculptural element.']
+    ];
+    var prompts = rooms.map(function (r) { return { title: r[0], text: r[1] + ' ' + style + ' Wide-angle 24mm, eye level, soft depth of field.', negative: neg }; });
+    prompts.unshift({ title: 'Mood board (single image)', text: 'A refined interior design mood board as a flat-lay collage: fabric and material swatches (' + (mats.join(', ') || 'natural stone, wood, linen') + '), paint chips in ' + (allHex.join(' ') || 'warm neutrals') + ', a few sculptural objects, soft shadows on a neutral surface. Feeling: ' + (words.join(', ') || 'composed, warm') + '. ' + style, negative: neg });
+    var brief3d = ['SCENE: one residence, interior views, human scale (ceiling 3.0 m, openings 2.2 m).', 'PROGRAM: ' + (needs.length ? needs.join('; ') : 'living, dining, kitchen, master bedroom, bath') + '.', 'MATERIALS (PBR): ' + (mats.join(', ') || 'natural stone, oak, linen') + '; keep roughness high, avoid glossy plastics.', 'PALETTE: ' + (allHex.join(', ') || 'warm neutrals') + '.', 'LIGHTING: ' + LIGHT[0] + ' (' + LIGHT[1] + '); add soft ambient occlusion and contact shadows.', 'CAMERA: eye level 1.4 m, 24-28mm, slight vertical correction.', 'AVOID: ' + (avoid || 'clutter and overly saturated colours') + '.'];
+    var sys = 'You are a senior interior architect and visual director. Using ONLY the client profile below, propose a coherent design language, then write one image-generation prompt per room and a 3D scene specification. Keep every prompt concrete (materials, colours as hex, light, camera). Do not invent personal details. Respect the "avoid" list strictly.';
+    var intro = '# Design pack for AI tools\n\nPrivacy: this pack contains no name or contact details. Paste it into any image or 3D tool. ORCA does not generate images itself; these are prepared inputs.\n\n';
+    var md = intro + '## 1. Client in one line\n' + (A ? A.en + ': ' + A.d_en : '') + '\n\n## 2. Feeling\n' + (words.length ? 'Described by those closest as: ' + words.join(', ') + '.\n' : '') + (SCENE ? 'Ideal arrival: ' + SCENE + '.\n' : '') + (feel ? 'Character: ' + feel + '.\n' : '') + '\n## 3. Palette and materials\n' + (pal ? '- Atmospheres: ' + pal + '\n' : '') + (mats.length ? '- Materials: ' + mats.join(', ') + '\n' : '') + '- Light: ' + LIGHT[0] + ' (' + LIGHT[1] + ')\n' + (avoid ? '- Avoid: ' + avoid + '\n' : '') + '\n## 4. What the home must do\n' + needs.map(function (x) { return '- ' + x; }).join('\n') + '\n\n## 5. Image prompts\n' + prompts.map(function (x, i) { return '### ' + (i + 1) + '. ' + x.title + '\n' + x.text + '\nNegative: ' + x.negative + '\n'; }).join('\n') + '\n## 6. 3D scene specification\n' + brief3d.map(function (x) { return '- ' + x; }).join('\n') + '\n\n## 7. System prompt for a language model\n' + sys + '\n';
+    return { markdown: md, json: { archetype: A ? A.en : '', feeling: { words: words, arrival: SCENE, character: feel }, palette: atm.map(function (x) { return { name: x.en, hex: x.pal, mood: x.mood }; }), materials: mats, light: { description: LIGHT[0], setup: LIGHT[1] }, needs: needs, avoid: avoid, prompts: prompts, scene3d: brief3d, system_prompt: sys }, prompts: prompts, scene3d: brief3d, system: sys };
+  }
   function portrait(rec, lang) {
     var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), d = p.dims, ps = p.psy || {}, ix = lang === 'ar' ? 1 : 0, c = [], needs = [];
     ['O', 'C', 'E', 'A', 'S', 'SOL', 'SEN', 'RST', 'ATT'].forEach(function (k) {
@@ -337,5 +370,5 @@
       refs: [a.place, a.childhood, a.tuesday].filter(Boolean), never: a.never || '' };
   }
 
-  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, SCREENS_X: SCREENS_X, portrait: portrait, letter: letter, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
+  root.DX = { PSY_DIMS: PSY_DIMS, psy: psyScores, Q: Q, SCREENS: SCREENS, SCREENS_X: SCREENS_X, portrait: portrait, letter: letter, aiPack: aiPack, CHAPTERS: CHAPTERS, ATMOS: ATMOS, ARCH: ARCH, SPECTRA: SPECTRA, compute: compute, label: label, brief: brief, pick: pick };
 })(window);

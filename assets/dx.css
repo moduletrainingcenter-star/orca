@@ -311,3 +311,21 @@ html[dir=rtl] .dx-oth-b{font-family:"Tajawal",sans-serif;font-size:15px}
 .mt-name p{margin:0;font-size:12.5px;line-height:1.5;color:rgba(237,230,216,.7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:759px){.mt-name{grid-row:span 2}.mt-name p{-webkit-line-clamp:5}}
 @media (prefers-reduced-motion:reduce){.dx-mt2{animation:none;opacity:1;transform:none}.mt-atm .mt-bands i,.mt-art .art svg,.mt-words b{animation:none;opacity:1}}
+
+/* ===== hero self-drawing blueprint ===== */
+.hero-draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-draw .hd{stroke-dasharray:1;stroke-dashoffset:1;opacity:.7}
+.hero-draw .hd.dim{opacity:.5}
+.hero-draw.hd-go .hd{animation:hddraw var(--d) var(--t) cubic-bezier(.4,0,.2,1) forwards}
+@keyframes hddraw{to{stroke-dashoffset:0}}
+.hero-draw .hd-fills{opacity:0;transition:opacity 1.6s ease}
+.hero-draw.hd-lit .hd-fills{opacity:1}
+.hero-draw .hd-txt{opacity:0;transition:opacity 1.2s ease 3.8s}
+.hero-draw.hd-go .hd-txt{opacity:.55}
+.hero-draw .hd-lines{transition:opacity 2.4s ease}
+.hero-draw.hd-done .hd-lines{opacity:.26}
+.hero-draw.hd-done .hd-txt{opacity:.25}
+.hero-draw.hd-done .hd-fills{opacity:.5}
+@media (prefers-reduced-motion:reduce){.hero-draw{display:none}}
+
+.hero-draw.hd-portrait{top:calc(46svh);bottom:auto;height:300px;opacity:.95}.hero-draw.hd-portrait .hd-lines{stroke-width:3.4}

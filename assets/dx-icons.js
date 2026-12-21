@@ -35,5 +35,16 @@
     if (q.some(function (x) { return /^l_/.test(x); })) return q.some(function (x) { return /^l_(n|s|r|p)/.test(x); }) ? 'heart' : 'profile';
     return 'profile';
   }
-  root.DXICON = { I: I, item: function (id) { return I[ITEM[id]] || ''; }, screen: function (sc) { return I[forScreen(sc)] || ''; }, big: function (k) { return I[k] || ''; } };
+  /* strokes draw themselves in when an icon appears */
+  function draw(scope) {
+    if (!scope || !scope.querySelectorAll || !scope.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    [].forEach.call(scope.querySelectorAll('.dxi'), function (svg, si) {
+      [].forEach.call(svg.querySelectorAll('path,circle,rect,line,polyline'), function (el, i) {
+        if (/ic-(draw|check|pulse-line)/.test(el.getAttribute('class') || '')) return;
+        var L = 0; try { L = el.getTotalLength(); } catch (e) {} if (!L || L < 1) return;
+        el.animate([{ strokeDasharray: L + ' ' + L, strokeDashoffset: L }, { strokeDasharray: L + ' ' + L, strokeDashoffset: 0 }], { duration: 1100, delay: 120 + si * 90 + i * 70, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' });
+      });
+    });
+  }
+  root.DXICON = { draw: draw, I: I, item: function (id) { return I[ITEM[id]] || ''; }, screen: function (sc) { return I[forScreen(sc)] || ''; }, big: function (k) { return I[k] || ''; } };
 })(window);

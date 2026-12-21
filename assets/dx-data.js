@@ -290,9 +290,59 @@
     prompts.unshift({ title: 'Mood board (single image)', text: 'A refined interior design mood board as a flat-lay collage: fabric and material swatches (' + (mats.join(', ') || 'natural stone, wood, linen') + '), paint chips in ' + (allHex.join(' ') || 'warm neutrals') + ', a few sculptural objects, soft shadows on a neutral surface. Feeling: ' + (words.join(', ') || 'composed, warm') + '. ' + style, negative: neg });
     var brief3d = ['SCENE: one residence, interior views, human scale (ceiling 3.0 m, openings 2.2 m).', 'PROGRAM: ' + (needs.length ? needs.join('; ') : 'living, dining, kitchen, master bedroom, bath') + '.', 'MATERIALS (PBR): ' + (mats.join(', ') || 'natural stone, oak, linen') + '; keep roughness high, avoid glossy plastics.', 'PALETTE: ' + (allHex.join(', ') || 'warm neutrals') + '.', 'LIGHTING: ' + LIGHT[0] + ' (' + LIGHT[1] + '); add soft ambient occlusion and contact shadows.', 'CAMERA: eye level 1.4 m, 24-28mm, slight vertical correction.', 'AVOID: ' + (avoid || 'clutter and overly saturated colours') + '.'];
     var sys = 'You are a senior interior architect and visual director. Using ONLY the client profile below, propose a coherent design language, then write one image-generation prompt per room and a 3D scene specification. Keep every prompt concrete (materials, colours as hex, light, camera). Do not invent personal details. Respect the "avoid" list strictly.';
+    var master = [
+      'ROLE',
+      'You are the creative director of a leading international architecture and interiors practice, working in the spirit of rigour, restraint and material honesty associated with the best studios in the world. You are preparing a client-ready MOOD BOARD for a private residence. You design from the client\'s character, not from trends.',
+      '',
+      'CLIENT PROFILE (the only source of truth; do not invent personal details)',
+      '- Character: ' + (A ? A.en + '. ' + String(A.d_en).replace(/[.\s]+$/, '') : 'a private, discerning client') + '.',
+      (words.length ? '- Those closest describe them as: ' + words.join(', ') + '.' : null),
+      (SCENE ? '- The feeling they want on arrival: ' + SCENE + '.' : null),
+      (feel ? '- Character of the home: ' + feel + '.' : null),
+      (pal ? '- Atmospheres they are drawn to (colour as hex): ' + pal + '.' : null),
+      (mats.length ? '- Materials they respond to: ' + mats.join(', ') + '.' : null),
+      '- Light: ' + LIGHT[0] + ' (' + LIGHT[1] + ').',
+      (needs.length ? '- The home must provide: ' + needs.map(function (x) { return String(x).replace(/[.\s]+$/, ''); }).join('; ') + '.' : null),
+      (avoid ? '- Strictly avoid: ' + avoid + '.' : null),
+      '',
+      'METHOD (follow in order, and show each step briefly before the visuals)',
+      '1. CONCEPT: one sentence, in plain language, naming the idea of the home (for example "a quiet house organised around light"). Everything else must serve this sentence.',
+      '2. PALETTE: a disciplined palette of 5 to 7 colours maximum, as hex, with roles: dominant (60%), secondary (30%), accent (10%), plus one deep neutral. Explain in one line why this palette fits the client.',
+      '3. MATERIAL HIERARCHY: name 4 to 6 materials in order of presence (primary surfaces, secondary, detail, texture), each with its finish (honed, brushed, oiled, waxed, raw) and where it is used.',
+      '4. LIGHT: describe how daylight enters and how evening light is layered (sources, colour temperature, shadows). Light is a material.',
+      '5. SPACE AND PROPORTION: three sentences on volumes, thresholds, views, and the relationship between inside and outside.',
+      '6. OBJECTS: furniture and objects described by type, material and character (not by brand): a few exceptional pieces, never a catalogue.',
+      '7. COMPOSITION: assemble the board (below).',
+      '8. CRITIQUE: before finishing, check the board against the checklist and correct it.',
+      '',
+      'BOARD COMPOSITION (landscape A1 sheet, generous margins, calm grid with strong alignment)',
+      '- One large hero image (about 40% of the sheet) showing the main space at eye level, ' + LIGHT[0] + '.',
+      '- A material strip: 5 to 6 true-to-scale sample swatches with matching macro textures, each with a small caption (name and finish).',
+      '- A colour strip: the palette as clean chips with hex values.',
+      '- 3 supporting images: threshold or entry, retreat room, a detail (a joint, a handle, a shadow line).',
+      '- One light study: a simple sketch or photograph showing how the sun moves across the main room.',
+      '- One fine line drawing (plan fragment or section) in a single stroke weight, to give the board architectural credibility.',
+      '- A small caption block: the concept sentence and the client\'s three words (' + (words.join(', ') || 'composed, warm, private') + ') in an elegant serif, set small. No other text, no logos, no watermarks.',
+      '',
+      'QUALITY BAR (what separates a professional board from a generic one)',
+      '- Restraint: fewer, better things. Generous empty space. No clutter and no decorative filler.',
+      '- Coherence: one colour temperature across all images, one era of detailing, one material logic. Nothing contradicts the concept sentence.',
+      '- Material honesty: surfaces look real (grain, veining, weave, patina), never plastic or over-rendered.',
+      '- Light first: every image is lit with intention and true shadows; no flat lighting.',
+      '- Proportion and craft: believable human scale, clean junctions, considered details.',
+      '- Photographic realism: natural depth of field, subtle grain, no HDR glow, no fantasy architecture.',
+      '- No people, no visible brands, no text inside images except the captions on the board.',
+      '',
+      'AVOID: ' + neg + '.',
+      '',
+      'OUTPUT',
+      '- If you can generate images: produce (a) the complete board as one image, then (b) the hero image and the three supporting images separately at high resolution, keeping the same palette, light and style so they match.',
+      '- If you cannot generate images: output the concept, palette (hex), material hierarchy, light notes, and one precise image-generation prompt per tile, ready to paste into an image tool, plus a layout description of the board.',
+      '- Finish with a short note listing which parts depend on the tool you used, so the designer can refine them.'
+    ].filter(function (x) { return x !== null && x !== undefined; }).join('\n');
     var intro = '# Design pack for AI tools\n\nPrivacy: this pack contains no name or contact details. Paste it into any image or 3D tool. ORCA does not generate images itself; these are prepared inputs.\n\n';
-    var md = intro + '## 1. Client in one line\n' + (A ? A.en + ': ' + A.d_en : '') + '\n\n## 2. Feeling\n' + (words.length ? 'Described by those closest as: ' + words.join(', ') + '.\n' : '') + (SCENE ? 'Ideal arrival: ' + SCENE + '.\n' : '') + (feel ? 'Character: ' + feel + '.\n' : '') + '\n## 3. Palette and materials\n' + (pal ? '- Atmospheres: ' + pal + '\n' : '') + (mats.length ? '- Materials: ' + mats.join(', ') + '\n' : '') + '- Light: ' + LIGHT[0] + ' (' + LIGHT[1] + ')\n' + (avoid ? '- Avoid: ' + avoid + '\n' : '') + '\n## 4. What the home must do\n' + needs.map(function (x) { return '- ' + x; }).join('\n') + '\n\n## 5. Image prompts\n' + prompts.map(function (x, i) { return '### ' + (i + 1) + '. ' + x.title + '\n' + x.text + '\nNegative: ' + x.negative + '\n'; }).join('\n') + '\n## 6. 3D scene specification\n' + brief3d.map(function (x) { return '- ' + x; }).join('\n') + '\n\n## 7. System prompt for a language model\n' + sys + '\n';
-    return { markdown: md, json: { archetype: A ? A.en : '', feeling: { words: words, arrival: SCENE, character: feel }, palette: atm.map(function (x) { return { name: x.en, hex: x.pal, mood: x.mood }; }), materials: mats, light: { description: LIGHT[0], setup: LIGHT[1] }, needs: needs, avoid: avoid, prompts: prompts, scene3d: brief3d, system_prompt: sys }, prompts: prompts, scene3d: brief3d, system: sys };
+    var md = intro + '## 0. Master prompt (paste this alone into any AI)\n' + master + '\n\n## 1. Client in one line\n' + (A ? A.en + ': ' + A.d_en : '') + '\n\n## 2. Feeling\n' + (words.length ? 'Described by those closest as: ' + words.join(', ') + '.\n' : '') + (SCENE ? 'Ideal arrival: ' + SCENE + '.\n' : '') + (feel ? 'Character: ' + feel + '.\n' : '') + '\n## 3. Palette and materials\n' + (pal ? '- Atmospheres: ' + pal + '\n' : '') + (mats.length ? '- Materials: ' + mats.join(', ') + '\n' : '') + '- Light: ' + LIGHT[0] + ' (' + LIGHT[1] + ')\n' + (avoid ? '- Avoid: ' + avoid + '\n' : '') + '\n## 4. What the home must do\n' + needs.map(function (x) { return '- ' + x; }).join('\n') + '\n\n## 5. Image prompts\n' + prompts.map(function (x, i) { return '### ' + (i + 1) + '. ' + x.title + '\n' + x.text + '\nNegative: ' + x.negative + '\n'; }).join('\n') + '\n## 6. 3D scene specification\n' + brief3d.map(function (x) { return '- ' + x; }).join('\n') + '\n\n## 7. System prompt for a language model\n' + sys + '\n';
+    return { master: master, markdown: md, json: { master_prompt: master, archetype: A ? A.en : '', feeling: { words: words, arrival: SCENE, character: feel }, palette: atm.map(function (x) { return { name: x.en, hex: x.pal, mood: x.mood }; }), materials: mats, light: { description: LIGHT[0], setup: LIGHT[1] }, needs: needs, avoid: avoid, prompts: prompts, scene3d: brief3d, system_prompt: sys }, prompts: prompts, scene3d: brief3d, system: sys };
   }
   function portrait(rec, lang) {
     var a = rec.answers || {}, p = rec.profile && rec.profile.dims ? rec.profile : compute(a), d = p.dims, ps = p.psy || {}, ix = lang === 'ar' ? 1 : 0, c = [], needs = [];

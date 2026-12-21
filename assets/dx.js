@@ -110,6 +110,30 @@
       '<div class="dx-err" id="dxErr" role="alert"></div>';
   }
 
+  /* The closing mood board: an impression of the guest, never a list of their choices. */
+  function moodboardHtml(p, A, l) {
+    var a = S.a, ps = p.psy || {}, tiles = [], n = 0;
+    var ART = window.DXART || {};
+    function art(id, v) { var q = D.Q[id], ix = q && q.opts ? q.opts.findIndex(function (o) { return o.v === v; }) : -1; return ix > -1 && ART[id] && ART[id][ix] ? ART[id][ix] : ''; }
+    function add(cls, inner) { tiles.push('<div class="dx-mt2 ' + cls + '" style="--i:' + (n++) + '">' + inner + '</div>'); }
+    var at = (Array.isArray(a.atmos) ? a.atmos : (a.atmos ? [a.atmos] : [])).map(function (v) { return D.ATMOS.filter(function (x) { return x.v === v; })[0]; }).filter(Boolean).slice(0, 3);
+    at.forEach(function (x, k) {
+      add('mt-atm' + (k === 0 ? ' mt-big' : ''), '<div class="mt-bands">' + x.pal.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><span class="mt-cap">' + esc(String(l === 'ar' ? x.moodAr : x.mood).replace(/\s*[,،]\s*/g, ' · ')) + '</span>');
+    });
+    ['scene'].forEach(function (id) { var s = art(id, a[id]); if (s) add('mt-art', '<span class="art">' + s + '</span>'); });
+    var mats = Array.isArray(a.materials) ? a.materials.slice(0, 2) : (a.materials ? [a.materials] : []);
+    mats.forEach(function (v) { var s = art('materials', v); if (s) add('mt-art', '<span class="art">' + s + '</span>'); });
+    var h0 = art('hosting', a.hosting); if (h0) add('mt-art', '<span class="art">' + h0 + '</span>');
+    var w = (Array.isArray(a.words) ? a.words : []).map(function (x) { return D.label('words', x, l); }).filter(Boolean);
+    if (w.length) add('mt-words mt-wide', w.map(function (x, k) { return '<b style="--k:' + k + '">' + esc(x) + '</b>'; }).join(''));
+    var cand = [['SOL', 'door'], ['RST', 'leaf'], ['E', 'people'], ['SEN', 'wave'], ['O', 'star'], ['C', 'check'], ['A', 'heart'], ['S', 'ripple']].map(function (c) { return { k: c[1], v: ps[c[0]] === undefined ? 0 : Math.abs(ps[c[0]] - 50) }; }).sort(function (x, y) { return y.v - x.v; }).slice(0, 2);
+    if (window.DXICON) cand.forEach(function (c) { add('mt-ico', DXICON.big(c.k)); });
+    var pt = D.portrait({ answers: a, profile: p }, l);
+    pt.needs.slice(0, 3).forEach(function (t) { add('mt-quote', '<q>' + esc(t) + '</q>'); });
+    add('mt-name mt-wide', '<span class="mt-eyebrow">' + T('You, as a home', 'أنت، كبيت') + '</span><h3>' + esc(D.pick(l, A)) + '</h3><p>' + esc(l === 'ar' ? A.d_ar : A.d_en) + '</p>');
+    return '<p class="dx-ch">' + T('Your mood board', 'لوحة مزاجك') + '</p><p class="lead" style="margin-top:0">' + T('Not what you chose, but the feeling of a home that is yours.', 'ليس ما اخترته، بل إحساس البيت الذي يشبهك.') + '</p><div class="dx-mood-board">' + tiles.join('') + '</div>';
+  }
+
   function resultHtml() {
     var l = lang(), p = D.compute(S.a), A = D.ARCH[p.archetype], b = D.brief({ answers: S.a, profile: p, nda_first: S.c.nda }, l);
     var first = String((S.c && S.c.name) || '').trim().split(/\s+/)[0] || '';
@@ -118,21 +142,11 @@
       (lt.length >= 4 ? '<span class="dx-lrule"></span><div class="dx-letter">' + lt.map(function (x, i) { return '<p' + (i === 0 ? ' class="dx-lfirst"' : '') + ' style="animation-delay:' + (.5 + i * .55).toFixed(2) + 's">' + esc(x) + '</p>'; }).join('') + '</div>' : '<p>' + T('You have just given us something rare: your time and your honesty. There were no right answers here, and what you shared tells us more about how you wish to live than any brochure could.', 'لقد منحتنا شيئًا نادرًا: وقتك وصدقك. لم تكن هناك إجابات صحيحة، وما شاركتنا به يخبرنا عن الطريقة التي تتمنى أن تعيش بها أكثر مما يخبرنا به أي كتيّب.') + '</p>') +
       '<p>' + T('A senior principal will read your answers personally, and we will meet you with your own story in hand. Until then, take a slow breath. The most beautiful homes begin exactly like this: with a quiet conversation.', 'سيقرأ إجاباتك مسؤول أول بنفسه، وسنلقاك ومعنا قصتك أنت. وإلى ذلك الحين، خذ نفَسًا هادئًا؛ فأجمل البيوت تبدأ هكذا تمامًا: بحوار هادئ.') + '</p>' +
       '<p class="dx-sign">' + T('With warm regards,<br>ORCA Design &amp; Build', 'مع خالص مودّتنا،<br>ORCA للتصميم والتنفيذ') + '</p></div>' +
-      '<p class="dx-ch">' + T('Your Private Profile', 'ملفك الخاص') + '</p><h1>' + esc(D.pick(l, A)) + '</h1><p class="lead">' + esc(l === 'ar' ? A.d_ar : A.d_en) + '</p>';
-    var pt = D.portrait({ answers: S.a, profile: p }, l);
-    if (pt.lines.length || pt.needs.length || pt.words) {
-      h += '<div class="dx-portrait"><p class="dx-ch">' + T('How we read you', 'كيف نقرأك') + '</p>' + (pt.words ? '<p class="lead">' + esc(pt.words) + '</p>' : '') + pt.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
-      if (pt.needs.length) h += '<p class="dx-ch" style="margin-top:20px">' + T('What your home should do for you', 'ما يجب أن يقدّمه بيتك لك') + '</p><ul class="dx-needs">' + pt.needs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-      h += '<p class="dx-note" style="text-align:start">' + T('This reading comes from your own answers. It is a starting point for our conversation, not a verdict.', 'هذه القراءة مبنية على إجاباتك أنت، وهي نقطة بداية لحوارنا لا حكم عليك.') + '</p></div>';
-    }
-    h += '<div class="dx-arch">' + D.SPECTRA.map(function (s) { var val = p.dims[s.k]; return '<div class="dx-spec"><div class="row"><span>' + esc(D.pick(l, s.l)) + '</span><span>' + esc(D.pick(l, s.r)) + '</span></div><div class="tr"><i style="inset-inline-start:' + val + '%"></i></div></div>'; }).join('') + '</div>';
-    var ps = p.psy || {}, show = ['O', 'C', 'E', 'A', 'SOL', 'SEN', 'RST'].filter(function (k) { return ps[k] !== undefined; });
-    if (show.length) h += '<p class="dx-ch" style="margin-top:22px">' + T('Your inner profile', 'بروفايلك النفسي') + '</p><div class="dx-arch">' + show.map(function (k) { var m = D.PSY_DIMS[k]; return '<div class="dx-spec"><div class="row"><span>' + esc(l === 'ar' ? m[1] : m[0]) + '</span><span>' + ps[k] + '</span></div><div class="tr"><i style="inset-inline-start:' + ps[k] + '%"></i></div></div>'; }).join('') + '</div><p class="dx-note" style="text-align:start">' + T('Indicative scores from a short self-report, used only to prepare our conversation. This is a design tool, not a clinical assessment.', 'درجات استرشادية من استبيان ذاتي قصير، تُستخدم فقط لإعداد حوارنا. هذه أداة تصميمية وليست تقييمًا سريريًا.') + '</p>';
-    if (b.atmos.length) h += '<p class="dx-ch">' + T('Your atmosphere', 'أجواؤك') + '</p><div class="dx-pals">' + b.atmos.map(function (a) { return '<div class="dx-pal"><div class="strip">' + a.pal.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><p>' + esc(D.pick(l, a)) + '</p></div>'; }).join('') + '</div>';
-    if (b.keywords.length) h += '<p class="lead" style="margin-top:14px">' + esc(b.keywords.slice(0, 8).join(' · ')) + '</p>';
+      '';
+    h += moodboardHtml(p, A, l);
     h += '<div class="dx-pillars"><div><b>' + T('1 · Private review', '١ · مراجعة خاصة') + '</b>' + T('A senior principal reads your answers personally.', 'يقرأ إجاباتك مسؤول أول بنفسه.') + '</div><div><b>' + T('2 · Your first meeting', '٢ · لقاؤك الأول') + '</b>' + T('We prepare the conversation around you — not a generic presentation.', 'نُعدّ الحوار حولك أنت، لا عرضًا عامًّا.') + '</div><div><b>' + T('3 · Your mood board', '٣ · لوحة إلهامك') + '</b>' + T('Built from your own choices, validated with you before any drawing.', 'تُبنى من اختياراتك وتُعتمد معك قبل أي رسم.') + '</div></div>';
     var C = window.ORCA_CONTACT || {};
-    h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><button type="button" class="dx-btn" data-act="download">' + T('Download my profile', 'تحميل ملفي') + '</button>' + (C.whatsapp ? '<a class="dx-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + String(C.whatsapp).replace(/\D/g, '') + '">WhatsApp</a>' : '') + '</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' + (C.whatsapp ? '<a class="dx-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/' + String(C.whatsapp).replace(/\D/g, '') + '">WhatsApp</a>' : '') + '</div>';
     h += '<p class="dx-note" style="text-align:start">' + T('Your answers are stored privately and are visible only to ORCA’s principals.', 'إجاباتك محفوظة بسرية ولا يراها إلا مسؤولو ORCA.') + '</p>';
     return h;
   }

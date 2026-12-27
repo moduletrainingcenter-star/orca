@@ -188,7 +188,7 @@ fieldset.lk[disabled]{opacity:.8}
 .discs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
 .disc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:.2s;text-align:start}
 .disc.on{cursor:pointer}.disc.on:hover{border-color:rgba(212,175,55,.55);box-shadow:0 12px 30px -12px rgba(212,175,55,.2)}
-.disc.off{opacity:.55}
+.disc.off{opacity:.8}
 .disc .top{display:flex;justify-content:space-between;margin-bottom:8px}
 .disc .en{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(212,175,55,.25);padding:1px 10px;border-radius:99px}
 .disc h3{font-size:17px;font-weight:800;margin:0 0 4px}
@@ -525,7 +525,7 @@ function render(){
   var s=state.settings;
   $('#chipLoc').textContent=(s.country||'—')+' · '+(s.currency||'—');
   var nb=$('#noticeBox');
-  nb.innerHTML=(ready&&!s.examplesAck)?'<div class="notice"><span>أرقام المكتبة والبنود منقولة من ملف التحليل الذي أرسلتَه، وليس فيه تاريخ للأسعار. اكتب <b>تاريخ الأسعار</b> في الإعدادات، وراجع الأسعار قبل الاعتماد.</span><button class="btn sm" data-act="ack">فهمت</button></div>':'';
+  nb.innerHTML=(ready&&!s.examplesAck)?'<div class="notice"><span>أرقام المكتبة والبنود منقولة من ملف التحليل الذي أرسلتَه، وليس فيه تاريخ للأسعار. اكتب <b>تاريخ الأسعار</b> في الإعدادات، وراجع الأسعار قبل الاعتماد.'+((state.settings.packs||[]).length?' المكتبات المبدئية للمجالات الأخرى (الإنشائي والتشطيبات والميكانيكا والكهرباء والموقع العام) أرقامها <b>تقديرية</b> من إعداد Claude ومعلَّمة «سعر مقترح»، فلا تعتمدها قبل مراجعتها.':'')+'</span><button class="btn sm" data-act="ack">فهمت</button></div>':'';
   var tabs=[['home','نظرة عامة',''],['boq','جدول الكميات',state.boq.length],['tender','المناقصات',''],['analysis','تحليل البنود',state.items.length],['res','الموارد والأسعار',state.resources.length],['report','التقرير الرسمي',''],['set','الإعدادات','']].concat(CTX.mode==='cloud'?[['log','سجل التغييرات','']]:[]);
   $('#tabs').innerHTML=tabs.map(function(t){return '<button class="tab" role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'"><span class="ic" aria-hidden="true">'+ICONS[t[0]]+'</span>'+t[1]+(t[2]!==''?'<span class="n">'+t[2]+'</span>':'')+'</button>';}).join('');
   var m=$('#main');
@@ -560,9 +560,10 @@ function viewHome(){
   if(un) todo.push(['راجع واعتمد '+un+' بند في الجدول','التقرير يحذّر من البنود غير المعتمدة.','analysis']);
   if(!todo.length) todo.push(['كل شيء جاهز','يمكنك طباعة التقرير الرسمي أو تصدير Excel.','report']);
   var DS=[['Roads & Earthworks','الطرق والأعمال الترابية','تسوية، حفر، ردم، سن 6، MC/RC، أسفلت، كشط، رصف وبردورات.',1],['Structural & RC','الإنشائيات والخرسانات','خرسانة عادية ومسلحة، شدات وحديد.',0],['Finishing','التشطيبات والمعماري','محارة، سيراميك، رخام، دهانات.',0],['Mechanical / MEP','الميكانيكا والسباكة والتكييف','تغذية وصرف وحريق وتكييف.',0],['Electrical','الكهرباء والتيار الخفيف','كابلات ولوحات وإنارة.',0],['Site Works','اللاندسكيب والموقع العام','بردورات وإنترلوك وري.',0]];
+  DS.forEach(function(d){d[4]=PKEY[d[0]]; if(d[4]&&(state.settings.packs||[]).indexOf(d[4])>-1) d[3]=1;});
   var hero='<div class="hero"><div><span class="pill">بوابة التسعير متعددة التخصصات</span><h2>حلّل سعر البند، ثم ابنِ جدول الكميات وأصدر تقريرك الرسمي</h2><p>منهج اليومية ÷ الإنتاج مع النقل والهالك وعلاوة المنطقة ومعامل الاستقطاع والربح، مع صلاحيات واعتماد وسجل تغييرات.</p></div>'+
     '<div class="hero-total"><span>إجمالي المشروع الحالي (BOQ)</span><b>'+fmt(t.grand)+' '+cur+'</b><div class="r"><span>عدد البنود المضافة</span><span>'+state.boq.length+' بند</span></div><button class="btn primary" data-act="tab" data-tab="boq">فتح جدول الكميات</button></div></div>'+
-    '<div class="discs">'+DS.map(function(d){return '<div class="disc '+(d[3]?'on':'off')+'"'+(d[3]?' data-act="tab" data-tab="analysis" role="button" tabindex="0"':'')+'><div><div class="top"><span class="en">'+d[0]+'</span><span class="muted">'+(d[3]?state.items.length+' بند':'قريباً')+'</span></div><h3>'+d[1]+'</h3><p>'+d[2]+'</p></div><div class="ft"><span>'+(d[3]?'متاح الآن':'قيد التطوير')+'</span>'+(d[3]?'<span class="go">دخول التخصص ←</span>':'')+'</div></div>';}).join('')+'</div>';
+    '<div class="discs">'+DS.map(function(d){return '<div class="disc '+(d[3]?'on':'off')+'"'+(d[3]?' data-act="godisc" data-disc="'+(d[4]||'roads')+'" role="button" tabindex="0"':'')+'><div><div class="top"><span class="en">'+d[0]+'</span><span class="muted">'+(d[3]?discCount(d)+' بند':'مكتبة مبدئية')+'</span></div><h3>'+d[1]+'</h3><p>'+d[2]+'</p></div><div class="ft"><span>'+(d[3]?'متاح الآن':'أسعار تقديرية للمراجعة')+'</span>'+(d[3]?'<span class="go">دخول التخصص ←</span>':(CTX.canEdit?'<button class="btn sm primary" data-act="packadd" data-disc="'+d[4]+'" data-id="'+d[4]+'">تفعيل المكتبة</button>':''))+'</div></div>';}).join('')+'</div>';
   return hero+'<div class="kpis">'+
     '<div class="kpi"><span>إجمالي المشروع</span><b>'+fmt(t.grand)+'</b><small>'+cur+' · شامل الضريبة</small></div>'+
     '<div class="kpi"><span>بنود في الجدول</span><b>'+state.boq.length+'</b><small>من '+state.items.length+' بند في المكتبة</small></div>'+
@@ -877,6 +878,95 @@ function exportXlsx(){
   var as=[[H('الافتراضات'),H('')],['البلد',s.country],['العملة',cur],['المنطقة',s.zone+' (علاوة '+zoneUp()+'%)'],['نظام الاستقطاع والربح',pr.name],['سعر النقل (م³·كم)',{v:val(s.haul,{}),s:2}],['ضريبة مضافة %',{v:vat,s:2}],['تاريخ الأسعار',s.priceDate||'غير محدد'],['تاريخ التصدير',ds],
     ['ملاحظة','الأسعار ومعدلات الإنتاج من مكتبة المستخدم، وأي بند مقترح بالذكاء الاصطناعي يحتاج مراجعة هندسية.']];
   saveFile('BOQ-'+ds+'.xlsx',buildXlsx([{name:'جدول الكميات',cols:[5,52,9,12,18,20],rows:rows},{name:'تحليل الأسعار',cols:[52,16,44,52,10,12,14],rows:an},{name:'الافتراضات',cols:[24,70],rows:as}]));
+}
+
+/* ============ Starter libraries for the other disciplines ============
+   Prices, productivity and waste factors are INDICATIVE estimates (not documented market data).
+   Every resource is flagged ai:true ("سعر مقترح") and every item starts as a draft. */
+var PKEY={'Structural & RC':'str','Finishing':'fin','Mechanical / MEP':'mep','Electrical':'ele','Site Works':'site'};
+var PPREFIX={roads:'R-',str:'S-',fin:'F-',mep:'M-',ele:'E-',site:'L-'};
+function PR(id,type,name,unit,price){return {id:id,type:type,name:name,unit:unit,price:price,pz:{},ai:true};}
+function PI(id,code,name,unit,vars,sections){return {id:id,code:code,name:name,unit:unit,round:null,vars:vars||[],sections:sections,status:'draft',stBy:'',
+  note:'مكتبة مبدئية: الإنتاجية والخامات والأسعار تقديرية من إعداد Claude وليست من مصدر موثق. راجعها وعدّلها قبل الاعتماد.'};}
+function PACKS(){
+  var common=[PR('l_worker','lab','عامل','يومية',400),PR('l_mason','lab','بنّاء','يومية',700),PR('l_carp','lab','نجار مسلح','يومية',750),PR('l_smith','lab','حداد مسلح','يومية',750),
+    PR('l_painter','lab','نقّاش','يومية',650),PR('l_plumber','lab','سبّاك / فني تكييف','يومية',700),PR('l_elec','lab','فني كهرباء','يومية',700),PR('l_gardener','lab','عامل زراعة','يومية',450),
+    PR('sm_cement','mat','أسمنت بورتلاندي','طن',3800),PR('sm_sand','mat','رمل','م³',280),PR('sm_gravel','mat','زلط / دولوميت خرسانة','م³',420),
+    PR('e_mixer','eq','خلاطة خرسانة 350 لتر','يومية',1800),PR('e_vib','eq','هزاز خرسانة','يومية',600),PR('e_pump','eq','مضخة خرسانة (إيجار يوم)','يومية',14000)];
+  function pick(ids){return common.filter(function(r){return ids.indexOf(r.id)>-1;});}
+  var P={};
+  /* ---- structural ---- */
+  P.str={resources:pick(['l_worker','l_carp','l_smith','sm_cement','sm_sand','sm_gravel','e_mixer','e_vib','e_pump']).concat([
+      PR('sm_rebar','mat','حديد تسليح','طن',38000),PR('sm_wire','mat','سلك رباط','كجم',45),PR('sm_ready','mat','خرسانة جاهزة C30 (توريد)','م³',3400),
+      PR('sm_ply','mat','ألواح خشب شدات','م²',220),PR('sm_prop','mat','أخشاب ودعامات','م³',14000),PR('sm_nails','mat','مسامير','كجم',60)]),
+    items:[
+      PI('i_s_plain','S-01','خرسانة عادية 250 كجم أسمنت/م³ (نظافة وقواعد)','م³',[],[S('الخامات',1,[MAT('sm_cement',0.25,0,0,1.03),MAT('sm_sand',0.4,0,0,1.05),MAT('sm_gravel',0.8,0,0,1.05)]),S('التشغيل',1,[EQ('e_mixer',1,10),EQ('l_worker',6,10),FIX('معالجة بالمياه',20,true)])]),
+      PI('i_s_rc','S-02','صب خرسانة مسلحة جاهزة C30 بالمضخة (بدون حديد وشدة)','م³',[],[S('الخرسانة',1,[MAT('sm_ready',1,0,0,1.03)]),S('الصب والمعالجة',1,[EQ('e_pump',1,80),EQ('e_vib',2,80),EQ('l_worker',6,80),FIX('معالجة',25,true)])]),
+      PI('i_s_rebar','S-03','توريد وتشكيل وتركيب حديد تسليح','طن',[],[S('الخامات',1,[MAT('sm_rebar',1,0,0,1.05),MAT('sm_wire',8,0,0,1)]),S('التشغيل',1,[EQ('l_smith',2,0.6),EQ('l_worker',1,0.6),FIX('نقل داخلي ورفع',150,true)])]),
+      PI('i_s_formfd','S-04','شدة خشبية للقواعد والأساسات','م²',[],[S('الخامات',1,[MAT('sm_ply',0.3,0,0,1),MAT('sm_prop',0.01,0,0,1),MAT('sm_nails',0.25,0,0,1)]),S('التشغيل',1,[EQ('l_carp',2,12),EQ('l_worker',2,12),FIX('فك وتنظيف',6,true)])]),
+      PI('i_s_formsl','S-05','شدة خشبية للأعمدة والكمرات والبلاطات','م²',[],[S('الخامات',1,[MAT('sm_ply',0.25,0,0,1),MAT('sm_prop',0.02,0,0,1),MAT('sm_nails',0.3,0,0,1)]),S('التشغيل',1,[EQ('l_carp',2,10),EQ('l_worker',3,10),FIX('فك وتنظيف',8,true)])]),
+      PI('i_s_slab','S-06','بلاطة خرسانية مسلحة شاملة الشدة والحديد (سمك متغير)','م²',[{k:'t',label:'السمك (م)',val:'0.15'},{k:'rb',label:'نسبة الحديد (كجم/م³ خرسانة)',val:'100'}],[
+        S('الخرسانة والصب',1,[CALC('خرسانة جاهزة','P_sm_ready*1.03*t'),CALC('مضخة وهزاز وعمالة','(P_e_pump/80+2*P_e_vib/80+6*P_l_worker/80)*t',true),CALC('معالجة','25*t',true)]),
+        S('حديد التسليح',1,[CALC('حديد وسلك','(P_sm_rebar/1000*1.05+P_sm_wire*8/1000)*rb*t'),CALC('تقطيع وتشكيل وتركيب','(2*P_l_smith+P_l_worker)/0.6/1000*rb*t',true)]),
+        S('الشدة',1,[CALC('خامات الشدة','P_sm_ply*0.25+P_sm_prop*0.02+P_sm_nails*0.3'),CALC('عمالة الشدة وفكها','(2*P_l_carp+3*P_l_worker)/10+8',true)])])]};
+  /* ---- finishing ---- */
+  P.fin={resources:pick(['l_worker','l_mason','l_carp','l_painter','sm_cement','sm_sand']).concat([
+      PR('fm_brick','mat','طوب أحمر مصمت','ألف',5000),PR('fm_tile','mat','سيراميك أرضيات 60×60 (درجة أولى)','م²',380),PR('fm_porc','mat','بورسلين 60×120','م²',750),PR('fm_marble','mat','رخام محلي أرضيات','م²',1500),
+      PR('fm_adh','mat','لاصق سيراميك','كجم',8),PR('fm_grout','mat','روبة فواصل','كجم',25),PR('fm_paint','mat','دهان بلاستيك','لتر',130),PR('fm_sealer','mat','سيلر','لتر',90),PR('fm_putty','mat','معجون','كجم',18),
+      PR('fm_gypsb','mat','ألواح جبس بورد','م²',170),PR('fm_gframe','mat','هيكل معدني للجبس','م²',110),PR('fm_alum','mat','قطاع ألومنيوم مع زجاج 6 مم','م²',5200)]),
+    items:[
+      PI('i_f_brick','F-01','مباني طوب أحمر سمك 12 سم','م²',[],[S('الخامات',1,[MAT('fm_brick',0.06,0,0,1.04),MAT('sm_sand',0.03,0,0,1.05),MAT('sm_cement',0.008,0,0,1.03)]),S('العمالة',1,[EQ('l_mason',1,8),EQ('l_worker',1,8),FIX('سقالات',3,true)])]),
+      PI('i_f_plaster','F-02','محارة داخلية ثلاث طبقات (سمك 2 سم)','م²',[],[S('الخامات',1,[MAT('sm_cement',0.008,0,0,1.05),MAT('sm_sand',0.022,0,0,1.05)]),S('العمالة',1,[EQ('l_mason',1,9),EQ('l_worker',1,9),FIX('سقالات',4,true)])]),
+      PI('i_f_cer','F-03','أرضيات سيراميك 60×60 بلاصق','م²',[],[S('الخامات',1,[MAT('fm_tile',1.07,0,0,1),MAT('fm_adh',5,0,0,1),MAT('fm_grout',0.4,0,0,1)]),S('العمالة',1,[EQ('l_mason',1,10),EQ('l_worker',1,10),FIX('قطع وتقطيع',8,true)])]),
+      PI('i_f_porc','F-04','أرضيات بورسلين 60×120 بلاصق','م²',[],[S('الخامات',1,[MAT('fm_porc',1.07,0,0,1),MAT('fm_adh',6,0,0,1),MAT('fm_grout',0.4,0,0,1)]),S('العمالة',1,[EQ('l_mason',1,8),EQ('l_worker',1,8),FIX('قطع وتقطيع',12,true)])]),
+      PI('i_f_marble','F-05','أرضيات رخام محلي مع الجلي','م²',[],[S('الخامات',1,[MAT('fm_marble',1.1,0,0,1),MAT('sm_cement',0.02,0,0,1.03),MAT('sm_sand',0.04,0,0,1.05)]),S('العمالة والجلي',1,[EQ('l_mason',1,6),EQ('l_worker',1,6),FIX('جلي وتلميع',60,true)])]),
+      PI('i_f_paint','F-06','دهان بلاستيك ثلاثة أوجه مع معجون وسيلر','م²',[],[S('الخامات',1,[MAT('fm_paint',0.32,0,0,1),MAT('fm_putty',0.6,0,0,1),MAT('fm_sealer',0.1,0,0,1)]),S('العمالة',1,[EQ('l_painter',1,18),EQ('l_worker',1,18)])]),
+      PI('i_f_gyps','F-07','سقف معلق جبس بورد','م²',[],[S('الخامات',1,[MAT('fm_gypsb',1.1,0,0,1),MAT('fm_gframe',1.05,0,0,1)]),S('العمالة',1,[EQ('l_carp',1,10),EQ('l_worker',1,10),FIX('مسامير ومعجون فواصل',20,true)])]),
+      PI('i_f_alum','F-08','نوافذ ألومنيوم بزجاج (توريد وتركيب)','م²',[],[S('الخامات',1,[MAT('fm_alum',1,0,0,1.05)]),S('التركيب',1,[FIX('تركيب وسيليكون وإكسسوارات',450,true)])])]};
+  /* ---- mechanical / MEP ---- */
+  P.mep={resources:pick(['l_worker','l_plumber']).concat([
+      PR('pm_ppr25','mat','ماسورة PPR 25 مم PN20','م.ط',55),PR('pm_upvc110','mat','ماسورة صرف uPVC 110 مم','م.ط',140),PR('pm_upvc50','mat','ماسورة صرف uPVC 50 مم','م.ط',70),
+      PR('pm_wc','mat','طقم مرحاض مع خزان','عدد',5500),PR('pm_basin','mat','حوض غسيل مع خلاط','عدد',4800),PR('pm_split','mat','وحدة تكييف سبليت 2 حصان','عدد',30000),
+      PR('pm_cu','mat','ماسورة نحاس تكييف مع عزل','م.ط',400),PR('pm_sprk','mat','رشاش حريق','عدد',280),PR('pm_steel1','mat','ماسورة حديد حريق 1 بوصة','م.ط',260)]),
+    items:[
+      PI('i_m_ppr','M-01','خط تغذية مياه PPR 25 مم','م.ط',[],[S('الخامات',1,[MAT('pm_ppr25',1,0,0,1.05),FIX('وصلات وقطع خاصة',18,false)]),S('العمالة',1,[EQ('l_plumber',1,18),EQ('l_worker',1,18)])]),
+      PI('i_m_dr110','M-02','خط صرف uPVC 110 مم','م.ط',[],[S('الخامات',1,[MAT('pm_upvc110',1,0,0,1.05),FIX('وصلات وقطع خاصة',35,false)]),S('العمالة',1,[EQ('l_plumber',1,12),EQ('l_worker',1,12)])]),
+      PI('i_m_dr50','M-03','خط صرف uPVC 50 مم','م.ط',[],[S('الخامات',1,[MAT('pm_upvc50',1,0,0,1.05),FIX('وصلات وقطع خاصة',20,false)]),S('العمالة',1,[EQ('l_plumber',1,20),EQ('l_worker',1,20)])]),
+      PI('i_m_bath','M-04','تركيب طقم حمام (مرحاض + حوض)','عدد',[],[S('التوريد',1,[MAT('pm_wc',1,0,0,1),MAT('pm_basin',1,0,0,1),FIX('وصلات وخراطيم وسيفون وتثبيت',600,false)]),S('العمالة',1,[EQ('l_plumber',1,1.5),EQ('l_worker',1,1.5)])]),
+      PI('i_m_split','M-05','تكييف سبليت 2 حصان مركّب شامل 5 م مواسير','عدد',[],[S('التوريد',1,[MAT('pm_split',1,0,0,1),MAT('pm_cu',5,0,0,1),FIX('حامل وتصريف وتوصيلات كهرباء',1500,false)]),S('التركيب',1,[EQ('l_plumber',1,1),EQ('l_worker',1,1)])]),
+      PI('i_m_sprk','M-06','رشاش حريق مع 6 م مواسير فرعية','عدد',[],[S('الخامات',1,[MAT('pm_sprk',1,0,0,1),MAT('pm_steel1',6,0,0,1.05),FIX('وصلات ودهان',250,false)]),S('العمالة',1,[EQ('l_plumber',1,2),EQ('l_worker',1,2)])])]};
+  /* ---- electrical ---- */
+  P.ele={resources:pick(['l_worker','l_elec']).concat([
+      PR('pe_w15','mat','سلك نحاس 1.5 مم²','م.ط',15),PR('pe_w25','mat','سلك نحاس 2.5 مم²','م.ط',24),PR('pe_pvc20','mat','ماسورة PVC 20 مم','م.ط',9),
+      PR('pe_sw','mat','مفتاح إنارة (طقم)','عدد',65),PR('pe_sock','mat','بريزة 16 أمبير (طقم)','عدد',85),PR('pe_led','mat','كشاف LED 18 وات','عدد',320),
+      PR('pe_mdb','mat','لوحة توزيع 12 خط مع قواطع','عدد',4200),PR('pe_cab','mat','كابل نحاس 4×16 مم²','م.ط',380),PR('pe_earth','mat','قضيب تأريض نحاس 1.5 م مع وصلات','عدد',950)]),
+    items:[
+      PI('i_e_light','E-01','نقطة إنارة (مواسير وأسلاك وعلبة ومفتاح)','نقطة',[],[S('الخامات',1,[MAT('pe_pvc20',8,0,0,1.05),MAT('pe_w15',16,0,0,1.05),MAT('pe_sw',0.5,0,0,1),FIX('علب وتثبيت',10,false)]),S('العمالة',1,[EQ('l_elec',1,6),EQ('l_worker',1,6)])]),
+      PI('i_e_sock','E-02','نقطة بريزة 16 أمبير','نقطة',[],[S('الخامات',1,[MAT('pe_pvc20',6,0,0,1.05),MAT('pe_w25',18,0,0,1.05),MAT('pe_sock',1,0,0,1),FIX('علب وتثبيت',10,false)]),S('العمالة',1,[EQ('l_elec',1,6),EQ('l_worker',1,6)])]),
+      PI('i_e_led','E-03','توريد وتركيب كشاف LED 18 وات','عدد',[],[S('الخامات',1,[MAT('pe_led',1,0,0,1),FIX('تثبيت وتوصيل',25,false)]),S('العمالة',1,[EQ('l_elec',1,12),EQ('l_worker',1,12)])]),
+      PI('i_e_mdb','E-04','لوحة توزيع فرعية 12 خط مركّبة','عدد',[],[S('الخامات',1,[MAT('pe_mdb',1,0,0,1),FIX('تثبيت وتوصيلات وتعريف',300,false)]),S('العمالة',1,[EQ('l_elec',1,1.5),EQ('l_worker',1,1.5)])]),
+      PI('i_e_cab','E-05','مد كابل نحاس 4×16 مم² في مجرى','م.ط',[],[S('الخامات',1,[MAT('pe_cab',1,0,0,1.03),FIX('تثبيت وإكسسوارات',25,false)]),S('العمالة',1,[EQ('l_elec',1,40),EQ('l_worker',3,40)])]),
+      PI('i_e_earth','E-06','قضيب تأريض نحاس مركّب','عدد',[],[S('الخامات',1,[MAT('pe_earth',1,0,0,1),FIX('وصلات ولحام حراري',250,false)]),S('العمالة',1,[EQ('l_elec',1,2),EQ('l_worker',1,2)])])]};
+  /* ---- site works ---- */
+  P.site={resources:pick(['l_worker','l_mason','l_elec','l_gardener','sm_sand']).concat([
+      PR('ps_inter','mat','إنترلوك خرساني 8 سم','م²',260),PR('ps_grass','mat','نجيل','م²',45),PR('ps_soil','mat','تربة زراعية','م³',350),PR('ps_tree','mat','شجرة ظل 2-3 م','عدد',1500),
+      PR('ps_drip','mat','خط ري بالتنقيط 16 مم','م.ط',16),PR('ps_pole','mat','عمود إنارة حدائق 4 م مع كشاف LED','عدد',9500)]),
+    items:[
+      PI('i_l_inter','L-01','رصف إنترلوك 8 سم على فرشة رمل','م²',[],[S('الخامات',1,[MAT('ps_inter',1,0,0,1.03),MAT('sm_sand',0.05,0,0,1.05),FIX('ضغط وتقفيل برمل',8,false)]),S('العمالة',1,[EQ('l_mason',1,30),EQ('l_worker',2,30)])]),
+      PI('i_l_grass','L-02','زراعة نجيل على تربة زراعية','م²',[],[S('الخامات',1,[MAT('ps_grass',1,0,0,1.05),MAT('ps_soil',0.1,0,0,1.05)]),S('العمالة',1,[EQ('l_gardener',1,40),EQ('l_worker',1,60),FIX('ري أولي',3,true)])]),
+      PI('i_l_tree','L-03','زراعة شجرة ظل (حفر وتربة وسماد)','عدد',[],[S('الخامات',1,[MAT('ps_tree',1,0,0,1),MAT('ps_soil',0.5,0,0,1.05),FIX('سماد ودعامة',120,false)]),S('العمالة',1,[EQ('l_gardener',1,4),EQ('l_worker',1,4)])]),
+      PI('i_l_drip','L-04','شبكة ري بالتنقيط 16 مم','م.ط',[],[S('الخامات',1,[MAT('ps_drip',1,0,0,1.05),FIX('وصلات ومحابس',6,false)]),S('العمالة',1,[EQ('l_gardener',1,150),EQ('l_worker',1,150)])]),
+      PI('i_l_pole','L-05','عمود إنارة حدائق شامل القاعدة والكابل','عدد',[],[S('التوريد',1,[MAT('ps_pole',1,0,0,1),FIX('قاعدة خرسانية وكابل',900,false)]),S('التركيب',1,[EQ('l_elec',1,2),EQ('l_worker',2,2)])])]};
+  return P;
+}
+function discCount(d){var p=PPREFIX[d[4]||'roads']||'R-'; return state.items.filter(function(i){return String(i.code).indexOf(p)===0;}).length;}
+function packInstall(key){
+  var P=PACKS()[key]; if(!P) return null; var nr=0, ni=0;
+  P.resources.forEach(function(r){ if(!resById(r.id)){state.resources.push(r); nr++;} });
+  P.items.forEach(function(it){ if(!itemById(it.id)){state.items.push(it); ni++;} });
+  if(!Array.isArray(state.settings.packs)) state.settings.packs=[];
+  if(state.settings.packs.indexOf(key)<0) state.settings.packs.push(key);
+  return {nr:nr,ni:ni};
 }
 
 /* ============ AI helpers (server-side prompts live in the tender-ai edge function) ============ */
@@ -1362,6 +1452,8 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-act]'); if(!b||!$('#app').contains(b)) return;
   var act=b.getAttribute('data-act'), id=b.getAttribute('data-id'), si=+b.getAttribute('data-s'), i=+b.getAttribute('data-i'), it=curItem();
   switch(act){
+    case 'godisc': var pre=PPREFIX[b.getAttribute('data-disc')]||'R-', f0=state.items.filter(function(x){return String(x.code).indexOf(pre)===0;})[0]; if(f0) ui.itemId=f0.id; tab='analysis'; render(); break;
+    case 'packadd': if(!CTX.canEdit) break; armT(b,'تأكيد التفعيل؟',function(){var rr=packInstall(b.getAttribute('data-disc')); if(rr){touch(); render(); setStatus('أُضيف '+rr.ni+' بند و'+rr.nr+' مورد. الأسعار تقديرية وتحتاج مراجعتك.');}}); break;
     case 'tab': tab=b.getAttribute('data-tab'); render(); break;
     case 'ack': state.settings.examplesAck=true; touch(); render(); break;
     case 'addboq': var sel=$('#boqSel'); if(!sel||!sel.value){say('اختر بنداً أولاً.');break;} state.boq.push({id:'b_'+uid(),itemId:sel.value,qty:num($('#boqQty').value)||1}); touch(); render(); break;

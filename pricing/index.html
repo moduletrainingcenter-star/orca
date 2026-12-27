@@ -255,6 +255,15 @@ table.rt{min-width:0;font-size:13px}.rt td,.rt th{border-bottom:1px solid #ddd}
   .paper{border:0;box-shadow:none;padding:0;max-width:none}
   .paper .tw{overflow:visible}
 }
+.tdr-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tdr-kpi>div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.tdr-kpi span{display:block;font-size:12px;color:var(--ink-2)}.tdr-kpi b{font-size:18px}.tdr-kpi small{font-size:12px;color:var(--ink-2);font-weight:500}.tdr-kpi .wide{grid-column:1/-1}.tdr-kpi .wide b{font-size:22px;color:var(--accent-text)}
+.tdr-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface);min-width:0}.tdr-row.off{opacity:.55}.tdr-row textarea{width:100%;margin-top:8px}
+.tdr-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tdr-chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.tdr-chk input{width:18px;height:18px}
+.tdr-g{display:grid;grid-template-columns:110px 130px minmax(0,1fr);gap:10px;margin-top:8px}.tdr-f{display:flex;flex-direction:column;gap:4px;min-width:0}.tdr-f>span{font-size:12px;color:var(--ink-2)}.tdr-f input,.tdr-f select{width:100%;min-width:0}
+.tdr-r{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px}.tdr-p{min-width:96px}.tdr-p span{display:block;font-size:12px;color:var(--ink-2)}.tdr-p b{font-size:16px}
+.tdr-m{margin:8px 0 0;font-size:13px;color:var(--ink-2)}.tdr-w{margin:8px 0 0;font-size:13px;color:var(--accent-text);font-weight:600}.tdr-a{margin-top:10px;gap:8px;align-items:center}
+.tdr-d{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}.tdr-d p{margin:0 0 6px}.tdr-d h4{margin:10px 0 2px;font-size:13px;color:var(--accent-text)}
+.tdr-chip{display:inline-flex;align-items:center;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor}.tdr-chip.ok{color:var(--ok)}.tdr-chip.warn{color:var(--accent-text)}.tdr-chip.none,.tdr-chip.off{color:var(--ink-2)}
+@media(max-width:640px){.tdr-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.tdr-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tdr-g .tdr-f:last-child{grid-column:1/-1}.tdr-r .grow{flex-basis:100%}}
 </style></head><body>
 <div id="app" class="shell" dir="rtl" lang="ar">
   <div id="gate" class="gate"><div class="gcard" id="gcard"></div></div>
@@ -512,23 +521,25 @@ function boqTotals(){
 
 /* ============ views ============ */
 function render(){
+  if(tab!=='tender'&&typeof TN!=='undefined'&&TN.saveT) tnFlush();
   var s=state.settings;
   $('#chipLoc').textContent=(s.country||'—')+' · '+(s.currency||'—');
   var nb=$('#noticeBox');
   nb.innerHTML=(ready&&!s.examplesAck)?'<div class="notice"><span>أرقام المكتبة والبنود منقولة من ملف التحليل الذي أرسلتَه، وليس فيه تاريخ للأسعار. اكتب <b>تاريخ الأسعار</b> في الإعدادات، وراجع الأسعار قبل الاعتماد.</span><button class="btn sm" data-act="ack">فهمت</button></div>':'';
-  var tabs=[['home','نظرة عامة',''],['boq','جدول الكميات',state.boq.length],['analysis','تحليل البنود',state.items.length],['res','الموارد والأسعار',state.resources.length],['report','التقرير الرسمي',''],['set','الإعدادات','']].concat(CTX.mode==='cloud'?[['log','سجل التغييرات','']]:[]);
+  var tabs=[['home','نظرة عامة',''],['boq','جدول الكميات',state.boq.length],['tender','المناقصات',''],['analysis','تحليل البنود',state.items.length],['res','الموارد والأسعار',state.resources.length],['report','التقرير الرسمي',''],['set','الإعدادات','']].concat(CTX.mode==='cloud'?[['log','سجل التغييرات','']]:[]);
   $('#tabs').innerHTML=tabs.map(function(t){return '<button class="tab" role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'"><span class="ic" aria-hidden="true">'+ICONS[t[0]]+'</span>'+t[1]+(t[2]!==''?'<span class="n">'+t[2]+'</span>':'')+'</button>';}).join('');
   var m=$('#main');
   if(!ready){m.innerHTML='<div class="sk"><span class="dots"><i></i><i></i><i></i></span>جارٍ تحميل بياناتك…</div>';return;}
   var ctx='<div class="ctx"><div class="field"><label for="gZone">المنطقة (علاوة التشغيل)</label><select id="gZone">'+state.zones.map(function(z){return '<option'+(z.name===s.zone?' selected':'')+' value="'+esc(z.name)+'">'+esc(z.name)+' ('+fmtq(z.up)+'٪)</option>';}).join('')+'</select></div>'+
     '<div class="field grow"><label for="gProf">نظام الاستقطاع والربح</label><select id="gProf">'+state.profiles.map(function(p){return '<option'+(p.id===s.profile?' selected':'')+' value="'+esc(p.id)+'">'+esc(p.name)+'</option>';}).join('')+'</select></div></div>';
   var mb=$('#marketBar'); if(mb) mb.innerHTML=ctx; ctx='';
-  var TT={home:'نظرة عامة',boq:'جدول الكميات',analysis:'تحليل البنود',res:'الموارد والأسعار',report:'التقرير الرسمي',set:'الإعدادات',log:'سجل التغييرات'};
+  var TT={home:'نظرة عامة',boq:'جدول الكميات',tender:'المناقصات',analysis:'تحليل البنود',res:'الموارد والأسعار',report:'التقرير الرسمي',set:'الإعدادات',log:'سجل التغييرات'};
   var pt=$('#pageTitle'); if(pt) pt.textContent=TT[tab]||'';
-  var lockMain=(!CTX.canEdit&&tab!=='report'&&tab!=='home'&&tab!=='log'&&tab!=='analysis');
+  var lockMain=(!CTX.canEdit&&tab!=='report'&&tab!=='home'&&tab!=='log'&&tab!=='analysis'&&tab!=='tender');
   if(tab==='home') m.innerHTML=viewHome();
   else if(tab==='report') m.innerHTML=viewReport();
   else if(tab==='log'){ m.innerHTML=viewLog(); loadLog(); }
+  else if(tab==='tender'){ m.innerHTML=viewTender(); tnInit(); }
   else if(tab==='boq') m.innerHTML=ctx+viewBoq();
   else if(tab==='analysis') m.innerHTML=ctx+viewAnalysis();
   else if(tab==='res') m.innerHTML=viewRes();
@@ -537,7 +548,7 @@ function render(){
   if(lockMain){ var fs=document.createElement('fieldset'); fs.className='lk'; fs.disabled=true; while(m.firstChild) fs.appendChild(m.firstChild); m.appendChild(fs); }
   if(tab==='analysis'){renderTotals();renderAi();}
 }
-var ICONS={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',boq:'<svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>',analysis:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',res:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>',report:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>',set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',log:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
+var ICONS={tender:'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',boq:'<svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>',analysis:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',res:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>',report:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>',set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>',log:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
 function roleName(r){return {admin:'مدير',pricer:'مسعّر',reviewer:'مراجع',viewer:'قارئ'}[r]||'';}
 function statusCounts(){var c={draft:0,review:0,approved:0}; state.items.forEach(function(i){c[i.status]=(c[i.status]||0)+1;}); return c;}
 function boqUnapproved(){var n=0; state.boq.forEach(function(b){var it=itemById(b.itemId); if(it&&it.status!=='approved') n++;}); return n;}
@@ -579,7 +590,7 @@ function viewReport(){
 }
 function viewLog(){return '<section class="card"><h2>سجل التغييرات</h2><p class="sub">من فعل ماذا ومتى (آخر 100 حدث).</p><div id="logBody"><div class="sk"><span class="dots"><i></i><i></i><i></i></span>جارٍ التحميل…</div></div></section>';}
 function loadLog(){
-  var AL={save:'حفظ التعديلات',approve:'اعتماد بند',submit:'إرسال للمراجعة',reopen:'إعادة فتح بند',create:'إنشاء الجهة'};
+  var AL={save:'حفظ التعديلات',approve:'اعتماد بند',submit:'إرسال للمراجعة',reopen:'إعادة فتح بند',create:'إنشاء الجهة',tender_create:'إنشاء مناقصة',tender_extract:'استخراج بنود مناقصة',tender_analyze:'تحليل بنود مناقصة',tender_to_boq:'إضافة بنود مناقصة للجدول'};
   Promise.resolve(CTX.loadAudit?CTX.loadAudit():[]).then(function(rows){
     var el=$('#logBody'); if(!el) return;
     el.innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody>'+rows.map(function(r){var d=r.details||{}; return '<tr><td class="n">'+esc(new Date(r.at).toLocaleString('ar-EG'))+'</td><td>'+esc(r.who||'—')+'</td><td>'+esc(AL[r.action]||r.action)+'</td><td>'+esc(d.name?((d.code?d.code+' — ':'')+d.name):'')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">لا أحداث بعد.</div>';
@@ -705,7 +716,7 @@ function renderTotals(){
 /* --- AI panel --- */
 function renderAi(){
   var box=$('#aiCard'); if(!box) return; var A=ui.ai;
-  if(!sample){box.innerHTML='<h2>اقتراح تحليل بالذكاء الاصطناعي</h2><p class="muted">هذه الميزة غير متاحة في طريقة العرض الحالية. يمكنك بناء التحليل يدوياً.</p>';return;}
+  if(!CTX.ai||!CTX.canEdit){box.innerHTML='<h2>اقتراح تحليل بالذكاء الاصطناعي</h2><p class="muted">'+(CTX.mode!=='cloud'?'هذه الميزة تحتاج حساباً مسجّلاً، ولا تعمل في وضع التجربة.':'صلاحيتك لا تسمح بتشغيل الذكاء الاصطناعي (للمدير والمسعّر فقط).')+' يمكنك بناء التحليل يدوياً.</p>';return;}
   var h='<h2>اقتراح تحليل بالذكاء الاصطناعي</h2><p class="sub">اكتب وصف البند. يقترح Claude التحليل بنفس منهجك (يومية ÷ إنتاج، نقل، هالك)، وأنت تراجع كل رقم قبل الإضافة.</p>'+
     '<div class="field"><label for="aiDesc">وصف البند</label><textarea id="aiDesc" data-in="aidesc" placeholder="مثال: رصف خرساني للطريق سمك 20 سم C35 بما في ذلك فواصل التمدد">'+esc(A.desc)+'</textarea></div>'+
     '<div class="row" style="margin-top:10px"><div class="field" style="width:130px"><label for="aiUnit">الوحدة (اختياري)</label><input id="aiUnit" type="text" data-in="aiunit" value="'+esc(A.unit)+'"></div>'+
@@ -734,53 +745,6 @@ function aiProposalHtml(){
     '<p class="muted" style="margin-top:10px">بعد الإضافة تظهر كل الأسطر قابلة للتعديل في القسم الأيسر. أسعار الموارد الجديدة تقديرية من النموذج.</p>'+
     '<div class="row" style="margin-top:8px"><button class="btn primary" data-act="aiapply">إضافة إلى مكتبة التحليلات</button><button class="btn" data-act="aidiscard">تجاهل</button></div>';
 }
-function runAi(){
-  var A=ui.ai, desc=A.desc.trim(); if(!desc){A.err='اكتب وصف البند أولاً.';renderAi();return;}
-  var lib=state.resources.map(function(r){return r.id+' | '+r.type+' | '+r.name+' | '+r.unit+' | '+r.price;}).join('\n'), s=state.settings;
-  var prompt='You are a senior quantity surveyor for roads and infrastructure in Egypt. Produce a unit-rate analysis for ONE item using THIS method (taken from the user\'s own workbook):\n'+
-    '- Equipment/labour line: cost per unit = count x daily rate (8 h, fuel included) / daily output in item units (kind "eq", fields count, output).\n'+
-    '- Material line: (price + weighbridge fees + haul km x haul rate) x waste factor x qty per unit (kind "mat", fields qty, fees, km, factor).\n'+
-    '- Fixed amounts (water, survey works, workmanship): kind "fix", field cost. Anything else: kind "calc" with a formula f using + - * / ^ and parentheses.\n'+
-    '- Each section has a bulking/waste "factor" (e.g. 1.25-1.45 for haul sections). "up" true on lines that receive the regional uplift (operations), false on external haul and material purchases. "group" is "A" (normal) or "B" (bitumen/special material with a different markup).\n'+
-    '- Do NOT add overhead, profit or deductions: the app multiplies by the markup coefficient.\n\n'+
-    'Country: '+s.country+'. Currency: '+s.currency+'. Haul rate per m3-km: '+s.haul+'.\nItem description (from the user): """'+desc+'"""\nUnit requested: '+(A.unit.trim()||'(choose the standard unit)')+'\n\n'+
-    'Resource library (id | type | name | unit | price; eq/lab prices are DAILY rates): reuse a resource by setting "rid" to its id exactly; otherwise rid=null and give name, unit and an indicative price in the stated currency.\n'+lib+'\n\n'+
-    'Be honest: list every assumption (thickness, density, productivity, haul distance) in "assumptions" and what the user must confirm in "warnings". All text in Arabic. Numbers as plain numbers or simple expressions in strings.\n'+
-    'Reply with only JSON: {"name":"...","unit":"...","sections":[{"name":"...","factor":1,"lines":[{"kind":"eq|mat|fix|calc","rid":"id or null","name":"...","unit":"...","price":null,"count":1,"output":0,"qty":1,"fees":0,"km":0,"factor":1,"cost":0,"f":"","up":true,"group":"A"}]}],"assumptions":["..."],"warnings":["..."]}';
-  A.busy=true;A.err='';A.proposal=null;A.ctl=new AbortController();renderAi();
-  sample.json(prompt,{signal:A.ctl.signal,cache:false}).then(function(d){
-    A.busy=false;
-    if(!d||!Array.isArray(d.sections)||!d.sections.length){A.err='لم يرجع التحليل بشكل مفهوم. جرّب وصفاً أوضح.';renderAi();return;}
-    var secs=d.sections.slice(0,12).map(function(sc){return {name:String(sc.name||'قسم').slice(0,120),factor:String(sc.factor==null?1:sc.factor),lines:(Array.isArray(sc.lines)?sc.lines:[]).slice(0,40).map(function(l){
-      var kind=KINDS[l.kind]?l.kind:'fix', lr=l.rid?resById(String(l.rid)):null;
-      if((kind==='eq'||kind==='mat')&&lr&&((kind==='mat')!==(lr.type==='mat'))) lr=null;
-      var o={id:uid(),kind:kind,rid:lr?lr.id:null,name:lr?lr.name:String(l.name||'سطر').slice(0,160),unit:lr?lr.unit:String(l.unit||'').slice(0,20),price:lr?lr.price:(l.price==null?0:l.price),up:!!l.up,group:l.group==='B'?'B':'A',
-        count:String(l.count==null?1:l.count),output:String(l.output==null?1:l.output),qty:String(l.qty==null?1:l.qty),fees:String(l.fees==null?0:l.fees),km:String(l.km==null?0:l.km),factor:String(l.factor==null?1:l.factor),cost:String(l.cost==null?0:l.cost),f:String(l.f||'0')};
-      return o;})};});
-    A.proposal={name:String(d.name||desc).slice(0,200),unit:String(d.unit||A.unit||'').slice(0,20),sections:secs,
-      assumptions:(Array.isArray(d.assumptions)?d.assumptions:[]).map(String).slice(0,20),warnings:(Array.isArray(d.warnings)?d.warnings:[]).map(String).slice(0,20)};
-    renderAi();
-  }).catch(function(e){
-    A.busy=false; var c=e&&e.code;
-    A.err=c==='cancelled'?'':c==='not_granted'?'لم تتم الموافقة على استخدام Claude في هذه الصفحة.':c==='rate_limited'?'عدد الطلبات كبير الآن. حاول لاحقاً.':c==='invalid_json'?'تعذّر فهم رد النموذج. جرّب مرة أخرى بوصف أدق.':'تعذّر إجراء التحليل الآن. حاول مرة أخرى.';
-    renderAi();
-  });
-}
-function applyAi(){
-  var p=ui.ai.proposal; if(!p) return;
-  var secs=p.sections.map(function(sc){return {id:uid(),name:sc.name,factor:sc.factor,lines:sc.lines.map(function(l){
-    var o=Object.assign({},l); delete o.price; delete o.unit;
-    if(!l.rid&&(l.kind==='eq'||l.kind==='mat')){
-      var type=l.kind==='mat'?'mat':'eq', ex=null; state.resources.forEach(function(r){if(r.type===type&&r.name.trim()===l.name.trim()) ex=r;});
-      if(ex) o.rid=ex.id; else {o.rid='r_'+uid(); state.resources.push({id:o.rid,type:type,name:l.name,unit:l.unit,price:l.price,pz:{},ai:true});}
-    }
-    delete o.name; if(l.kind==='fix'||l.kind==='calc') o.name=l.name; return o;})};});
-  var it={id:'i_'+uid(),code:'R-'+String(state.items.length+1).padStart(2,'0'),name:p.name,unit:p.unit,vars:[],round:null,sections:secs,
-    note:'اقتراح من Claude. الافتراضات: '+p.assumptions.join(' · ')+(p.warnings.length?' | يلزم تأكيد: '+p.warnings.join(' · '):'')};
-  state.items.push(it); ui.itemId=it.id; ui.ai.proposal=null; ui.ai.desc=''; ui.ai.unit='';
-  touch(); render(); setStatus('أُضيف البند إلى المكتبة');
-}
-
 /* --- Resources --- */
 function viewRes(){
   var chips=[['all','الكل']].concat(TYPE_ORDER.map(function(t){return [t,TYPES[t]];})).map(function(c){return '<button class="btn sm'+(ui.resT===c[0]?' primary':'')+'" data-act="rfilter" data-f="'+c[0]+'">'+c[1]+'</button>';}).join(' ');
@@ -914,6 +878,478 @@ function exportXlsx(){
     ['ملاحظة','الأسعار ومعدلات الإنتاج من مكتبة المستخدم، وأي بند مقترح بالذكاء الاصطناعي يحتاج مراجعة هندسية.']];
   saveFile('BOQ-'+ds+'.xlsx',buildXlsx([{name:'جدول الكميات',cols:[5,52,9,12,18,20],rows:rows},{name:'تحليل الأسعار',cols:[52,16,44,52,10,12,14],rows:an},{name:'الافتراضات',cols:[24,70],rows:as}]));
 }
+
+/* ============ AI helpers (server-side prompts live in the tender-ai edge function) ============ */
+var AIERR={
+  DEMO:'هذه الميزة تحتاج حساباً مسجّلاً. وضع التجربة لا يدعم الذكاء الاصطناعي.',
+  UNAUTHENTICATED:'انتهت الجلسة. سجّل الدخول من جديد.',
+  FORBIDDEN:'صلاحيتك لا تسمح بتشغيل الذكاء الاصطناعي (للمدير والمسعّر فقط).',
+  AI_NOT_CONFIGURED:'الذكاء الاصطناعي غير مفعّل بعد: يلزم وضع مفتاح ANTHROPIC_API_KEY في Supabase ← Edge Functions ← Secrets.',
+  DAILY_CAP:'وصلت جهتك إلى الحد اليومي لطلبات الذكاء الاصطناعي. جرّب غداً أو ارفع الحد من الإعدادات.',
+  AI_KEY_INVALID:'مفتاح Anthropic المضبوط في Supabase غير صالح. تحقق منه.',
+  AI_RATE:'ضغط على خدمة الذكاء الاصطناعي. انتظر دقيقة ثم أعد المحاولة.',
+  AI_BUSY:'خدمة الذكاء الاصطناعي مشغولة الآن. أعد المحاولة بعد لحظات.',
+  TRUNCATED:'الجزء كبير جداً فلم يكتمل الرد. جرّب ملفاً أصغر أو قسّمه.',
+  PDF_TOO_LARGE:'ملف PDF كبير جداً. قسّمه إلى أجزاء.',
+  AI_BAD_RESPONSE:'تعذّر فهم رد الذكاء الاصطناعي. أعد المحاولة.',
+  AI_BAD_REQUEST:'رفضت الخدمة الطلب. قد يكون الملف غير مقروء أو محمياً بكلمة سر.',
+  NETWORK:'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.',
+  EMPTY_INPUT:'لا يوجد محتوى لتحليله.'
+};
+function aiMsg(e){
+  var c=e&&e.code; if(c==='cancelled') return '';
+  if(c==='LOCAL') return e.local;
+  if(AIERR[c]) return AIERR[c];
+  if(/^HTTP_(5|4(08|13))/.test(c||'')) return 'انتهت مهلة الطلب أو كان كبيراً. جرّب جزءاً أصغر.';
+  return 'تعذّر تنفيذ الطلب'+(c?' ('+c+')':'')+'.';
+}
+function aiCall(task,payload,signal){ if(!CTX.ai) return Promise.reject({code:'DEMO'}); return CTX.ai(task,payload,signal); }
+function tnErr(m){var e=new Error(m); e.code='LOCAL'; e.local=m; return e;}
+function arr(a,n){return (Array.isArray(a)?a:[]).map(function(s){return String(s).slice(0,300);}).slice(0,n||8);}
+function resPayload(){return state.resources.slice(0,300).map(function(x){return {id:x.id,type:x.type,name:x.name,unit:x.unit,price:x.price};});}
+function setPayload(){var s=state.settings; return {country:s.country,currency:s.currency,haul:s.haul};}
+function normProposal(d,desc,unit){
+  if(!d||!Array.isArray(d.sections)||!d.sections.length) return null;
+  var secs=d.sections.slice(0,12).map(function(sc){return {name:String(sc.name||'قسم').slice(0,120),factor:String(sc.factor==null?1:sc.factor),lines:(Array.isArray(sc.lines)?sc.lines:[]).slice(0,40).map(function(l){
+    var kind=KINDS[l.kind]?l.kind:'fix', lr=l.rid?resById(String(l.rid)):null;
+    if((kind==='eq'||kind==='mat')&&lr&&((kind==='mat')!==(lr.type==='mat'))) lr=null;
+    return {id:uid(),kind:kind,rid:lr?lr.id:null,name:lr?lr.name:String(l.name||'سطر').slice(0,160),unit:lr?lr.unit:String(l.unit||'').slice(0,20),price:lr?lr.price:(l.price==null?0:l.price),up:!!l.up,group:l.group==='B'?'B':'A',
+      count:String(l.count==null?1:l.count),output:String(l.output==null?1:l.output),qty:String(l.qty==null?1:l.qty),fees:String(l.fees==null?0:l.fees),km:String(l.km==null?0:l.km),factor:String(l.factor==null?1:l.factor),cost:String(l.cost==null?0:l.cost),f:String(l.f||'0')};})};});
+  return {name:String(d.name||desc).slice(0,200),unit:String(d.unit||unit||'').slice(0,20),sections:secs,assumptions:arr(d.assumptions,20),warnings:arr(d.warnings,20)};
+}
+function runAi(){
+  var A=ui.ai, desc=A.desc.trim(); if(!desc){A.err='اكتب وصف البند أولاً.';renderAi();return;}
+  A.busy=true;A.err='';A.proposal=null;A.ctl=new AbortController();renderAi();
+  aiCall('propose',{desc:desc,unit:A.unit,resources:resPayload(),settings:setPayload()},A.ctl.signal).then(function(res){
+    A.busy=false; var p=normProposal(res.data,desc,A.unit);
+    if(!p) A.err='لم يرجع التحليل بشكل مفهوم. جرّب وصفاً أوضح.'; else A.proposal=p; renderAi();
+  }).catch(function(e){A.busy=false;A.err=aiMsg(e);renderAi();});
+}
+function proposalToItem(p,extra){
+  var secs=p.sections.map(function(sc){return {id:uid(),name:sc.name,factor:sc.factor,lines:sc.lines.map(function(l){
+    var o=Object.assign({},l); delete o.price; delete o.unit;
+    if(!l.rid&&(l.kind==='eq'||l.kind==='mat')){
+      var type=l.kind==='mat'?'mat':'eq', ex=null; state.resources.forEach(function(r){if(r.type===type&&r.name.trim()===l.name.trim()) ex=r;});
+      if(ex) o.rid=ex.id; else {o.rid='r_'+uid(); state.resources.push({id:o.rid,type:type,name:l.name,unit:l.unit,price:l.price,pz:{},ai:true});}
+    }
+    delete o.name; if(l.kind==='fix'||l.kind==='calc') o.name=l.name; return o;})};});
+  var it={id:'i_'+uid(),code:'R-'+String(state.items.length+1).padStart(2,'0'),name:p.name,unit:p.unit,vars:[],round:null,sections:secs,status:'draft',
+    note:'اقتراح من Claude'+(extra?' ('+extra+')':'')+'. الافتراضات: '+p.assumptions.join(' · ')+(p.warnings.length?' | يلزم تأكيد: '+p.warnings.join(' · '):'')};
+  state.items.push(it); return it;
+}
+function applyAi(){
+  var p=ui.ai.proposal; if(!p) return;
+  var it=proposalToItem(p,''); ui.itemId=it.id; ui.ai.proposal=null; ui.ai.desc=''; ui.ai.unit='';
+  touch(); render(); setStatus('أُضيف البند إلى المكتبة');
+}
+
+/* ============ Tender file readers (no external libraries) ============ */
+function u8(b){return b instanceof Uint8Array?b:new Uint8Array(b);}
+async function inflateRaw(d){var st=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer());}
+async function unzip(buf){
+  var b=u8(buf), dv=new DataView(b.buffer,b.byteOffset,b.byteLength), n=b.length, eo=-1, td=new TextDecoder('utf-8');
+  for(var i=n-22;i>=Math.max(0,n-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){eo=i;break;} }
+  if(eo<0) throw tnErr('الملف ليس بصيغة xlsx أو docx صالحة (أو أنه تالف).');
+  var cnt=dv.getUint16(eo+10,true), off=dv.getUint32(eo+16,true), files={};
+  for(var k=0;k<cnt;k++){
+    if(off+46>n||dv.getUint32(off,true)!==0x02014b50) break;
+    var method=dv.getUint16(off+10,true), csz=dv.getUint32(off+20,true), usz=dv.getUint32(off+24,true), nl=dv.getUint16(off+28,true), el=dv.getUint16(off+30,true), cl=dv.getUint16(off+32,true), lo=dv.getUint32(off+42,true);
+    files[td.decode(b.subarray(off+46,off+46+nl))]={method:method,csz:csz,usz:usz,lo:lo}; off+=46+nl+el+cl;
+  }
+  return {read:async function(name){
+    var f=files[name]; if(!f) return null;
+    var ln=dv.getUint16(f.lo+26,true), le=dv.getUint16(f.lo+28,true), s=f.lo+30+ln+le, raw=b.subarray(s,s+f.csz);
+    if(f.usz>80*1024*1024) throw tnErr('الملف كبير جداً بعد فك الضغط.');
+    if(f.method===0) return raw; if(f.method===8) return inflateRaw(raw);
+    throw tnErr('طريقة ضغط غير مدعومة داخل الملف.');
+  }};
+}
+async function readText(z,name){var d=await z.read(name); return d?new TextDecoder('utf-8').decode(d):null;}
+function xmlDoc(s){var d=new DOMParser().parseFromString(s,'application/xml'); if(d.getElementsByTagName('parsererror').length) throw tnErr('تعذّر قراءة محتوى الملف.'); return d;}
+function colIdx(ref){var m=/^[A-Za-z]+/.exec(ref||''); if(!m) return 0; var s=m[0].toUpperCase(), n=0; for(var i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64); return n-1;}
+async function parseXlsx(buf){
+  var z=await unzip(buf), wbx=await readText(z,'xl/workbook.xml'); if(!wbx) throw tnErr('ملف Excel غير صالح.');
+  var relx=await readText(z,'xl/_rels/workbook.xml.rels'), relMap={}, ss=[], sst=await readText(z,'xl/sharedStrings.xml');
+  if(relx) Array.from(xmlDoc(relx).getElementsByTagName('Relationship')).forEach(function(r){relMap[r.getAttribute('Id')]=r.getAttribute('Target');});
+  if(sst) Array.from(xmlDoc(sst).getElementsByTagName('si')).forEach(function(si){ss.push(Array.from(si.getElementsByTagName('t')).map(function(t){return t.textContent;}).join(''));});
+  var out=[], sheets=Array.from(xmlDoc(wbx).getElementsByTagName('sheet'));
+  for(var q=0;q<sheets.length;q++){
+    var sh=sheets[q], rid=sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh.getAttribute('r:id'), tg=relMap[rid]; if(!tg) continue;
+    var path=tg.charAt(0)==='/'?tg.slice(1):'xl/'+tg.replace(/^\.\//,''), sx=await readText(z,path); if(!sx) continue;
+    var lines=[];
+    Array.from(xmlDoc(sx).getElementsByTagName('row')).forEach(function(row){
+      var cells=[];
+      Array.from(row.getElementsByTagName('c')).forEach(function(c){
+        var t=c.getAttribute('t'), v=c.getElementsByTagName('v')[0], val='';
+        if(t==='s'&&v) val=ss[+v.textContent]||''; else if(t==='inlineStr') val=Array.from(c.getElementsByTagName('t')).map(function(x){return x.textContent;}).join(''); else if(v) val=v.textContent;
+        val=String(val).replace(/\s+/g,' ').trim(); if(val!=='') cells[colIdx(c.getAttribute('r'))]=val;
+      });
+      var txt=[]; for(var k=0;k<cells.length;k++) txt.push(cells[k]==null?'':cells[k]);
+      if(txt.some(function(x){return x!=='';})) lines.push('r'+row.getAttribute('r')+': '+txt.join(' | '));
+    });
+    if(lines.length) out.push({name:sh.getAttribute('name')||'',lines:lines.slice(0,8000)});
+  }
+  if(!out.length) throw tnErr('لم أجد بيانات نصية في ملف Excel.');
+  return out;
+}
+async function parseDocx(buf){
+  var z=await unzip(buf), s=await readText(z,'word/document.xml'); if(!s) throw tnErr('ملف Word غير صالح.');
+  var d=xmlDoc(s), body=d.getElementsByTagName('w:body')[0]||d.documentElement, lines=[];
+  function ptext(p){var t=''; (function walk(n){for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType!==1) continue; var nm=c.nodeName; if(nm==='w:t') t+=c.textContent; else if(nm==='w:tab'||nm==='w:br') t+=' '; else if(nm!=='w:rPr'&&nm!=='w:pPr') walk(c);}})(p); return t.replace(/\s+/g,' ').trim();}
+  function block(n){
+    for(var c=n.firstChild;c;c=c.nextSibling){
+      if(c.nodeType!==1) continue;
+      if(c.nodeName==='w:p'){var t=ptext(c); if(t) lines.push(t);}
+      else if(c.nodeName==='w:tbl'){
+        Array.from(c.childNodes).forEach(function(tr){
+          if(tr.nodeName!=='w:tr') return; var cells=[];
+          Array.from(tr.childNodes).forEach(function(tc){ if(tc.nodeName!=='w:tc') return; var parts=[]; Array.from(tc.childNodes).forEach(function(p){ if(p.nodeName==='w:p'){var t2=ptext(p); if(t2) parts.push(t2);} }); cells.push(parts.join(' / ')); });
+          if(cells.some(Boolean)) lines.push('جدول: '+cells.join(' | '));
+        });
+      }else if(c.nodeName==='w:sdt'||c.nodeName==='w:sdtContent') block(c);
+    }
+  }
+  block(body); if(!lines.length) throw tnErr('لم أجد نصاً في ملف Word.');
+  return [{name:'',lines:lines}];
+}
+function decodeText(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){try{return new TextDecoder('windows-1256').decode(buf);}catch(e2){return new TextDecoder().decode(buf);}}}
+function fileToB64(f){return new Promise(function(res,rej){var r=new FileReader(); r.onload=function(){var s=String(r.result); res(s.slice(s.indexOf(',')+1));}; r.onerror=function(){rej(tnErr('تعذّر قراءة الملف.'));}; r.readAsDataURL(f);});}
+function chunkSections(secs,max){
+  var out=[];
+  secs.forEach(function(sc){
+    var head=sc.name?'[الورقة: '+sc.name+']':'', hint=(sc.name&&sc.lines.length>1)?' (للتوضيح فقط، وقد يكون أول سطر في الورقة سطر العناوين وليس بنداً: '+sc.lines[0].slice(0,300)+')':'', cur=head;
+    sc.lines.forEach(function(ln){
+      if(ln.length>3000) ln=ln.slice(0,3000);
+      if(cur.length+ln.length+1>max&&cur.length>head.length){out.push(cur); cur=head+hint;}
+      cur+=(cur?'\n':'')+ln;
+    });
+    if(cur.length>head.length) out.push(cur);
+  });
+  return out;
+}
+
+/* ============ Tenders: state, pricing of rows, views ============ */
+var TN={list:null,loading:false,cur:null,busy:false,prog:'',err:'',info:'',ctl:null,paste:'',files:[],nname:'',open:{},limit:60,saveT:null},PC={};
+var CAT_AR={earthworks:'أعمال ترابية',base_subbase:'طبقات أساس',asphalt:'أسفلت',concrete_pavement:'رصف خرساني',kerbs_paving:'بردورات وبلاط',drainage:'صرف وتصريف',structures_concrete:'خرسانات إنشائية',steel:'حديد وأعمال معدنية',masonry_finishing:'مباني وتشطيبات',mechanical:'ميكانيكا',electrical:'كهرباء',landscape:'تنسيق موقع',other:'أخرى'};
+function normU(u){
+  var s=nd(String(u||'')).toLowerCase().replace(/[\s.\-_\/()]/g,'');
+  var M={'م2':'m2','م²':'m2','m2':'m2','m²':'m2','sqm':'m2','مترمربع':'m2','م3':'m3','م³':'m3','m3':'m3','m³':'m3','cum':'m3','مترمكعب':'m3','مط':'m','ml':'m','lm':'m','m':'m','مترطولي':'m','متر':'m','طن':'t','ton':'t','t':'t','عدد':'no','no':'no','nr':'no','ea':'no','قطعة':'no','مقطوعية':'ls','ls':'ls','lumpsum':'ls'};
+  return M[s]||s;
+}
+function normAn(x){
+  var mi=x.match||{}, it=mi.item_id?itemById(String(mi.item_id)):null, ov={};
+  if(it&&mi.var_overrides&&typeof mi.var_overrides==='object'){
+    (it.vars||[]).forEach(function(v){ if(Object.prototype.hasOwnProperty.call(mi.var_overrides,v.k)){var raw=mi.var_overrides[v.k], n=(typeof raw==='number')?raw:parseFloat(nd(raw)); if(isFinite(n)) ov[v.k]=n;} });
+  }
+  var cf=+mi.confidence; cf=isFinite(cf)?Math.max(0,Math.min(1,cf)):0;
+  return {category:CAT_AR[x.category]?x.category:'other',summary:String(x.summary||'').slice(0,600),spec_refs:arr(x.spec_refs,6),assumptions:arr(x.assumptions),risks:arr(x.risks),missing:arr(x.missing_info),
+    mi:{item_id:it?it.id:null,confidence:it?cf:0,reason:String(mi.reason||'').slice(0,300),unit_note:String(mi.unit_note||'').slice(0,200),ov:ov},nn:!!x.needs_new_analysis||!it};
+}
+function rowPrice(r){
+  if(PC[r.id]!==undefined) return PC[r.id];
+  var an=r.an, id=null, res=null;
+  if(r.pick&&r.pick!=='-') id=r.pick; else if(!r.pick&&an&&an.mi.item_id) id=an.mi.item_id;
+  var it=id?itemById(id):null;
+  if(it){
+    var clone=JSON.parse(JSON.stringify(it)), ov=(an&&an.mi.item_id===it.id)?an.mi.ov:{}, changed=[];
+    (clone.vars||[]).forEach(function(v){ if(Object.prototype.hasOwnProperty.call(ov,v.k)){ var to=String(ov[v.k]); if(String(v.val).trim()!==to){changed.push({k:v.k,label:v.label||v.k,from:v.val,to:to}); v.val=to;} } });
+    var a=analyze(clone), manual=!!r.pick;
+    res={kind:'lib',item:it,clone:clone,rate:a.rate,changed:changed,unitOk:normU(r.unit)===normU(it.unit),manual:manual,conf:manual?1:(an?an.mi.confidence:0)};
+  }else if(r.prop){
+    var t=aiTemp(r.prop), a2=analyze(t.it,t.ov);
+    res={kind:'ai',rate:a2.rate,unitOk:normU(r.unit)===normU(r.prop.unit),changed:[],conf:0};
+  }
+  PC[r.id]=res; return res;
+}
+function rowStatus(r,p){
+  if(!r.inc) return {k:'off',chip:'<span class="tdr-chip off">مستبعد</span>'};
+  if(!p) return {k:'none',chip:'<span class="tdr-chip none">'+(r.an?'بلا تسعير':'لم يُحلَّل')+'</span>'};
+  var why=[]; if(!p.unitOk) why.push('اختلاف وحدة');
+  if(p.kind==='ai') return {k:'review',chip:'<span class="tdr-chip warn">مقترح · يحتاج مراجعة'+(why.length?' · '+why.join(' · '):'')+'</span>'};
+  if(!p.manual&&p.conf<0.7) why.push('ثقة منخفضة');
+  return why.length?{k:'review',chip:'<span class="tdr-chip warn">يحتاج مراجعة: '+why.join(' · ')+'</span>'}:{k:'ok',chip:'<span class="tdr-chip ok">مطابق</span>'};
+}
+function tnKpi(){
+  var items=TN.cur.data.items.filter(function(r){return r.inc;}), k={n:items.length,priced:0,review:0,none:0,total:0};
+  items.forEach(function(r){var p=rowPrice(r); if(p){k.priced++; if(r.qty>0) k.total+=r2(p.rate*r.qty); if(rowStatus(r,p).k==='review') k.review++;} else k.none++;});
+  return k;
+}
+function tnKpiHtml(){
+  var k=tnKpi(), cur=esc(state.settings.currency), cov=k.n?Math.round(k.priced*100/k.n):0;
+  return '<div class="tdr-kpi"><div><span>البنود المشمولة</span><b class="n">'+k.n+'</b></div><div><span>مسعَّر بالمحرك</span><b class="n">'+k.priced+' <small>('+cov+'٪)</small></b></div><div><span>يحتاج مراجعة</span><b class="n">'+k.review+'</b></div><div><span>بلا تسعير</span><b class="n">'+k.none+'</b></div><div class="wide"><span>الإجمالي التقديري قبل الضريبة ('+cur+')</span><b class="n">'+fmt(k.total)+'</b></div></div>';
+}
+function pickOpts(r){
+  var ai=r.an&&r.an.mi.item_id?itemById(r.an.mi.item_id):null;
+  var o='<option value=""'+(!r.pick?' selected':'')+'>'+(ai?'حسب اقتراح الذكاء الاصطناعي: '+esc(ai.name):(r.prop?'استخدم التحليل المقترح':'بدون مطابقة'))+'</option>';
+  state.items.forEach(function(i){o+='<option value="'+esc(i.id)+'"'+(r.pick===i.id?' selected':'')+'>'+esc(i.code+' — '+i.name+' ('+i.unit+')')+'</option>';});
+  return o+'<option value="-"'+(r.pick==='-'?' selected':'')+'>بدون بند من المكتبة</option>';
+}
+function ul(a){return a&&a.length?'<ul class="plain">'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';}
+function rowHtml(r){
+  var dis=CTX.canEdit?'':' disabled', id=esc(r.id), p=rowPrice(r), an=r.an, st=rowStatus(r,p), canAI=CTX.canEdit&&!!CTX.ai&&!TN.busy;
+  var h='<div class="tdr-row'+(r.inc?'':' off')+'" data-rid="'+id+'">'+
+    '<div class="tdr-h"><label class="tdr-chk"><input type="checkbox" data-tin="inc" data-id="'+id+'"'+(r.inc?' checked':'')+dis+'><b class="n">'+esc(r.ref||'—')+'</b></label>'+
+    (an?'<span class="tag">'+esc(CAT_AR[an.category]||'أخرى')+'</span>':'')+st.chip+'<span class="grow"></span>'+
+    (CTX.canEdit?'<button class="btn sm" data-tact="tdelrow" data-id="'+id+'" aria-label="حذف البند">حذف</button>':'')+'</div>'+
+    '<textarea rows="2" data-tin="description" data-id="'+id+'" aria-label="وصف البند"'+dis+'>'+esc(r.description)+'</textarea>'+
+    '<div class="tdr-g"><label class="tdr-f"><span>الوحدة</span><input type="text" data-tin="unit" data-id="'+id+'" value="'+esc(r.unit)+'"'+dis+'></label>'+
+    '<label class="tdr-f"><span>الكمية</span><input class="n" type="text" inputmode="decimal" data-tin="qty" data-id="'+id+'" value="'+(r.qty==null?'':esc(String(r.qty)))+'"'+dis+'></label>'+
+    '<label class="tdr-f"><span>القسم</span><input type="text" data-tin="section" data-id="'+id+'" value="'+esc(r.section)+'"'+dis+'></label></div>';
+  if(r.note) h+='<p class="tdr-m">ملاحظة الاستخراج: '+esc(r.note)+'</p>';
+  if(an||r.prop){
+    h+='<div class="tdr-r"><label class="tdr-f grow"><span>البند المسعَّر من المكتبة</span><select data-tin="pick" data-id="'+id+'"'+dis+'>'+pickOpts(r)+'</select></label>'+
+      (p?'<div class="tdr-p"><span>سعر الوحدة</span><b class="n">'+fmt(p.rate)+'</b></div><div class="tdr-p"><span>الإجمالي</span><b class="n" data-ttot="'+id+'">'+(r.qty>0?fmt(r2(p.rate*r.qty)):'—')+'</b></div>':'<div class="tdr-p"><span>لا يوجد سعر</span></div>')+'</div>';
+    if(p&&p.kind==='lib'){
+      if(an&&an.mi.item_id===p.item.id&&!r.pick&&an.mi.reason) h+='<p class="tdr-m">سبب المطابقة (ثقة '+Math.round(p.conf*100)+'٪): '+esc(an.mi.reason)+'</p>';
+      if(p.changed.length) h+='<p class="tdr-m">متغيّرات عُدّلت من نص البند: '+p.changed.map(function(c){return esc(c.label)+': '+esc(c.from)+' ← '+esc(c.to);}).join(' · ')+'</p>';
+    }
+    if(p&&!p.unitOk) h+='<p class="tdr-w">⚠ وحدة البند ('+esc(r.unit||'—')+') تختلف عن وحدة بند التسعير ('+esc(p.kind==='lib'?p.item.unit:r.prop.unit)+'). لا تعتمد السعر قبل التأكد.'+(an&&an.mi.unit_note?' '+esc(an.mi.unit_note):'')+'</p>';
+    if(r.prop) h+='<p class="tdr-m">تحليل مقترح من الذكاء الاصطناعي: أسعار الموارد الجديدة تقديرية وتحتاج مراجعة هندسية قبل الاعتماد.</p>';
+    h+='<div class="row tdr-a">';
+    if(canAI&&an&&an.nn&&!r.prop) h+='<button class="btn sm" data-tact="tpropose" data-id="'+id+'">اقترح تحليلاً جديداً</button>';
+    if(r.added) h+='<span class="tdr-chip ok">أُضيف إلى جدول الكميات</span>';
+    else if(p&&r.inc&&CTX.canEdit) h+=(r.qty>0?'<button class="btn sm primary" data-tact="tadd" data-id="'+id+'">أضف إلى جدول الكميات</button>':'<span class="muted">اكتب الكمية لإضافته</span>');
+    h+='<button class="btn sm" data-tact="topenrow" data-id="'+id+'" aria-expanded="'+(!!TN.open[r.id])+'">'+(TN.open[r.id]?'إخفاء التحليل':'التحليل الهندسي')+'</button></div>';
+    if(TN.open[r.id]&&an){
+      h+='<div class="tdr-d">'+(an.summary?'<p>'+esc(an.summary)+'</p>':'')+
+        (an.assumptions.length?'<h4>الافتراضات</h4>'+ul(an.assumptions):'')+(an.risks.length?'<h4>المخاطر</h4>'+ul(an.risks):'')+
+        (an.missing.length?'<h4>معلومات ناقصة يجب توضيحها</h4>'+ul(an.missing):'')+
+        (an.spec_refs.length?'<h4>مراجع مواصفات مقترحة (للتحقق من الكود المعتمد، لا تعتمدها كما هي)</h4>'+ul(an.spec_refs):'')+'</div>';
+    }
+  }
+  return h+'</div>';
+}
+function tnListView(){
+  var dis=CTX.canEdit?'':' disabled', h='<section class="card"><h2>المناقصات</h2><p class="sub">ارفع جدول كميات أو مواصفات المناقصة، فيقرأ الذكاء الاصطناعي البنود ويحلّلها هندسياً ويطابقها مع مكتبتك، ويحسب المحرك الأسعار.</p>';
+  if(!CTX.ai) h+='<p class="notice" style="padding:10px 14px">هذا القسم يعمل مع حساب مسجّل ومفتاح الذكاء الاصطناعي. وضع التجربة لا يدعمه.</p>';
+  h+='<div class="row"><div class="field grow"><label for="tnName">اسم المناقصة</label><input id="tnName" type="text" maxlength="200" data-tin="nname" value="'+esc(TN.nname)+'"'+dis+'></div><button class="btn primary" data-tact="tnew"'+dis+(CTX.ai?'':' disabled')+'>مناقصة جديدة</button></div>';
+  if(TN.err) h+='<p class="err" role="alert">'+esc(TN.err)+'</p>';
+  if(TN.list===null) h+='<div class="sk"><span class="dots"><i></i><i></i><i></i></span>جارٍ التحميل…</div>';
+  else if(!TN.list.length) h+='<p class="muted" style="margin-top:14px">لا توجد مناقصات بعد.</p>';
+  else h+='<div class="tw" style="margin-top:14px"><table><thead><tr><th>المناقصة</th><th>الحالة</th><th>آخر تعديل</th><th></th></tr></thead><tbody>'+TN.list.map(function(t){
+    return '<tr><td>'+esc(t.name)+'</td><td>'+({draft:'مسودة',analyzed:'محلَّلة',closed:'مغلقة'}[t.status]||'')+'</td><td class="n">'+esc(new Date(t.updated_at).toLocaleString('ar-EG'))+'</td><td><button class="btn sm" data-tact="topen" data-id="'+esc(t.id)+'">فتح</button> '+(CTX.role==='admin'?'<button class="btn sm danger" data-tact="tdel" data-id="'+esc(t.id)+'">حذف</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return h+'</section>';
+}
+function tnDetailView(){
+  var T=TN.cur, D=T.data, dis=CTX.canEdit?'':' disabled', busy=TN.busy, ai=CTX.canEdit&&!!CTX.ai&&!busy;
+  var h='<section class="card"><div class="row" style="align-items:center"><button class="btn sm" data-tact="tback">← كل المناقصات</button><div class="field grow"><label for="tnTitle">اسم المناقصة</label><input id="tnTitle" type="text" maxlength="200" data-tin="name" value="'+esc(T.name)+'"'+dis+'></div>'+
+    '<button class="btn" data-tact="texport"'+(D.items.length?'':' disabled')+'>تصدير Excel</button></div>'+
+    '<p class="muted" style="margin-top:10px">الذكاء الاصطناعي يقرأ ويحلّل ويقترح المطابقة، أما <b>الأسعار فيحسبها محرك التسعير</b> من مكتبتك. راجع كل بند قبل الاعتماد. عند التحليل يُرسل نص المناقصة إلى خدمة Anthropic عبر خادم جهتك، فلا ترفع مستندات سرّية إلا إذا كانت سياسة جهتك تسمح.</p></section>';
+  h+='<section class="card"><h2>١) رفع الملفات أو لصق النص</h2><p class="sub">Excel (xlsx) أو CSV أو Word (docx) أو نص، أو PDF (نصي أو ممسوح ضوئياً). الملفات القديمة xls وdoc احفظها أولاً بالصيغة الحديثة.</p>'+
+    '<div class="row"><div class="field grow"><label for="tnFile">ملفات المناقصة</label><input id="tnFile" type="file" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt,.docx,.pdf" data-tin="files"'+(ai?'':' disabled')+'></div></div><div id="tnFiles" class="muted">'+(TN.files.length?TN.files.map(function(f){return esc(f.name);}).join(' · '):'')+'</div>'+
+    '<div class="field" style="margin-top:10px"><label for="tnPaste">أو الصق نص البنود</label><textarea id="tnPaste" rows="4" data-tin="paste" placeholder="الصق هنا جدول الكميات أو نص المواصفات"'+(ai?'':' disabled')+'>'+esc(TN.paste)+'</textarea></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn primary" data-tact="textract"'+(ai?'':' disabled')+'>'+(busy?'جارٍ العمل…':'استخرج البنود')+'</button>'+(busy?'<button class="btn" data-tact="tstop">إيقاف</button>':'')+'</div>'+
+    '<div id="tnProg" class="sk" style="padding:12px 0;'+(busy?'':'display:none')+'"><span class="dots"><i></i><i></i><i></i></span><span id="tnProgT">'+esc(TN.prog)+'</span></div>'+
+    (TN.err?'<p class="err" role="alert">'+esc(TN.err)+'</p>':'')+(TN.info?'<p class="muted" role="status">'+esc(TN.info)+'</p>':'')+'</section>';
+  if(D.notes.length) h+='<section class="card"><h2>شروط عامة وردت في المستند</h2><p class="sub">قد تؤثر على التسعير. راجعها بنفسك.</p>'+ul(D.notes)+'</section>';
+  if(D.items.length){
+    var unA=D.items.filter(function(r){return r.inc&&!r.an;}).length, nn=D.items.filter(function(r){return r.inc&&r.an&&r.an.nn&&!r.prop;}).length;
+    h+='<section class="card"><h2>٢) البنود وتحليلها ('+D.items.length+')</h2><div id="tnKpi">'+tnKpiHtml()+'</div>'+
+      '<div class="row" style="margin:12px 0">'+
+      '<button class="btn primary" data-tact="tanalyze"'+(ai&&unA?'':' disabled')+'>حلّل وسعّر ('+unA+' بند)</button>'+
+      '<button class="btn" data-tact="treanalyze"'+(ai?'':' disabled')+'>إعادة تحليل الكل</button>'+
+      '<button class="btn" data-tact="tproposeall"'+(ai&&nn?'':' disabled')+'>اقترح تحليلات لغير المطابَق ('+Math.min(nn,10)+')</button>'+
+      '<button class="btn" data-tact="taddall"'+(CTX.canEdit?'':' disabled')+'>أضف المطابَق إلى جدول الكميات</button>'+
+      (CTX.canEdit?'<button class="btn" data-tact="taddrow">+ بند يدوي</button>':'')+'</div>';
+    h+=D.items.slice(0,TN.limit).map(rowHtml).join('');
+    if(D.items.length>TN.limit) h+='<div class="row" style="justify-content:center"><button class="btn" data-tact="tmore">عرض المزيد ('+(D.items.length-TN.limit)+' متبقٍ)</button></div>';
+    h+='</section>';
+  }else if(CTX.canEdit) h+='<section class="card"><p class="muted">لا توجد بنود بعد. استخرجها من ملف أو أضف بنداً يدوياً.</p><button class="btn" data-tact="taddrow">+ بند يدوي</button></section>';
+  return h;
+}
+function viewTender(){ PC={}; return TN.cur?tnDetailView():tnListView(); }
+function tnRender(){
+  if(tab!=='tender') return; var y=window.scrollY, m=$('#main'); if(!m) return;
+  m.innerHTML=viewTender(); window.scrollTo(0,y); tnInit();
+}
+function tnInit(){
+  if(TN.cur||TN.list!==null||TN.loading||!CTX.tenders) return; TN.loading=true;
+  Promise.resolve(CTX.tenders.list()).then(function(rows){TN.list=rows||[];}).catch(function(){TN.list=[];TN.err='تعذّر تحميل المناقصات.';}).then(function(){TN.loading=false; tnRender();});
+}
+function tnProg(t){TN.prog=t; var e=$('#tnProgT'); if(e) e.textContent=t;}
+function tnSaveNow(){
+  clearTimeout(TN.saveT); TN.saveT=null; var T=TN.cur; if(!T||!CTX.canEdit||!CTX.tenders) return Promise.resolve();
+  return Promise.resolve(CTX.tenders.save(T)).then(function(){setStatus('تم حفظ المناقصة');}).catch(function(){setStatus('تعذّر حفظ المناقصة');});
+}
+function tnSaveSoon(){ if(!CTX.canEdit) return; setStatus('جارٍ الحفظ…',true); clearTimeout(TN.saveT); TN.saveT=setTimeout(tnSaveNow,900); }
+function tnFlush(){ if(TN.saveT) tnSaveNow(); }
+function tnRow(id){var rs=TN.cur?TN.cur.data.items:[]; for(var i=0;i<rs.length;i++) if(rs[i].id===id) return rs[i]; return null;}
+function armT(b,label,fn){
+  var k='T'+(b.getAttribute('data-tact')||'')+(b.getAttribute('data-id')||'');
+  if(ui.armed[k]){clearTimeout(ui.armed[k]);ui.armed[k]=0;fn();return;}
+  var old=b.textContent; b.textContent=label; ui.armed[k]=setTimeout(function(){ui.armed[k]=0;b.textContent=old;},4000);
+}
+function absorb(d,file){
+  var D=TN.cur.data, seen={}, n=0;
+  D.items.forEach(function(r){seen[r.ref+'|'+r.description+'|'+r.unit+'|'+r.qty]=1;});
+  (Array.isArray(d.items)?d.items:[]).forEach(function(x){
+    if(D.items.length>=1500) return; var desc=String(x.description||'').trim().slice(0,1500); if(!desc) return;
+    var q=(x.qty==null||x.qty==='')?null:+x.qty; if(q!=null&&!isFinite(q)) q=null;
+    var r={id:'t_'+uid(),ref:String(x.ref||'').slice(0,40),description:desc,unit:String(x.unit||'').slice(0,30),qty:q,section:String(x.section||'').slice(0,160),note:String(x.note||'').slice(0,300),inc:true,an:null,pick:'',prop:null,added:false,src:file};
+    var key=r.ref+'|'+r.description+'|'+r.unit+'|'+r.qty; if(seen[key]) return; seen[key]=1; D.items.push(r); n++;
+  });
+  arr(d.document_notes,12).forEach(function(t){ if(D.notes.indexOf(t)<0&&D.notes.length<40) D.notes.push(t); });
+  return n;
+}
+async function extractText(text,name,part,sig){
+  try{ return [(await aiCall('extract',{text:text,filename:name,part:part},sig)).data]; }
+  catch(e){
+    if(e&&e.code==='TRUNCATED'&&text.length>3000){ var ln=text.split('\n'), mid=Math.floor(ln.length/2);
+      if(mid>0){ var a=await extractText(ln.slice(0,mid).join('\n'),name,part+'a',sig), b=await extractText(ln.slice(mid).join('\n'),name,part+'b',sig); return a.concat(b); } }
+    throw e;
+  }
+}
+async function tnExtract(){
+  var T=TN.cur, files=TN.files.slice(), pasted=(TN.paste||'').trim();
+  if(!files.length&&!pasted){TN.err='ارفع ملفاً أو الصق نص البنود أولاً.';TN.info='';tnRender();return;}
+  TN.busy=true;TN.err='';TN.info='';TN.ctl=new AbortController();tnRender(); var sig=TN.ctl.signal, added=0, warns=[];
+  try{
+    var jobs=[];
+    for(var i=0;i<files.length;i++){
+      var f=files[i], ext=(f.name.split('.').pop()||'').toLowerCase(); tnProg('قراءة الملف: '+f.name);
+      if(f.size>30*1024*1024) throw tnErr('الملف '+f.name+' أكبر من 30 ميجابايت.');
+      if(ext==='pdf'){ if(f.size>16*1024*1024) throw tnErr('ملف PDF '+f.name+' أكبر من 16 ميجابايت. قسّمه إلى أجزاء.'); jobs.push({name:f.name,pdf:f}); }
+      else if(ext==='xlsx'||ext==='xlsm') jobs.push({name:f.name,chunks:chunkSections(await parseXlsx(await f.arrayBuffer()),14000)});
+      else if(ext==='docx') jobs.push({name:f.name,chunks:chunkSections(await parseDocx(await f.arrayBuffer()),14000)});
+      else if(ext==='csv'||ext==='tsv'||ext==='txt') jobs.push({name:f.name,chunks:chunkSections([{name:'',lines:decodeText(await f.arrayBuffer()).split(/\r?\n/).filter(function(x){return x.trim();})}],14000)});
+      else if(ext==='xls'||ext==='doc') throw tnErr('الصيغة القديمة ('+ext+') غير مدعومة. افتح الملف واحفظه بصيغة '+(ext==='xls'?'xlsx':'docx')+' ثم ارفعه.');
+      else throw tnErr('صيغة غير مدعومة: '+f.name);
+    }
+    if(pasted) jobs.push({name:'نص ملصوق',chunks:chunkSections([{name:'',lines:pasted.split(/\r?\n/).filter(function(x){return x.trim();})}],14000)});
+    for(var j=0;j<jobs.length;j++){
+      var job=jobs[j];
+      if(job.pdf){
+        var b64=await fileToB64(job.pdf), from=1, total=null, win=8, guard=0;
+        while(guard++<40){
+          tnProg('استخراج البنود من '+job.name+' — الصفحات '+from+'–'+(from+win-1)+(total?' من '+total:''));
+          var d=(await aiCall('extract',{pdf_b64:b64,filename:job.name,page_from:from,page_to:total?Math.min(from+win-1,total):from+win-1},sig)).data;
+          added+=absorb(d,job.name); total=d.total_pages||total;
+          var last=d.last_page_processed||(from+win-1);
+          if(!total){warns.push('لم يُعرف عدد صفحات '+job.name+' فعولجت الصفحات '+from+'–'+last+' فقط.'); break;}
+          if(last>=total) break; from=last>=from?last+1:from+win;
+        }
+        if(guard>40) warns.push('توقفت معالجة '+job.name+' عند حد الصفحات الأقصى.');
+      }else{
+        if(!job.chunks.length) {warns.push('لا يوجد نص في '+job.name+'.'); continue;}
+        for(var c=0;c<job.chunks.length;c++){
+          tnProg('استخراج البنود من '+job.name+' — جزء '+(c+1)+' من '+job.chunks.length);
+          var ds=await extractText(job.chunks[c],job.name,(c+1)+'/'+job.chunks.length,sig);
+          ds.forEach(function(d2){added+=absorb(d2,job.name);});
+        }
+      }
+      if(T.data.files.indexOf(job.name)<0) T.data.files.push(job.name);
+      await tnSaveNow();
+    }
+    TN.files=[]; TN.paste=''; TN.info='تم استخراج '+added+' بند جديد. راجع البنود ثم اضغط «حلّل وسعّر».'+(warns.length?' '+warns.join(' '):'');
+    CTX.audit&&CTX.audit('tender_extract','tender',T.id,{items:added});
+  }catch(e){ TN.err=aiMsg(e); if(e&&e.code==='cancelled') TN.info='تم الإيقاف.'; if(added) TN.info=(TN.info?TN.info+' ':'')+'استُخرج '+added+' بند قبل التوقف وهي محفوظة.'; await tnSaveNow(); }
+  TN.busy=false;TN.prog='';TN.ctl=null;tnRender();
+}
+async function tnAnalyze(all){
+  var T=TN.cur, rows=T.data.items.filter(function(r){return r.inc&&r.description.trim()&&(all||!r.an);});
+  if(!rows.length) return;
+  TN.busy=true;TN.err='';TN.info='';TN.ctl=new AbortController();tnRender(); var sig=TN.ctl.signal, done=0;
+  var lib=state.items.slice(0,400).map(function(i){return {id:i.id,code:i.code,name:i.name,unit:i.unit,vars:(i.vars||[]).map(function(v){return {k:v.k,label:v.label,val:v.val};})};});
+  try{
+    for(var b=0;b<rows.length;b+=10){
+      var batch=rows.slice(b,b+10); tnProg('تحليل البنود '+(b+1)+'–'+(b+batch.length)+' من '+rows.length);
+      var res=(await aiCall('analyze',{items:batch.map(function(r,j){return {i:j,description:r.description,unit:r.unit,qty:r.qty,section:r.section};}),library:lib,settings:setPayload()},sig)).data;
+      (Array.isArray(res.results)?res.results:[]).forEach(function(x){var r=batch[+x.i]; if(r&&x&&typeof x==='object'){r.an=normAn(x); r.pick=''; r.added=false; done++;}});
+      await tnSaveNow();
+    }
+    T.status='analyzed'; TN.info='تم تحليل '+done+' من '+rows.length+' بنداً.'+(done<rows.length?' بعض البنود لم يرجع لها تحليل، أعد المحاولة.':'');
+    CTX.audit&&CTX.audit('tender_analyze','tender',T.id,{items:done});
+  }catch(e){ TN.err=aiMsg(e); if(e&&e.code==='cancelled') TN.info='تم الإيقاف.'; if(done) TN.info=(TN.info?TN.info+' ':'')+'تم تحليل '+done+' بنداً قبل التوقف.'; }
+  await tnSaveNow(); TN.busy=false;TN.prog='';TN.ctl=null;tnRender();
+}
+async function tnPropose(rows){
+  TN.busy=true;TN.err='';TN.info='';TN.ctl=new AbortController();tnRender(); var sig=TN.ctl.signal, ok=0;
+  try{
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i]; tnProg('اقتراح تحليل جديد '+(i+1)+' من '+rows.length);
+      var d=(await aiCall('propose',{desc:r.description+(r.section?' [القسم: '+r.section+']':''),unit:r.unit,resources:resPayload(),settings:setPayload()},sig)).data;
+      var p=normProposal(d,r.description,r.unit); if(p){r.prop=p; ok++;}
+      await tnSaveNow();
+    }
+    TN.info='تم اقتراح '+ok+' تحليل. كلها مقترحات تحتاج مراجعة هندسية.';
+  }catch(e){ TN.err=aiMsg(e); if(e&&e.code==='cancelled') TN.info='تم الإيقاف.'; }
+  TN.busy=false;TN.prog='';TN.ctl=null;tnRender();
+}
+function tnAddToBoq(r){
+  var p=rowPrice(r); if(!p||!(r.qty>0)||r.added||!CTX.canEdit) return false; var itemId;
+  if(p.kind==='lib'){
+    if(p.changed.length){
+      var c=p.clone; c.id='i_'+uid(); c.code=p.item.code+'-T'+(state.items.length+1); c.name=p.item.name+' — '+(r.ref?'بند '+r.ref:'مناقصة')+' ('+TN.cur.name+')'; c.status='draft'; delete c.stBy;
+      c.note=(p.item.note?p.item.note+' | ':'')+'مشتق من بند مناقصة «'+TN.cur.name+'» بتعديل: '+p.changed.map(function(x){return x.label+' '+x.from+'←'+x.to;}).join('، ');
+      state.items.push(c); itemId=c.id;
+    }else itemId=p.item.id;
+  }else itemId=proposalToItem(r.prop,'من مناقصة '+TN.cur.name).id;
+  state.boq.push({id:'b_'+uid(),itemId:itemId,qty:+r.qty}); r.added=true; return true;
+}
+function tnExport(){
+  var T=TN.cur, s=state.settings, cur=s.currency, H=function(t){return {v:t,s:3};};
+  var rows=[[H('م'),H('رقم البند'),H('وصف البند'),H('الوحدة'),H('الكمية'),H('سعر الوحدة ('+cur+')'),H('الإجمالي ('+cur+')'),H('الحالة'),H('بند المكتبة'),H('ملاحظات')]], n=0;
+  T.data.items.forEach(function(r){
+    if(!r.inc) return; var p=rowPrice(r), st=rowStatus(r,p), ri=rows.length+1; n++;
+    var tot=(p&&r.qty>0)?{v:r2(p.rate*r.qty),f:'E'+ri+'*F'+ri,s:1}:null;
+    rows.push([n,r.ref,r.description,r.unit,r.qty==null?null:{v:r.qty,s:2},p?{v:p.rate,s:1}:null,tot,({ok:'مطابق',review:'يحتاج مراجعة',none:'بلا تسعير'})[st.k]||'',p?(p.kind==='lib'?p.item.code+' — '+p.item.name:'تحليل مقترح بالذكاء الاصطناعي'):'',r.note||'']);
+  });
+  var last=rows.length; rows.push([]); rows.push([null,null,null,null,null,{v:'الإجمالي التقديري قبل الضريبة',s:4},{v:tnKpi().total,f:last>1?'SUM(G2:G'+last+')':'0',s:5}]);
+  var an=[[H('رقم البند'),H('البند'),H('التصنيف'),H('القراءة الهندسية'),H('الافتراضات'),H('المخاطر'),H('معلومات ناقصة'),H('مراجع مواصفات مقترحة (للتحقق)')]];
+  T.data.items.forEach(function(r){ if(!r.inc||!r.an) return; var a=r.an; an.push([r.ref,r.description,CAT_AR[a.category]||'',a.summary,a.assumptions.join(' • '),a.risks.join(' • '),a.missing.join(' • '),a.spec_refs.join(' • ')]); });
+  if(T.data.notes.length){ an.push([]); an.push([{v:'شروط عامة وردت في المستند',s:4}]); T.data.notes.forEach(function(t){an.push([null,t]);}); }
+  var d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  saveFile('Tender-'+ds+'.xlsx',buildXlsx([{name:'تسعير المناقصة',cols:[5,10,60,9,11,14,16,16,40,30],rows:rows},{name:'التحليل الهندسي',cols:[10,50,18,50,50,50,40,40],rows:an}]));
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-tact]'); if(!b||!$('#app').contains(b)) return;
+  var act=b.getAttribute('data-tact'), id=b.getAttribute('data-id'), T=TN.cur, r=id?tnRow(id):null;
+  switch(act){
+    case 'tnew':
+      if(!CTX.canEdit||!CTX.tenders) break; var nm=(TN.nname||'').trim()||'مناقصة جديدة';
+      var nt={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'00000000-0000-4000-8000-'+Date.now().toString(16).padStart(12,'0').slice(-12),name:nm.slice(0,200),status:'draft',data:{items:[],notes:[],files:[]}};
+      TN.cur=nt; TN.nname=''; TN.err=''; TN.info=''; TN.files=[]; TN.paste=''; TN.limit=60; tnRender(); tnSaveNow().then(function(){TN.list=null;}); CTX.audit&&CTX.audit('tender_create','tender',nt.id,{name:nm}); break;
+    case 'topen':
+      TN.err=''; Promise.resolve(CTX.tenders.get(id)).then(function(t){ if(!t){TN.err='لم أجد المناقصة.';tnRender();return;} t.data=t.data||{}; t.data.items=Array.isArray(t.data.items)?t.data.items:[]; t.data.notes=Array.isArray(t.data.notes)?t.data.notes:[]; t.data.files=Array.isArray(t.data.files)?t.data.files:[]; TN.cur=t; TN.info=''; TN.files=[]; TN.paste=''; TN.limit=60; TN.open={}; tnRender(); }).catch(function(){TN.err='تعذّر فتح المناقصة.'; tnRender();}); break;
+    case 'tdel': armT(b,'تأكيد الحذف؟',function(){ Promise.resolve(CTX.tenders.del(id)).then(function(){TN.list=null; tnRender();}).catch(function(){TN.err='تعذّر الحذف (للمدير فقط).'; tnRender();}); }); break;
+    case 'tback': if(TN.busy) break; tnFlush(); TN.cur=null; TN.list=null; TN.err=''; TN.info=''; tnRender(); break;
+    case 'textract': if(!TN.busy) tnExtract(); break;
+    case 'tstop': if(TN.ctl) TN.ctl.abort(); break;
+    case 'tanalyze': if(!TN.busy) tnAnalyze(false); break;
+    case 'treanalyze': if(!TN.busy) armT(b,'تأكيد إعادة تحليل الكل؟',function(){tnAnalyze(true);}); break;
+    case 'tpropose': if(r&&!TN.busy) tnPropose([r]); break;
+    case 'tproposeall': if(T&&!TN.busy){ var q=T.data.items.filter(function(x){return x.inc&&x.an&&x.an.nn&&!x.prop;}).slice(0,10); if(q.length) tnPropose(q); } break;
+    case 'tadd': if(r&&tnAddToBoq(r)){ touch(); tnSaveSoon(); tnRender(); setStatus('أُضيف إلى جدول الكميات'); CTX.audit&&CTX.audit('tender_to_boq','tender',T.id,{ref:r.ref}); } break;
+    case 'taddall':
+      if(!T||!CTX.canEdit) break; var n=0; T.data.items.forEach(function(x){ if(x.inc&&!x.added){var p=rowPrice(x); if(p&&rowStatus(x,p).k==='ok'&&tnAddToBoq(x)) n++;} });
+      if(n){touch(); tnSaveSoon(); CTX.audit&&CTX.audit('tender_to_boq','tender',T.id,{count:n});} TN.info=n?'أُضيف '+n+' بند مطابق إلى جدول الكميات. البنود التي تحتاج مراجعة لم تُضف تلقائياً.':'لا توجد بنود مطابقة جاهزة للإضافة (تحتاج كمية ووحدة متفقة وثقة ≥ ٧٠٪).'; tnRender(); break;
+    case 'taddrow': if(T&&CTX.canEdit){ T.data.items.unshift({id:'t_'+uid(),ref:'',description:'',unit:'',qty:null,section:'',note:'',inc:true,an:null,pick:'',prop:null,added:false,src:'يدوي'}); tnSaveSoon(); tnRender(); } break;
+    case 'tdelrow': if(T&&r){ T.data.items=T.data.items.filter(function(x){return x.id!==id;}); tnSaveSoon(); tnRender(); } break;
+    case 'tmore': TN.limit+=60; tnRender(); break;
+    case 'topenrow': TN.open[id]=!TN.open[id]; tnRender(); break;
+    case 'texport': if(T) tnExport(); break;
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target, k=t.getAttribute&&t.getAttribute('data-tin'); if(!k||!$('#app').contains(t)) return;
+  var id=t.getAttribute('data-id'), r=id?tnRow(id):null, v=t.value;
+  if(k==='nname') TN.nname=v;
+  else if(k==='paste') TN.paste=v;
+  else if(k==='name'&&TN.cur){ TN.cur.name=v.slice(0,200)||'مناقصة'; tnSaveSoon(); }
+  else if(r&&(k==='description'||k==='unit'||k==='section')){ r[k]=v; delete PC[r.id]; tnSaveSoon(); if(k==='unit') tnSoftRefresh(r); }
+  else if(r&&k==='qty'){ var s=String(v).trim(); r.qty=s===''?null:num(s); tnSaveSoon(); tnSoftRefresh(r); }
+});
+function tnSoftRefresh(r){
+  var p=rowPrice(r), el=document.querySelector('[data-ttot="'+r.id+'"]'); if(el&&p) el.textContent=r.qty>0?fmt(r2(p.rate*r.qty)):'—';
+  var kp=$('#tnKpi'); if(kp&&TN.cur) kp.innerHTML=tnKpiHtml();
+}
+document.addEventListener('change',function(e){
+  var t=e.target, k=t.getAttribute&&t.getAttribute('data-tin'); if(!k||!$('#app').contains(t)) return;
+  var id=t.getAttribute('data-id'), r=id?tnRow(id):null;
+  if(k==='files'){ TN.files=Array.from(t.files||[]); var el=$('#tnFiles'); if(el) el.textContent=TN.files.map(function(f){return f.name;}).join(' · '); }
+  else if(r&&k==='inc'){ r.inc=!!t.checked; tnSaveSoon(); tnRender(); }
+  else if(r&&k==='pick'){ r.pick=t.value; r.added=false; tnSaveSoon(); tnRender(); }
+});
 
 /* ============ events ============ */
 function arm(btn,label,fn){
@@ -1104,9 +1540,25 @@ function start(o){
       load:function(){return authed('/rest/v1/workspace_state?org_id=eq.'+org.id+'&select=data').then(function(r){return r&&r[0]?r[0].data:null;});},
       save:function(d){return authed('/rest/v1/workspace_state?on_conflict=org_id',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{org_id:org.id,data:d,updated_at:new Date().toISOString()}});}
     };
-    CTX.audit=function(a,e,id,det){det=det||{}; det.who=sess.user.email; authed('/rest/v1/audit_log',{method:'POST',prefer:'return=minimal',body:{org_id:org.id,action:a,entity:e,entity_id:id,details:det}}).catch(function(){});};
+    CTX.audit=function(a,e,id,det){det=det||{}; det.who=sess.user.email; var isU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id||''); if(id&&!isU) det.ref=String(id).slice(0,80);
+      authed('/rest/v1/audit_log',{method:'POST',prefer:'return=minimal',body:{org_id:org.id,action:a,entity:e,entity_id:isU?id:null,details:det}}).catch(function(){});};
+    CTX.ai=function(task,payload,signal){
+      var body=Object.assign({org_id:org.id,task:task},payload);
+      return fresh().then(function(t){return fetch(SB+'/functions/v1/tender-ai',{method:'POST',signal:signal,headers:{'apikey':KEY,'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});})
+      .then(function(r){return r.text().then(function(tx){var j=null; try{j=tx?JSON.parse(tx):null;}catch(x){} if(r.ok&&j&&j.ok) return j; var er=new Error('ai'); er.code=(j&&j.error)||('HTTP_'+r.status); throw er;});},
+        function(x){var er=new Error('net'); er.code=(x&&x.name==='AbortError')?'cancelled':'NETWORK'; throw er;});
+    };
+    CTX.tenders={
+      list:function(){return authed('/rest/v1/tenders?org_id=eq.'+org.id+'&select=id,name,status,updated_at&order=updated_at.desc&limit=100');},
+      get:function(id){return authed('/rest/v1/tenders?id=eq.'+encodeURIComponent(id)+'&org_id=eq.'+org.id+'&select=id,name,status,data,updated_at').then(function(r){return r&&r[0]||null;});},
+      save:function(t){return authed('/rest/v1/tenders?on_conflict=id',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',body:{id:t.id,org_id:org.id,name:t.name,status:t.status,data:t.data,updated_at:new Date().toISOString()}});},
+      del:function(id){return authed('/rest/v1/tenders?id=eq.'+encodeURIComponent(id)+'&org_id=eq.'+org.id,{method:'DELETE',prefer:'return=minimal'});}
+    };
     CTX.loadAudit=function(){return authed('/rest/v1/audit_log?org_id=eq.'+org.id+'&select=at,action,details&order=at.desc&limit=100').then(function(r){return (r||[]).map(function(x){x.who=x.details&&x.details.who; return x;});});};
   }else{
+    var TK='orca-pricing-demo-tenders', rd=function(){try{return JSON.parse(localStorage.getItem(TK)||'[]');}catch(e){return [];}}, wr=function(x){try{localStorage.setItem(TK,JSON.stringify(x));}catch(e){}};
+    CTX.tenders={list:function(){return Promise.resolve(rd().map(function(t){return {id:t.id,name:t.name,status:t.status,updated_at:t.updated_at};}));},get:function(id){return Promise.resolve(rd().filter(function(t){return t.id===id;})[0]||null);},
+      save:function(t){var l=rd().filter(function(x){return x.id!==t.id;}); l.unshift({id:t.id,name:t.name,status:t.status,data:t.data,updated_at:new Date().toISOString()}); wr(l); return Promise.resolve();},del:function(id){wr(rd().filter(function(x){return x.id!==id;})); return Promise.resolve();}};
     STORE={load:function(){try{return Promise.resolve(JSON.parse(localStorage.getItem(DK)||'null'));}catch(e){return Promise.resolve(null);}},
       save:function(d){try{localStorage.setItem(DK,JSON.stringify(d));}catch(e){} return Promise.resolve();}};
   }

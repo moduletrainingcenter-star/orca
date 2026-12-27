@@ -264,6 +264,8 @@ table.rt{min-width:0;font-size:13px}.rt td,.rt th{border-bottom:1px solid #ddd}
 .tdr-d{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}.tdr-d p{margin:0 0 6px}.tdr-d h4{margin:10px 0 2px;font-size:13px;color:var(--accent-text)}
 .tdr-chip{display:inline-flex;align-items:center;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor}.tdr-chip.ok{color:var(--ok)}.tdr-chip.warn{color:var(--accent-text)}.tdr-chip.none,.tdr-chip.off{color:var(--ink-2)}
 @media(max-width:640px){.tdr-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.tdr-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tdr-g .tdr-f:last-child{grid-column:1/-1}.tdr-r .grow{flex-basis:100%}}
+.dgrp td{background:var(--accent-soft);color:var(--accent-text);font-weight:800;padding:8px 12px}.dsub td{background:var(--surface-2);font-weight:700}
+.paper .dgrp td{background:#f3ecd2;color:#4a3a08}.paper .dsub td{background:#f4f4f4;color:#111}
 </style></head><body>
 <div id="app" class="shell" dir="rtl" lang="ar">
   <div id="gate" class="gate"><div class="gcard" id="gcard"></div></div>
@@ -575,7 +577,11 @@ function viewHome(){
 function viewReport(){
   var s=state.settings, t=boqTotals(), cur=esc(s.currency), p=profile(), un=boqUnapproved();
   function f(k,l,w,ph){return '<div class="field" style="flex:1 1 '+w+'"><label for="s_'+k+'">'+l+'</label><input id="s_'+k+'" type="text" data-in="set" data-k="'+k+'" value="'+esc(s[k])+'" placeholder="'+(ph||'')+'"></div>';}
-  var rows=state.boq.map(function(b,i){var it=itemById(b.itemId); if(!it) return ''; var a=analyze(it); return '<tr><td class="n">'+(i+1)+'</td><td>'+esc((it.code?it.code+' — ':'')+it.name)+(it.status!=='approved'?' <span class="badge st-'+it.status+'">'+stLabel(it.status)+'</span>':'')+'</td><td>'+esc(it.unit)+'</td><td class="n">'+fmtq(b.qty)+'</td><td class="n">'+fmt(a.rate)+'</td><td class="n">'+fmt(r2(b.qty*a.rate))+'</td></tr>';}).join('');
+  var G=boqGroups(), cur2=esc(s.currency);
+  var rows=G.map(function(g){
+    return '<tr class="dgrp"><td colspan="6">'+esc(g.name)+'</td></tr>'+g.rows.map(function(x,i){var it=x.it,b=x.b,a=x.a; return '<tr><td class="n">'+(i+1)+'</td><td>'+esc((it.code?it.code+' — ':'')+it.name)+(it.status!=='approved'?' <span class="badge st-'+it.status+'">'+stLabel(it.status)+'</span>':'')+'</td><td>'+esc(it.unit)+'</td><td class="n">'+fmtq(b.qty)+'</td><td class="n">'+fmt(a.rate)+'</td><td class="n">'+fmt(r2(b.qty*a.rate))+'</td></tr>';}).join('')+
+      '<tr class="dsub"><td colspan="5" class="n">إجمالي '+esc(g.name)+'</td><td class="n">'+fmt(g.sub)+'</td></tr>';}).join('');
+  var gsum=G.length>1?'<h3>ملخص حسب التخصص</h3><div class="tw" style="border:0"><table class="rt"><thead><tr><th>التخصص</th><th class="n">عدد البنود</th><th class="n">الإجمالي ('+cur2+')</th><th class="n">النسبة</th></tr></thead><tbody>'+G.map(function(g){return '<tr><td>'+esc(g.name)+'</td><td class="n">'+g.rows.length+'</td><td class="n">'+fmt(g.sub)+'</td><td class="n">'+(t.sub?fmtq(Math.round(g.sub*1000/t.sub)/10):0)+'٪</td></tr>';}).join('')+'<tr class="dsub"><td>المجموع قبل الضريبة</td><td class="n">'+G.reduce(function(n,g){return n+g.rows.length;},0)+'</td><td class="n">'+fmt(t.sub)+'</td><td></td></tr></tbody></table></div>':'';
   var today=new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
   var parts=(p&&p.profit!==''&&p.deduct!=='')?' (ربح '+fmtq(num(p.profit))+'٪ + استقطاعات '+fmtq(num(p.deduct))+'٪)':'';
   return '<section class="card no-print"><h2>بيانات التقرير</h2><p class="sub">تظهر في ترويسة التقرير المطبوع.</p><div class="row">'+f('projectName','اسم المشروع','240px')+f('client','الجهة المالكة','200px')+f('refNo','الرقم المرجعي','150px','مثال: BOQ-2026-001')+'</div>'+
@@ -584,7 +590,7 @@ function viewReport(){
     '<article class="paper"><header class="p-head"><div><h2>'+esc(CTX.orgName||'محلل أسعار الإنشاءات')+'</h2><p>تقرير تسعير جدول الكميات</p></div><div class="p-meta"><div>التاريخ: '+today+'</div><div>المرجع: '+(esc(s.refNo)||'—')+'</div></div></header>'+
     '<div class="p-grid"><div><span>المشروع</span><b>'+(esc(s.projectName)||'—')+'</b></div><div><span>الجهة المالكة</span><b>'+(esc(s.client)||'—')+'</b></div><div><span>تاريخ الأسعار</span><b>'+(esc(s.priceDate)||'غير مُدخل')+'</b></div></div>'+
     '<h3>الافتراضات</h3><ul class="plain"><li>البلد والعملة: '+esc(s.country)+' · '+cur+'</li><li>المنطقة: '+esc(s.zone)+' (علاوة التشغيل '+fmtq(zoneUp())+'٪)</li><li>نظام الاستقطاع والربح: '+esc(p?p.name:'')+parts+'</li><li>سعر النقل: '+esc(s.haul)+' '+cur+' لكل م³·كم</li><li>ضريبة القيمة المضافة: '+fmtq(num(s.vat))+'٪</li></ul>'+
-    '<h3>جدول الكميات</h3>'+(rows?'<div class="tw" style="border:0"><table class="rt"><thead><tr><th class="n">م</th><th>البند</th><th>الوحدة</th><th class="n">الكمية</th><th class="n">سعر الوحدة</th><th class="n">الإجمالي</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">الجدول فارغ.</p>')+
+    gsum+'<h3>جدول الكميات</h3>'+(rows?'<div class="tw" style="border:0"><table class="rt"><thead><tr><th class="n">م</th><th>البند</th><th>الوحدة</th><th class="n">الكمية</th><th class="n">سعر الوحدة</th><th class="n">الإجمالي</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="muted">الجدول فارغ.</p>')+
     '<div class="sum" style="margin-top:12px">'+boqSumHtml(t)+'</div>'+
     '<div class="sign"><div><span>أعدّه</span><i></i></div><div><span>راجعه</span><i></i></div><div><span>اعتمده</span><i></i></div></div>'+
     '<p class="p-foot">أُنشئ بواسطة '+esc(CTX.email||'—')+' · '+esc(CTX.orgName||'')+'. الأسعار مبنية على مكتبة الموارد بتاريخ '+(esc(s.priceDate)||'غير مُدخل')+' وتحتاج مراجعة هندسية قبل الاعتماد.</p></article>';
@@ -597,17 +603,30 @@ function loadLog(){
     el.innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody>'+rows.map(function(r){var d=r.details||{}; return '<tr><td class="n">'+esc(new Date(r.at).toLocaleString('ar-EG'))+'</td><td>'+esc(r.who||'—')+'</td><td>'+esc(AL[r.action]||r.action)+'</td><td>'+esc(d.name?((d.code?d.code+' — ':'')+d.name):'')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">لا أحداث بعد.</div>';
   }).catch(function(){var el=$('#logBody'); if(el) el.innerHTML='<div class="empty err">تعذّر تحميل السجل.</div>';});
 }
-function itemOptions(sel){return state.items.map(function(i){return '<option value="'+esc(i.id)+'"'+(i.id===sel?' selected':'')+'>'+esc((i.code?i.code+' — ':'')+i.name+' ('+i.unit+')')+'</option>';}).join('');}
+var DNAMES={roads:'الطرق والأعمال الترابية',str:'الإنشائيات والخرسانات',fin:'التشطيبات والمعماري',mep:'الميكانيكا والسباكة والتكييف',ele:'الكهرباء والتيار الخفيف',site:'اللاندسكيب والموقع العام',other:'بنود أخرى'};
+var DORDER=['roads','str','fin','mep','ele','site','other'];
+function discOf(it){var c=String(it&&it.code||''); for(var k in PPREFIX){ if(c.indexOf(PPREFIX[k])===0) return k; } return 'other';}
+function boqGroups(){
+  var g={}; state.boq.forEach(function(b){var it=itemById(b.itemId); if(!it) return; var d=discOf(it); (g[d]=g[d]||[]).push({b:b,it:it,a:analyze(it)});});
+  return DORDER.filter(function(k){return g[k];}).map(function(k){var sub=0; g[k].forEach(function(x){sub+=r2(x.b.qty*x.a.rate);}); return {k:k,name:DNAMES[k],rows:g[k],sub:sub};});
+}
+function itemOptions(sel){
+  var by={}; state.items.forEach(function(i){var d=discOf(i); (by[d]=by[d]||[]).push(i);});
+  return DORDER.filter(function(k){return by[k];}).map(function(k){return '<optgroup label="'+esc(DNAMES[k])+'">'+by[k].map(function(i){return '<option value="'+esc(i.id)+'"'+(i.id===sel?' selected':'')+'>'+esc((i.code?i.code+' — ':'')+i.name+' ('+i.unit+')')+'</option>';}).join('')+'</optgroup>';}).join('');
+}
+function refreshSubs(){ boqGroups().forEach(function(g){var el=document.querySelector('[data-sub="'+g.k+'"]'); if(el) el.textContent=fmt(g.sub);}); }
 
 /* --- BOQ --- */
 function viewBoq(){
   var cur=esc(state.settings.currency);
-  var rows=state.boq.map(function(b,idx){
-    var it=itemById(b.itemId); if(!it) return ''; var a=analyze(it);
-    return '<tr><td class="n hm">'+(idx+1)+'</td><td>'+esc(it.name)+'<span class="muted mo"><br>'+esc(it.unit)+' × '+fmt(a.rate)+'</span></td><td class="hm">'+esc(it.unit)+'</td>'+
-      '<td class="n"><input class="n" type="text" inputmode="decimal" aria-label="الكمية" data-in="boqqty" data-id="'+esc(b.id)+'" value="'+esc(b.qty)+'"></td>'+
-      '<td class="n hm">'+fmt(a.rate)+'</td><td class="n" data-total="'+esc(b.id)+'">'+fmt(r2(b.qty*a.rate))+'</td>'+
-      '<td class="act" style="white-space:nowrap"><button class="btn sm" data-act="goitem" data-id="'+esc(it.id)+'">تحليل</button> <button class="btn sm danger" data-act="delboq" data-id="'+esc(b.id)+'" aria-label="حذف البند من الجدول">حذف</button></td></tr>';
+  var rows=boqGroups().map(function(g){
+    return '<tr class="dgrp"><td colspan="7">'+esc(g.name)+'</td></tr>'+g.rows.map(function(x,idx){
+      var b=x.b, it=x.it, a=x.a;
+      return '<tr><td class="n hm">'+(idx+1)+'</td><td>'+esc(it.name)+'<span class="muted mo"><br>'+esc(it.unit)+' × '+fmt(a.rate)+'</span></td><td class="hm">'+esc(it.unit)+'</td>'+
+        '<td class="n"><input class="n" type="text" inputmode="decimal" aria-label="الكمية" data-in="boqqty" data-id="'+esc(b.id)+'" value="'+esc(b.qty)+'"></td>'+
+        '<td class="n hm">'+fmt(a.rate)+'</td><td class="n" data-total="'+esc(b.id)+'">'+fmt(r2(b.qty*a.rate))+'</td>'+
+        '<td class="act" style="white-space:nowrap"><button class="btn sm" data-act="goitem" data-id="'+esc(it.id)+'">تحليل</button> <button class="btn sm danger" data-act="delboq" data-id="'+esc(b.id)+'" aria-label="حذف البند من الجدول">حذف</button></td></tr>';
+    }).join('')+'<tr class="dsub"><td class="hm"></td><td>إجمالي '+esc(g.name)+'</td><td class="hm"></td><td></td><td class="hm"></td><td class="n" data-sub="'+g.k+'">'+fmt(g.sub)+'</td><td></td></tr>';
   }).join('');
   var t=boqTotals();
   return '<section class="card"><h2>إضافة بند إلى جدول الكميات</h2><p class="sub">اختر بنداً من مكتبة التحليلات وأدخل الكمية. السعر يُحسب بمنهج التحليل المعتمد: يومية المعدة ÷ إنتاج اليوم، والنقل، والهالك، وعلاوة المنطقة، ثم معامل الاستقطاع والربح.</p>'+
@@ -850,16 +869,20 @@ function lineDetail(l,r){
 function exportXlsx(){
   var s=state.settings, cur=s.currency, pr=profile();
   var H=function(t){return {v:t,s:3};};
-  var rows=[[H('م'),H('البند'),H('الوحدة'),H('الكمية'),H('سعر الوحدة ('+cur+')'),H('الإجمالي ('+cur+')')]], used=[];
-  state.boq.forEach(function(b){
-    var it=itemById(b.itemId); if(!it) return; var a=analyze(it), r=rows.length+1;
-    rows.push([rows.length,it.name,it.unit,{v:b.qty,s:2},{v:a.rate,s:1},{v:r2(b.qty*a.rate),f:'D'+r+'*E'+r,s:1}]); if(used.indexOf(it)<0) used.push(it);
+  var rows=[[H('م'),H('البند'),H('الوحدة'),H('الكمية'),H('سعر الوحدة ('+cur+')'),H('الإجمالي ('+cur+')')]], used=[], subRows=[], G=boqGroups(), t=boqTotals(), vat=num(s.vat);
+  G.forEach(function(g){
+    rows.push([{v:g.name,s:4}]); var first=rows.length+1, n=0;
+    g.rows.forEach(function(x){ var r=rows.length+1; n++; rows.push([n,x.it.name,x.it.unit,{v:x.b.qty,s:2},{v:x.a.rate,s:1},{v:r2(x.b.qty*x.a.rate),f:'D'+r+'*E'+r,s:1}]); if(used.indexOf(x.it)<0) used.push(x.it); });
+    var last=rows.length, sr=rows.length+1;
+    rows.push([null,null,null,null,{v:'إجمالي '+g.name,s:4},{v:g.sub,f:'SUM(F'+first+':F'+last+')',s:5}]); subRows.push({g:g,row:sr}); rows.push([]);
   });
-  var n=rows.length, t=boqTotals(), r1=n+2, vat=num(s.vat);
-  rows.push([]);
-  rows.push([null,null,null,null,{v:'المجموع',s:4},{v:t.sub,f:n>1?'SUM(F2:F'+n+')':'0',s:5}]);
+  var r1=rows.length+1;
+  rows.push([null,null,null,null,{v:'المجموع',s:4},{v:t.sub,f:subRows.length?subRows.map(function(x){return 'F'+x.row;}).join('+'):'0',s:5}]);
   rows.push([null,null,null,null,{v:'ضريبة القيمة المضافة ('+vat+'%)',s:4},{v:t.vat,f:'F'+r1+'*'+(vat/100),s:1}]);
   rows.push([null,null,null,null,{v:'الإجمالي الكلي',s:4},{v:t.grand,f:'F'+r1+'+F'+(r1+1),s:5}]);
+  var sm=[[H('التخصص'),H('عدد البنود'),H('الإجمالي قبل الضريبة ('+cur+')'),H('النسبة ٪')]], tr=subRows.length+2;
+  subRows.forEach(function(x,i){ var r=i+2; sm.push([x.g.name,x.g.rows.length,{v:x.g.sub,f:"'جدول الكميات'!F"+x.row,s:1},{v:t.sub?Math.round(x.g.sub*1000/t.sub)/10:0,f:'IF(C'+tr+'=0,0,C'+r+'/C'+tr+'*100)',s:1}]); });
+  sm.push([{v:'المجموع',s:4},null,{v:t.sub,f:subRows.length?'SUM(C2:C'+(tr-1)+')':'0',s:5}]);
   var an=[[H('البند / القسم'),H('النوع'),H('الوصف'),H('الحساب'),H('المجموعة'),H('علاوة المنطقة'),H('التكلفة')]];
   used.forEach(function(it){
     var a=analyze(it); an.push([{v:it.code+' — '+it.name+' ('+it.unit+')',s:4}]);
@@ -877,7 +900,7 @@ function exportXlsx(){
   var d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   var as=[[H('الافتراضات'),H('')],['البلد',s.country],['العملة',cur],['المنطقة',s.zone+' (علاوة '+zoneUp()+'%)'],['نظام الاستقطاع والربح',pr.name],['سعر النقل (م³·كم)',{v:val(s.haul,{}),s:2}],['ضريبة مضافة %',{v:vat,s:2}],['تاريخ الأسعار',s.priceDate||'غير محدد'],['تاريخ التصدير',ds],
     ['ملاحظة','الأسعار ومعدلات الإنتاج من مكتبة المستخدم، وأي بند مقترح بالذكاء الاصطناعي يحتاج مراجعة هندسية.']];
-  saveFile('BOQ-'+ds+'.xlsx',buildXlsx([{name:'جدول الكميات',cols:[5,52,9,12,18,20],rows:rows},{name:'تحليل الأسعار',cols:[52,16,44,52,10,12,14],rows:an},{name:'الافتراضات',cols:[24,70],rows:as}]));
+  saveFile('BOQ-'+ds+'.xlsx',buildXlsx([{name:'جدول الكميات',cols:[5,52,9,12,18,20],rows:rows},{name:'ملخص التخصصات',cols:[40,12,24,12],rows:sm},{name:'تحليل الأسعار',cols:[52,16,44,52,10,12,14],rows:an},{name:'الافتراضات',cols:[24,70],rows:as}]));
 }
 
 /* ============ Starter libraries for the other disciplines ============
@@ -1502,7 +1525,7 @@ document.addEventListener('input',function(e){
   var k=t.getAttribute('data-k'), id=t.getAttribute('data-id'), i=+t.getAttribute('data-i'), v=t.value, it=curItem(), sc;
   if(kind==='boqqty'){
     state.boq.forEach(function(b){ if(b.id===id){ b.qty=num(v); var x=itemById(b.itemId), c=$('[data-total="'+id+'"]'); if(c&&x) c.textContent=fmt(r2(b.qty*analyze(x).rate)); } });
-    $('#boqSum').innerHTML=boqSumHtml(boqTotals()); touch();
+    refreshSubs(); $('#boqSum').innerHTML=boqSumHtml(boqTotals()); touch();
   }else if(kind==='item'){ if(it){it[k]=v; renderTotals(); touch();}
   }else if(kind==='itemdec'){ if(it&&it.round){it.round.dec=num(v); renderTotals(); touch();}
   }else if(kind==='var'){ if(it){it.vars[i][k]=v; renderTotals(); touch();}

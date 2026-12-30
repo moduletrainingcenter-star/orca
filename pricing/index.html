@@ -1794,7 +1794,7 @@ function aiMsg(e){
   if(/^HTTP_(5|4(08|13))/.test(c||'')) return 'انتهت مهلة الطلب أو كان كبيراً. جرّب جزءاً أصغر.';
   return 'تعذّر تنفيذ الطلب'+(c?' ('+c+')':'')+'.';
 }
-function aiCall(task,payload,signal){ if(!CTX.ai) return Promise.reject({code:'DEMO'}); return CTX.ai(task,payload,signal); }
+function aiCall(task,payload,signal){ if(!CTX.ai) return Promise.reject({code:'DEMO'}); return Promise.resolve(CTX.ai(task,payload,signal)).catch(function(e){ if(e&&e.code==='AI_NOT_CONFIGURED') TN.aiOff=true; throw e; }); }
 function tnErr(m){var e=new Error(m); e.code='LOCAL'; e.local=m; return e;}
 function arr(a,n){return (Array.isArray(a)?a:[]).map(function(s){return String(s).slice(0,300);}).slice(0,n||8);}
 function resPayload(){return state.resources.slice(0,300).map(function(x){return {id:x.id,type:x.type,name:x.name,unit:x.unit,price:x.price};});}
@@ -1955,6 +1955,7 @@ function rowPrice(r){
 function rowStatus(r,p){
   if(!r.inc) return {k:'off',chip:'<span class="tdr-chip off">مستبعد</span>'};
   if(!p) return {k:'none',chip:'<span class="tdr-chip none">'+(r.an?'بلا تسعير':'لم يُحلَّل')+'</span>'};
+  if(p.kind==='lib'&&!(p.rate>0)) return {k:'review',chip:'<span class="tdr-chip warn">يحتاج سعراً: أسعار موارد البند فاضية</span>'};
   var why=[]; if(!p.unitOk) why.push('اختلاف وحدة');
   if(p.kind==='ai') return {k:'review',chip:'<span class="tdr-chip warn">مقترح · يحتاج مراجعة'+(why.length?' · '+why.join(' · '):'')+'</span>'};
   if(!p.manual&&p.conf<0.7) why.push('ثقة منخفضة');
@@ -1971,7 +1972,7 @@ function tnKpiHtml(){
 }
 function pickOpts(r){
   var ai=r.an&&r.an.mi.item_id?itemById(r.an.mi.item_id):null;
-  var o='<option value=""'+(!r.pick?' selected':'')+'>'+(ai?'حسب اقتراح الذكاء الاصطناعي: '+esc(ai.name):(r.prop?'استخدم التحليل المقترح':'بدون مطابقة'))+'</option>';
+  var o='<option value=""'+(!r.pick?' selected':'')+'>'+(ai?(r.an&&r.an.loc?'حسب المطابقة التلقائية: ':'حسب اقتراح الذكاء الاصطناعي: ')+esc(ai.name):(r.prop?'استخدم التحليل المقترح':'بدون مطابقة'))+'</option>';
   state.items.forEach(function(i){o+='<option value="'+esc(i.id)+'"'+(r.pick===i.id?' selected':'')+'>'+esc(i.code+' — '+i.name+' ('+i.unit+')')+'</option>';});
   return o+'<option value="-"'+(r.pick==='-'?' selected':'')+'>بدون بند من المكتبة</option>';
 }
@@ -2022,23 +2023,24 @@ function tnListView(){
   return h+'</section>';
 }
 function tnDetailView(){
-  var T=TN.cur, D=T.data, dis=CTX.canEdit?'':' disabled', busy=TN.busy, ai=CTX.canEdit&&!!CTX.ai&&!busy;
+  var T=TN.cur, D=T.data, dis=CTX.canEdit?'':' disabled', busy=TN.busy, ai=CTX.canEdit&&aiOn()&&!busy, go=CTX.canEdit&&!busy;
   var h='<section class="card"><div class="row" style="align-items:center"><button class="btn sm" data-tact="tback">← كل المناقصات</button><div class="field grow"><label for="tnTitle">اسم المناقصة</label><input id="tnTitle" type="text" maxlength="200" data-tin="name" value="'+esc(T.name)+'"'+dis+'></div>'+
     '<button class="btn" data-tact="texport"'+(D.items.length?'':' disabled')+'>تصدير Excel</button></div>'+
-    '<p class="muted" style="margin-top:10px">الذكاء الاصطناعي يقرأ ويحلّل ويقترح المطابقة، أما <b>الأسعار فيحسبها محرك التسعير</b> من مكتبتك. راجع كل بند قبل الاعتماد. عند التحليل يُرسل نص المناقصة إلى خدمة Anthropic عبر خادم جهتك، فلا ترفع مستندات سرّية إلا إذا كانت سياسة جهتك تسمح.</p></section>';
+    '<p class="muted" style="margin-top:10px">الذكاء الاصطناعي (لو مفعّل) يقرأ ويحلّل ويقترح المطابقة، ولو غير مفعّل يعمل البرنامج بقراءة ومطابقة محلية. وفي الحالتين <b>الأسعار يحسبها محرك التسعير</b> من مكتبتك. راجع كل بند قبل الاعتماد. عند التحليل يُرسل نص المناقصة إلى خدمة Anthropic عبر خادم جهتك، فلا ترفع مستندات سرّية إلا إذا كانت سياسة جهتك تسمح.</p></section>';
   h+='<section class="card"><h2>١) رفع الملفات أو لصق النص</h2><p class="sub">Excel (xlsx) أو CSV أو Word (docx) أو نص، أو PDF (نصي أو ممسوح ضوئياً). الملفات القديمة xls وdoc احفظها أولاً بالصيغة الحديثة.</p>'+
-    '<div class="row"><div class="field grow"><label for="tnFile">ملفات المناقصة</label><input id="tnFile" type="file" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt,.docx,.pdf" data-tin="files"'+(ai?'':' disabled')+'></div></div><div id="tnFiles" class="muted">'+(TN.files.length?TN.files.map(function(f){return esc(f.name);}).join(' · '):'')+'</div>'+
-    '<div class="field" style="margin-top:10px"><label for="tnPaste">أو الصق نص البنود</label><textarea id="tnPaste" rows="4" data-tin="paste" placeholder="الصق هنا جدول الكميات أو نص المواصفات"'+(ai?'':' disabled')+'>'+esc(TN.paste)+'</textarea></div>'+
-    '<div class="row" style="margin-top:10px"><button class="btn primary" data-tact="textract"'+(ai?'':' disabled')+'>'+(busy?'جارٍ العمل…':'استخرج البنود')+'</button>'+(busy?'<button class="btn" data-tact="tstop">إيقاف</button>':'')+'</div>'+
+    (aiOn()?'':'<p class="muted"><b>الوضع الحالي:</b> قراءة ومطابقة محلية بدون ذكاء اصطناعي. تناسب جداول الكميات المنظمة (Excel وWord وCSV)، أما المواصفات النصية وملفات PDF فاستعمل الخيار المجاني بالأسفل.</p>')+'<div class="row"><div class="field grow"><label for="tnFile">ملفات المناقصة</label><input id="tnFile" type="file" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt,.docx,.pdf" data-tin="files"'+(go?'':' disabled')+'></div></div><div id="tnFiles" class="muted">'+(TN.files.length?TN.files.map(function(f){return esc(f.name);}).join(' · '):'')+'</div>'+
+    '<div class="field" style="margin-top:10px"><label for="tnPaste">أو الصق نص البنود</label><textarea id="tnPaste" rows="4" data-tin="paste" placeholder="الصق هنا جدول الكميات أو نص المواصفات"'+(go?'':' disabled')+'>'+esc(TN.paste)+'</textarea></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn primary" data-tact="textract"'+(go?'':' disabled')+'>'+(busy?'جارٍ العمل…':'استخرج البنود')+'</button>'+(busy?'<button class="btn" data-tact="tstop">إيقاف</button>':'')+'</div>'+
     '<div id="tnProg" class="sk" style="padding:12px 0;'+(busy?'':'display:none')+'"><span class="dots"><i></i><i></i><i></i></span><span id="tnProgT">'+esc(TN.prog)+'</span></div>'+
     (TN.err?'<p class="err" role="alert">'+esc(TN.err)+'</p>':'')+(TN.info?'<p class="muted" role="status">'+esc(TN.info)+'</p>':'')+'</section>';
+  h+='<section class="card"><div class="row" style="align-items:center;justify-content:space-between"><div><h2>بديل مجاني: استخراج بمساعدة ذكاء اصطناعي خارجي</h2><p class="sub" style="margin:0">للمواصفات النصية وملفات PDF المعقدة. انسخ الطلب والصقه في أي شات ذكاء اصطناعي مع ملف المناقصة، ثم الصق الرد هنا.</p></div><button class="btn sm" data-tact="txopen">'+(TN.xopen?'إخفاء':'فتح')+'</button></div>'+(TN.xopen?'<div class="field" style="margin-top:10px"><label for="tnPrompt">الطلب الجاهز</label><textarea id="tnPrompt" rows="6" readonly>'+esc(LC_PROMPT)+'</textarea></div><div class="row" style="margin-top:8px"><button class="btn primary" data-tact="tcopyprompt">نسخ الطلب</button></div><div class="field" style="margin-top:12px"><label for="tnJson">رد الذكاء الاصطناعي (JSON)</label><textarea id="tnJson" rows="5" data-tin="jsonpaste" placeholder="ألصق هنا الرد"'+(go?'':' disabled')+'>'+esc(TN.jsonpaste||'')+'</textarea></div><div class="row" style="margin-top:8px"><button class="btn primary" data-tact="timportjson"'+(go?'':' disabled')+'>استورد البنود</button></div>':'')+'</section>';
   if(D.notes.length) h+='<section class="card"><h2>شروط عامة وردت في المستند</h2><p class="sub">قد تؤثر على التسعير. راجعها بنفسك.</p>'+ul(D.notes)+'</section>';
   if(D.items.length){
     var unA=D.items.filter(function(r){return r.inc&&!r.an;}).length, nn=D.items.filter(function(r){return r.inc&&r.an&&r.an.nn&&!r.prop;}).length;
     h+='<section class="card"><h2>٢) البنود وتحليلها ('+D.items.length+')</h2><div id="tnKpi">'+tnKpiHtml()+'</div>'+
       '<div class="row" style="margin:12px 0">'+
-      '<button class="btn primary" data-tact="tanalyze"'+(ai&&unA?'':' disabled')+'>حلّل وسعّر ('+unA+' بند)</button>'+
-      '<button class="btn" data-tact="treanalyze"'+(ai?'':' disabled')+'>إعادة تحليل الكل</button>'+
+      '<button class="btn primary" data-tact="tanalyze"'+(go&&unA?'':' disabled')+'>حلّل وسعّر ('+unA+' بند)</button>'+
+      '<button class="btn" data-tact="treanalyze"'+(go?'':' disabled')+'>إعادة تحليل الكل</button>'+
       '<button class="btn" data-tact="tproposeall"'+(ai&&nn?'':' disabled')+'>اقترح تحليلات لغير المطابَق ('+Math.min(nn,10)+')</button>'+
       '<button class="btn" data-tact="taddall"'+(CTX.canEdit?'':' disabled')+'>أضف المطابَق إلى جدول الكميات</button>'+
       (CTX.canEdit?'<button class="btn" data-tact="taddrow">+ بند يدوي</button>':'')+'</div>';
@@ -2090,7 +2092,7 @@ async function extractText(text,name,part,sig){
     throw e;
   }
 }
-async function tnExtract(){
+async function tnExtractAI(){
   var T=TN.cur, files=TN.files.slice(), pasted=(TN.paste||'').trim();
   if(!files.length&&!pasted){TN.err='ارفع ملفاً أو الصق نص البنود أولاً.';TN.info='';tnRender();return;}
   TN.busy=true;TN.err='';TN.info='';TN.ctl=new AbortController();tnRender(); var sig=TN.ctl.signal, added=0, warns=[];
@@ -2136,7 +2138,7 @@ async function tnExtract(){
   }catch(e){ TN.err=aiMsg(e); if(e&&e.code==='cancelled') TN.info='تم الإيقاف.'; if(added) TN.info=(TN.info?TN.info+' ':'')+'استُخرج '+added+' بند قبل التوقف وهي محفوظة.'; await tnSaveNow(); }
   TN.busy=false;TN.prog='';TN.ctl=null;tnRender();
 }
-async function tnAnalyze(all){
+async function tnAnalyzeAI(all){
   var T=TN.cur, rows=T.data.items.filter(function(r){return r.inc&&r.description.trim()&&(all||!r.an);});
   if(!rows.length) return;
   TN.busy=true;TN.err='';TN.info='';TN.ctl=new AbortController();tnRender(); var sig=TN.ctl.signal, done=0;
@@ -2192,6 +2194,187 @@ function tnExport(){
   var d=new Date(), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   saveFile('Tender-'+ds+'.xlsx',buildXlsx([{name:'تسعير المناقصة',cols:[5,10,60,9,11,14,16,16,40,30],rows:rows},{name:'التحليل الهندسي',cols:[10,50,18,50,50,50,40,40],rows:an}]));
 }
+/* ===== محرك محلي للمناقصات (بدون ذكاء اصطناعي) ===== */
+var LC_STOP={بند:1,عمل:1,اعمال:1,توريد:1,تركيب:1,وتركيب:1,شامل:1,حسب:1,طبقا:1,للمواصفات:1,المواصفات:1,مع:1,من:1,الي:1,علي:1,في:1,او:1,و:1,ب:1,ل:1,كل:1,جميع:1,كامل:1,كامله:1,تنفيذ:1,وتنفيذ:1,تسليم:1,المطلوب:1,مطلوب:1,المقاول:1,اللازم:1,لازم:1,وجميع:1,الخ:1,ايضا:1,شامله:1,بالكامل:1,بما:1,التي:1,الذي:1,هذا:1,هذه:1,عند:1,كما:1,ذلك:1,the:1,of:1,and:1,for:1,to:1,with:1};
+var LC_SYN={خوازيق:'خازوق',اعمد:'عمود',اعمده:'عمود',قواعد:'قاعد',قاعده:'قاعد',حوايط:'حايط',حايط:'حايط',مواسير:'ماسور',ماسوره:'ماسور',ابواب:'باب',شبابيك:'شباك',محابس:'محبس',سلالم:'سلم',مصاعد:'مصعد',اسقف:'سقف',كمرات:'كمر',كمره:'كمر',كباري:'كوبري',كبري:'كوبري',كوبري:'كوبري',حفريات:'حفر',ردم:'ردم',اساسات:'اساس',اسفلت:'اسفلت',اسفلتيه:'اسفلت',بيتومين:'بيتومين',خرسانه:'خرسان',مسلحه:'مسلح',رخام:'رخام',سيراميك:'سيراميك',بورسلين:'بورسلين',جرانيت:'جرانيت',بويه:'دهان',دهانات:'دهان',دهان:'دهان',طلاء:'دهان',طلاء:'دهان',اضاءه:'انار',انارة:'انار',انار:'انار',كشافات:'كشاف',كشاف:'كشاف',اباجورات:'كشاف',سخانات:'سخان',تكييف:'تكييف',تبريد:'تكييف',مكيف:'تكييف',مكيفات:'تكييف',حريق:'حريق',اطفاء:'حريق',طفايات:'طفايه',غاز:'غاز',صرف:'صرف',مجاري:'صرف',مياه:'مياه',ميه:'مياه',شرب:'مياه',كابلات:'كابل',اسلاك:'سلك',لوحات:'لوح',مولدات:'مولد',محولات:'محول',محطات:'محط',خزانات:'خزان',مضخات:'مضخ',طلمبات:'مضخ',طلمبه:'مضخ',مضخه:'مضخ',ppr:'ppr',pvc:'pvc',upvc:'upvc',hdpe:'hdpe',pe:'pe',grp:'grp',frp:'grp',gi:'gi',di:'di'};
+function lcNorm(s){
+  s=String(s==null?'':s).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/²/g,'2').replace(/³/g,'3').toLowerCase();
+  s=s.replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  return s.replace(/[^a-z0-9\u0621-\u064A.\s]/g,' ').replace(/\s+/g,' ').trim();
+}
+function lcStem(w){
+  if(LC_SYN[w]) return LC_SYN[w];
+  if(/^[a-z0-9.]+$/.test(w)) return w;
+  var o=w; w=w.replace(/^(وال|بال|لل|ال|وب|ول)(?=.{3,})/,''); if(w.length>4&&/(ات|ين|ون)$/.test(w)) w=w.slice(0,-2); if(w.length>3&&/ه$/.test(w)) w=w.slice(0,-1); if(w.length>3&&/ي$/.test(w)&&!LC_SYN[w]) w=w.slice(0,-1);
+  return LC_SYN[w]||w;
+}
+function lcToks(s){
+  var out=[]; lcNorm(s).split(' ').forEach(function(w){ if(!w||LC_STOP[w]) return; if(/^[0-9.]+$/.test(w)){ if(w.replace(/\./g,'').length>=1) out.push('#'+w.replace(/\.$/,'')); return; } var st=lcStem(w); if(st&&st.length>1&&!LC_STOP[st]) out.push(st); });
+  return out;
+}
+function lcTri(s){ s=' '+lcNorm(s)+' '; var m={},n=0; for(var i=0;i<s.length-2;i++){ var t=s.substr(i,3); m[t]=(m[t]||0)+1; n++; } return {m:m,n:n}; }
+function lcDice(a,b){ if(!a.n||!b.n) return 0; var x=0; for(var k in a.m){ if(b.m[k]) x+=Math.min(a.m[k],b.m[k]); } return 2*x/(a.n+b.n); }
+function lcIndex(){
+  var docs=[], df={}, N=0;
+  state.items.forEach(function(it){
+    var g=(String(it.note||'').match(/المجموعة:\s*([^.]+)\./)||[])[1]||'', toks=lcToks(it.name+' '+g), uniq={};
+    toks.forEach(function(t){uniq[t]=1;}); Object.keys(uniq).forEach(function(t){df[t]=(df[t]||0)+1;}); N++;
+    docs.push({it:it,toks:Object.keys(uniq),nums:Object.keys(uniq).filter(function(t){return t.charAt(0)==='#';}),tri:lcTri(it.name),nameToks:lcToks(it.name)});
+  });
+  function idf(t){ return Math.log(1+N/(1+(df[t]||0))); }
+  return {docs:docs,idf:idf};
+}
+function lcMatch(row,ix){
+  var rt=lcToks(row.description+' '+(row.section||'')), rtMain=lcToks(row.description), use=rtMain.length?rtMain:rt, uniq={}; use.forEach(function(t){uniq[t]=1;}); use=Object.keys(uniq);
+  if(!use.length) return null;
+  var rnums=use.filter(function(t){return t.charAt(0)==='#';}), rwords=use.filter(function(t){return t.charAt(0)!=='#';}), rtri=lcTri(row.description), ru=normU(row.unit), best=null, rtot=0;
+  rwords.forEach(function(t){rtot+=ix.idf(t);}); if(!rtot) return null;
+  ix.docs.forEach(function(d){
+    var W=0, dtot=0, hit=[];
+    d.toks.forEach(function(t){ if(t.charAt(0)!=='#') dtot+=ix.idf(t); });
+    rwords.forEach(function(t){
+      var ok=d.toks.indexOf(t)>=0;
+      if(!ok&&t.length>=4){ for(var i=0;i<d.toks.length;i++){ var u=d.toks[i]; if(u.charAt(0)!=='#'&&u.length>=4&&(u.indexOf(t)===0||t.indexOf(u)===0)){ok=true;break;} } }
+      if(ok){W+=ix.idf(t); hit.push(t);}
+    });
+    if(!W||!dtot) return;
+    var sc=0.65*(W/rtot)+0.35*(W/dtot);
+    var dn=d.nums.filter(function(t){return t!=='#'}), shared=rnums.filter(function(n){return d.nums.indexOf(n)>=0;}).length;
+    if(rnums.length&&dn.length){ sc+= shared? 0.10 : -0.18; } else if(!rnums.length&&dn.length){ sc-=0.04; }
+    var uok=!row.unit||normU(d.it.unit)===ru; sc+= row.unit?(uok?0.07:-0.12):0;
+    sc=0.82*sc+0.18*lcDice(rtri,d.tri); if(sc>1) sc=1; if(sc<0) sc=0;
+    if(!best||sc>best.sc) best={d:d,sc:sc,hit:hit,uok:uok};
+  });
+  return best;
+}
+function lcAnalyzeRow(row,ix){
+  var m=lcMatch(row,ix), ok=m&&m.sc>=0.45;
+  var x={category:'other',summary:'مطابقة نصية محلية تلقائية بدون ذكاء اصطناعي. راجع البند قبل الاعتماد.',spec_refs:[],assumptions:[],risks:[],missing_info:[],needs_new_analysis:!ok,match:{}};
+  if(ok){
+    x.match={item_id:m.d.it.id,confidence:Math.min(0.95,m.sc),reason:'كلمات مشتركة: '+m.hit.slice(0,6).join('، ').replace(/#/g,''),unit_note:m.uok?'':'وحدة البند في المناقصة تختلف عن وحدة التحليل ('+m.d.it.unit+')',var_overrides:{}};
+    if(m.sc<0.7) x.risks.push('مطابقة غير مؤكدة (نسبة '+Math.round(m.sc*100)+'٪): تأكد أن التحليل يطابق وصف المناقصة.');
+  }else x.missing_info.push('لا يوجد بند مشابه بدرجة كافية في المكتبة'+(m?' (أقرب بند: '+m.d.it.name+' بنسبة '+Math.round(m.sc*100)+'٪)':'')+'. اختر بنداً يدوياً أو أضف تحليلاً جديداً.');
+  return x;
+}
+async function tnAnalyzeLocal(all,pre){
+  var T=TN.cur, rows=T.data.items.filter(function(r){return r.inc&&r.description.trim()&&(all||!r.an);});
+  if(!rows.length){ TN.info=(pre||'')+'لا توجد بنود تحتاج تحليلاً.'; tnRender(); return; }
+  TN.busy=true;TN.err='';TN.info='';tnRender(); await new Promise(function(r){setTimeout(r,30);});
+  var ix=lcIndex(), hi=0, mid=0, none=0;
+  rows.forEach(function(r){ var x=lcAnalyzeRow(r,ix); r.an=normAn(x); r.an.loc=true; r.pick=''; r.added=false; if(!r.an.mi.item_id) none++; else if(r.an.mi.confidence>=0.7) hi++; else mid++; });
+  T.status='analyzed'; PC={};
+  TN.info=(pre||'')+'تمت المطابقة المحلية لـ '+rows.length+' بنداً (بدون ذكاء اصطناعي): '+hi+' مطابق بثقة جيدة، '+mid+' يحتاج مراجعة، '+none+' بلا مطابقة. راجع كل بند قبل الاعتماد.';
+  CTX.audit&&CTX.audit('tender_analyze_local','tender',T.id,{items:rows.length});
+  await tnSaveNow(); TN.busy=false; tnRender();
+}
+var LC_UNIT=/^(م2|م3|م ?ط|م ?ر|م|متر|متر مربع|متر مكعب|متر طولي|طن|عدد|مقطوعيه|كجم|كيلو|كيلوجرام|لتر|يوم|يوميه|شهر|اسبوع|مجموعه|طقم|نقطه|قطعه|كم|ل ?س|ls|l ?s|no|nr|m|m2|m3|ton|tons|kg|set|sets|pcs|pc|each|ea|item|lot|وحده|لوح|رول|دور|مرحله|ساعه|هكتار|فدان|سيت|م.ط|ml|lm|sqm|cum|nos)$/;
+function lcIsUnit(c){ var s=lcNorm(c).replace(/\.+/g,' ').replace(/\s+/g,' ').trim(); return !!s&&s.length<=14&&LC_UNIT.test(s); }
+function lcNum(c){ var s=String(c==null?'':c).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/٬/g,',').replace(/٫/g,'.').trim(); if(!/^[-+]?[\d,]*\.?\d+$/.test(s.replace(/\s/g,''))) return null; var n=parseFloat(s.replace(/[,\s]/g,'')); return isFinite(n)?n:null; }
+function lcCells(line){
+  line=String(line).replace(/^r\d+:\s*/,'').replace(/^جدول:\s*/,'');
+  if(line.indexOf(' | ')>=0||line.indexOf('|')>=0) return line.split('|').map(function(x){return x.trim();});
+  if(line.indexOf('\t')>=0) return line.split('\t').map(function(x){return x.trim();});
+  if(line.indexOf(';')>=0) return line.split(';').map(function(x){return x.trim();});
+  if((line.match(/,/g)||[]).length>=2){ var out=[],cur='',q=false; for(var i=0;i<line.length;i++){ var ch=line.charAt(i); if(ch==='"'){q=!q;} else if(ch===','&&!q){out.push(cur.trim());cur='';} else cur+=ch; } out.push(cur.trim()); return out; }
+  var m=line.match(/^(.*\S)\s+(\S{1,12})\s+([\d.,٠-٩]+)\s*$/); if(m&&lcIsUnit(m[2])) return [m[1],m[2],m[3]];
+  return [line.trim()];
+}
+function lcHeader(cells){
+  var map={}, hits=0;
+  cells.forEach(function(c,i){
+    var s=lcNorm(c); if(!s||s.length>40) return;
+    if(map.unit==null&&(/وحد/.test(s)||/^(unit|uom)$/.test(s))){map.unit=i;hits++;}
+    else if(map.qty==null&&(/كمي/.test(s)||/^(qty|quantity|quantities)$/.test(s))){map.qty=i;hits++;}
+    else if(map.desc==null&&(/(وصف|بيان|تفاصيل|شرح|description|اعمال|العمل|المواصفات)/.test(s))){map.desc=i;hits++;}
+    else if(map.ref==null&&(/^(م|رقم|no|#|ref|item|code|كود|تسلسل|serial|رقم البند|بند)$/.test(s))){map.ref=i;hits++;}
+  });
+  return (map.desc!=null&&(map.unit!=null||map.qty!=null))?map:null;
+}
+var LC_TOTAL=/^(اجمالي|الاجمالي|اجمالى|المجموع|مجموع|total|sub ?total|grand total|الاجمالي العام|اجمالي القسم|ملخص)/;
+function lcExtract(lines,secName){
+  var items=[], map=null, sec=secName||'', cells;
+  var rows=lines.map(lcCells);
+  for(var i=0;i<Math.min(rows.length,25)&&!map;i++){ var h=lcHeader(rows[i]); if(h){ map=h; map._row=i; } }
+  rows.forEach(function(c,idx){
+    if(map&&idx<=map._row) return;
+    var nonEmpty=c.filter(function(x){return x!=='';});
+    if(!nonEmpty.length) return;
+    var ref='',desc='',unit='',qty=null,note='';
+    if(map){
+      desc=(c[map.desc]||'').trim(); unit=map.unit!=null?(c[map.unit]||'').trim():''; qty=map.qty!=null?lcNum(c[map.qty]):null; ref=map.ref!=null?(c[map.ref]||'').trim():'';
+      if(!desc){ var longest=''; c.forEach(function(x,k){ if(k!==map.unit&&k!==map.qty&&k!==map.ref&&x.length>longest.length&&lcNum(x)==null) longest=x; }); desc=longest; }
+    }else{
+      var di=-1; c.forEach(function(x,k){ if(x&&lcNum(x)==null&&!lcIsUnit(x)&&/[\u0621-\u064A a-zA-Z]{4,}/.test(x)&&(di<0||x.length>c[di].length)) di=k; });
+      if(di<0) return; desc=c[di];
+      for(var k=0;k<c.length;k++){ if(k===di) continue; if(!unit&&lcIsUnit(c[k])){unit=c[k]; continue;} }
+      for(var k2=c.length-1;k2>=0;k2--){ if(k2===di) continue; var nn=lcNum(c[k2]); if(nn!=null&&c[k2]!==''){ if(qty==null) qty=nn; } }
+      if(c[0]&&c[0]!==desc&&c[0].length<=14) ref=c[0];
+    }
+    desc=desc.replace(/\s+/g,' ').trim(); if(!desc||desc.length<3) return;
+    if(LC_TOTAL.test(lcNorm(desc))) return;
+    if(!unit&&qty==null){ if(desc.length<=160&&nonEmpty.length<=2){ sec=desc; } return; }
+    items.push({ref:ref,description:desc.slice(0,1500),unit:unit,qty:qty,section:sec,note:note});
+  });
+  return items;
+}
+async function tnExtractLocal(pre){
+  var T=TN.cur, files=TN.files.slice(), pasted=(TN.paste||'').trim();
+  if(!files.length&&!pasted){TN.err='ارفع ملفاً أو الصق نص البنود أولاً.';TN.info='';tnRender();return;}
+  TN.busy=true;TN.err='';TN.info='';tnRender(); var added=0, warns=[];
+  try{
+    var jobs=[];
+    for(var i=0;i<files.length;i++){
+      var f=files[i], ext=(f.name.split('.').pop()||'').toLowerCase(); tnProg('قراءة الملف: '+f.name);
+      if(f.size>30*1024*1024) throw tnErr('الملف '+f.name+' أكبر من 30 ميجابايت.');
+      if(ext==='pdf'){ warns.push('الملف '+f.name+' (PDF) يحتاج ذكاء اصطناعي. انسخ الجدول منه والصقه في خانة اللصق، أو استعمل خيار «استخراج بمساعدة ذكاء اصطناعي خارجي» بالأسفل.'); continue; }
+      if(ext==='xlsx'||ext==='xlsm') jobs.push({name:f.name,secs:await parseXlsx(await f.arrayBuffer())});
+      else if(ext==='docx') jobs.push({name:f.name,secs:await parseDocx(await f.arrayBuffer())});
+      else if(ext==='csv'||ext==='tsv'||ext==='txt') jobs.push({name:f.name,secs:[{name:'',lines:decodeText(await f.arrayBuffer()).split(/\r?\n/).filter(function(x){return x.trim();})}]});
+      else if(ext==='xls'||ext==='doc') throw tnErr('الصيغة القديمة ('+ext+') غير مدعومة. احفظ الملف بصيغة '+(ext==='xls'?'xlsx':'docx')+' ثم ارفعه.');
+      else throw tnErr('صيغة غير مدعومة: '+f.name);
+    }
+    if(pasted) jobs.push({name:'نص ملصوق',secs:[{name:'',lines:pasted.split(/\r?\n/).filter(function(x){return x.trim();})}]});
+    for(var j=0;j<jobs.length;j++){
+      var job=jobs[j], n0=added;
+      job.secs.forEach(function(sc){ var it=lcExtract(sc.lines,sc.name); added+=absorb({items:it,document_notes:[]},job.name); });
+      if(added===n0) warns.push('لم أتعرف على جدول بنود في '+job.name+'. تأكد أن فيه أعمدة للوصف والوحدة والكمية، أو استعمل خيار النسخ واللصق مع ذكاء اصطناعي خارجي.');
+      if(T.data.files.indexOf(job.name)<0) T.data.files.push(job.name);
+      await tnSaveNow();
+    }
+    TN.files=[]; TN.paste='';
+    TN.info=(pre||'')+'قراءة محلية: تم استخراج '+added+' بند. راجع البنود (الوحدات والكميات) ثم اضغط «حلّل وسعّر».'+(warns.length?' '+warns.join(' '):'');
+    CTX.audit&&CTX.audit('tender_extract_local','tender',T.id,{items:added});
+  }catch(e){ TN.err=aiMsg(e); if(added) TN.info='استُخرج '+added+' بند قبل التوقف وهي محفوظة.'; await tnSaveNow(); }
+  TN.busy=false;TN.prog='';tnRender();
+}
+var LC_PROMPT='أنت مهندس كميات متخصص في المناقصات. اقرأ المرفق (جدول كميات أو مواصفات مناقصة) واستخرج كل بنود الأعمال القابلة للتسعير.\nأعد الناتج فقط ككود JSON صالح بدون أي شرح قبله أو بعده، بهذا الشكل بالضبط:\n{"items":[{"ref":"رقم البند","description":"وصف البند كاملاً كما ورد","unit":"الوحدة","qty":1234.5,"section":"اسم القسم أو الباب","note":"ملاحظة مهمة إن وجدت"}],"document_notes":["شرط عام يؤثر على التسعير"]}\nالقواعد: لا تخترع بنوداً أو كميات غير موجودة. إن لم تجد الكمية اكتب null. لا تدمج بندين في بند واحد. حافظ على الوحدة كما وردت. qty رقم فقط بدون فواصل ولا وحدة. إن كان المستند طويلاً فأعد دفعة ثم أرسل لك كلمة «أكمل» لتكمل بنفس الشكل.';
+function tnImportJson(){
+  var raw=String(TN.jsonpaste||'').trim(); if(!raw){TN.err='ألصق رد الذكاء الاصطناعي أولاً.';TN.info='';tnRender();return;}
+  raw=raw.replace(/^```(?:json)?/i,'').replace(/```\s*$/,'').trim();
+  var d=null, a=raw.indexOf('{'), b=raw.lastIndexOf('}'), a2=raw.indexOf('['), b2=raw.lastIndexOf(']');
+  try{ d=JSON.parse(a>=0&&b>a?raw.slice(a,b+1):raw); }catch(e){ try{ if(a2>=0&&b2>a2) d={items:JSON.parse(raw.slice(a2,b2+1))}; }catch(e2){ d=null; } }
+  if(Array.isArray(d)) d={items:d};
+  if(!d||!Array.isArray(d.items)){TN.err='الرد ليس JSON صالحاً بالشكل المطلوب. اطلب من الذكاء الاصطناعي إعادته «ككود JSON فقط».';TN.info='';tnRender();return;}
+  var n=absorb(d,'ذكاء اصطناعي خارجي'); if(TN.cur.data.files.indexOf('ذكاء اصطناعي خارجي')<0) TN.cur.data.files.push('ذكاء اصطناعي خارجي');
+  TN.jsonpaste=''; TN.err=''; TN.info='تم استيراد '+n+' بند جديد من الرد. راجعها ثم اضغط «حلّل وسعّر».';
+  CTX.audit&&CTX.audit('tender_import_json','tender',TN.cur.id,{items:n}); tnSaveNow().then(tnRender);
+}
+function tnCopyPrompt(){
+  var done=function(ok){ TN.err=''; TN.info=ok?'تم نسخ الطلب. الصقه في أي ذكاء اصطناعي مع ملف المناقصة.':'تعذّر النسخ التلقائي. انسخ النص من الخانة يدوياً.'; TN.xopen=true; tnRender(); };
+  try{ navigator.clipboard.writeText(LC_PROMPT).then(function(){done(true);},function(){done(false);}); }catch(e){ done(false); }
+}
+function aiOn(){ return !!CTX.ai&&!TN.aiOff; }
+
+async function tnExtract(){
+  if(!aiOn()) return tnExtractLocal();
+  await tnExtractAI();
+  if(TN.aiOff&&TN.cur&&(TN.files.length||(TN.paste||'').trim())){ await tnExtractLocal('الذكاء الاصطناعي غير مفعّل، فاستُخدمت القراءة المحلية. '); }
+}
+async function tnAnalyze(all){
+  if(!aiOn()) return tnAnalyzeLocal(all);
+  await tnAnalyzeAI(all);
+  if(TN.aiOff&&TN.cur){ await tnAnalyzeLocal(all,'الذكاء الاصطناعي غير مفعّل، فاستُخدمت المطابقة المحلية. '); }
+}
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-tact]'); if(!b||!$('#app').contains(b)) return;
   var act=b.getAttribute('data-tact'), id=b.getAttribute('data-id'), T=TN.cur, r=id?tnRow(id):null;
@@ -2206,6 +2389,9 @@ document.addEventListener('click',function(e){
     case 'tback': if(TN.busy) break; tnFlush(); TN.cur=null; TN.list=null; TN.err=''; TN.info=''; tnRender(); break;
     case 'textract': if(!TN.busy) tnExtract(); break;
     case 'tstop': if(TN.ctl) TN.ctl.abort(); break;
+    case 'txopen': TN.xopen=!TN.xopen; tnRender(); break;
+    case 'tcopyprompt': tnCopyPrompt(); break;
+    case 'timportjson': if(T&&CTX.canEdit&&!TN.busy) tnImportJson(); break;
     case 'tanalyze': if(!TN.busy) tnAnalyze(false); break;
     case 'treanalyze': if(!TN.busy) armT(b,'تأكيد إعادة تحليل الكل؟',function(){tnAnalyze(true);}); break;
     case 'tpropose': if(r&&!TN.busy) tnPropose([r]); break;
@@ -2226,6 +2412,7 @@ document.addEventListener('input',function(e){
   var id=t.getAttribute('data-id'), r=id?tnRow(id):null, v=t.value;
   if(k==='nname') TN.nname=v;
   else if(k==='paste') TN.paste=v;
+  else if(k==='jsonpaste') TN.jsonpaste=v;
   else if(k==='name'&&TN.cur){ TN.cur.name=v.slice(0,200)||'مناقصة'; tnSaveSoon(); }
   else if(r&&(k==='description'||k==='unit'||k==='section')){ r[k]=v; delete PC[r.id]; tnSaveSoon(); if(k==='unit') tnSoftRefresh(r); }
   else if(r&&k==='qty'){ var s=String(v).trim(); r.qty=s===''?null:num(s); tnSaveSoon(); tnSoftRefresh(r); }
